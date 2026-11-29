@@ -14,12 +14,6 @@ export function CalendarView() {
 
 	const [anchorDate, setAnchorDate] = useState(() => new Date())
 	const [range, setRange] = useState(CalendarRange.MONTH)
-	const [searchQuery, setSearchQuery] = useState("")
-
-	const normalizedQuery = searchQuery.trim()
-	const matchingDiscussions = discussions.filter((discussion) =>
-		discussion.name.includes(normalizedQuery),
-	)
 
 	function handleDaySelect(date: Date) {
 		setAnchorDate(date)
@@ -36,17 +30,16 @@ export function CalendarView() {
 			<CalendarToolbar
 				anchorDate={anchorDate}
 				range={range}
+				discussions={discussions}
 				onDateSelect={setAnchorDate}
 				onWeekSelect={handleWeekSelect}
 				onRangeChange={setRange}
-				searchQuery={searchQuery}
-				onSearchChange={setSearchQuery}
 			/>
 
 			<DiscussionsCalendar
 				anchorDate={anchorDate}
 				range={range}
-				discussions={matchingDiscussions}
+				discussions={discussions}
 				onDaySelect={handleDaySelect}
 				onWeekSelect={handleWeekSelect}
 			/>

@@ -2,7 +2,7 @@ import type { EventInput } from "@fullcalendar/react"
 import { startOfDay, startOfWeek } from "date-fns"
 import { groupBy, orderBy } from "lodash"
 import type { SourceDto } from "../api/model"
-import { CalendarRange } from "./calendar-range"
+import { type CalendarRange, isSingleRowRange } from "./calendar-range"
 
 const VISIBLE_DISCUSSIONS_PER_DAY = 3
 
@@ -52,11 +52,10 @@ export function buildDiscussionCalendarEvents(
 	expandedWeeks: number[],
 	range: CalendarRange,
 ): EventInput[] {
-	// Only the month view caps each day; shorter ranges show every discussion and scroll
-	const visiblePerDay =
-		range === CalendarRange.MONTH
-			? VISIBLE_DISCUSSIONS_PER_DAY
-			: Number.POSITIVE_INFINITY
+	// Multi-row views cap each day; single-row views show every discussion and scroll
+	const visiblePerDay = isSingleRowRange(range)
+		? Number.POSITIVE_INFINITY
+		: VISIBLE_DISCUSSIONS_PER_DAY
 
 	return Object.entries(groupByDay(discussions)).flatMap(
 		([dayKey, dayDiscussions]) => {

@@ -246,6 +246,10 @@ const Root = styled.div<RootProps>`
   background: var(--background);
   overflow: hidden;
 
+  & * {
+    overflow-anchor: none;
+  }
+
   /*
    * Grid lines follow FullCalendar's own split: rows draw the horizontal lines, cells the
    * vertical ones. Its border utilities (!important) remove the duplicated edges.
