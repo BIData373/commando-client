@@ -21,7 +21,9 @@ export function countTasksByStatus(
 }
 
 // Personal tasks span workspaces with their own status ids, so they are grouped by type
-export function countTasksByStatusType(tasks: TaskRowDto[]): StatusTaskCount[] {
+export function countTasksByStatusType(
+	tasks: { status: Pick<WorkspaceStatusDto, "type"> }[],
+): StatusTaskCount[] {
 	const counts = countBy(tasks, "status.type")
 
 	return map(STATUS_DEFAULTS, (status, type) => ({

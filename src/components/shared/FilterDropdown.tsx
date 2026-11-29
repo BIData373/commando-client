@@ -7,6 +7,8 @@ import { Checkbox } from "../ui/checkbox"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { EmptyCardState } from "./EmptyCardState"
 
+const NO_MATCH_MESSAGE = "לא נמצאו ערכים המתאימים לסנן זה"
+
 interface FilterOption<T extends string | number> {
 	value: T
 	label: string
@@ -22,6 +24,7 @@ interface FilterDropdownProps<T extends string | number> {
 	searchPlaceholder?: string
 	emptyTitle?: string
 	emptyDescription?: string
+	emptyMessage?: string
 	children: ReactNode
 	testId?: string
 }
@@ -35,6 +38,7 @@ function FilterDropdown<T extends string | number>({
 	searchPlaceholder = "חפש...",
 	emptyTitle,
 	emptyDescription,
+	emptyMessage = NO_MATCH_MESSAGE,
 	children,
 	testId = TEST_IDS.shared.filterDropdown,
 }: FilterDropdownProps<T>) {
@@ -117,7 +121,9 @@ function FilterDropdown<T extends string | number>({
 				)}
 
 				{showEmptyMessage ? (
-					<EmptyMessage>לא נמצאו ערכים המתאימים לסנן זה</EmptyMessage>
+					<EmptyMessage>
+						{isEmpty ? emptyMessage : NO_MATCH_MESSAGE}
+					</EmptyMessage>
 				) : (
 					<OptionsList>
 						{hasNoSearchResults && emptyTitle ? (

@@ -6,9 +6,16 @@
  * OpenAPI spec version: 1.0
  */
 import { faker } from "@faker-js/faker"
-import type { RequestHandlerOptions } from "msw"
+import type {
+	HttpResponseResolver,
+	PathParams,
+	RequestHandlerOptions,
+} from "msw"
 import { HttpResponse, http } from "msw"
-import type { AssigneeTaskStatusDto } from "../model"
+import type {
+	AssigneeTaskStatusDto,
+	UpdateAssigneeTaskStatusDto,
+} from "../model"
 import {
 	DeadlineType,
 	ExtractionStatus,
@@ -322,6 +329,20 @@ export const getListAssigneeTaskStatusesResponseMock =
 							id: faker.number.float({ fractionDigits: 2 }),
 							name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 							workspaceId: faker.number.float({ fractionDigits: 2 }),
+						})),
+						tasks: Array.from(
+							{ length: faker.number.int({ min: 1, max: 10 }) },
+							(_, i) => i + 1,
+						).map(() => ({
+							status: {
+								id: faker.number.float({ fractionDigits: 2 }),
+								name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+								color: faker.string.alpha({ length: { min: 10, max: 20 } }),
+								type: faker.helpers.arrayElement(
+									Object.values(WorkspaceStatusType),
+								),
+								workspaceId: faker.number.float({ fractionDigits: 2 }),
+							},
 						})),
 					},
 				},
@@ -1044,6 +1065,20 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
+				tasks: Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => ({
+					status: {
+						id: faker.number.float({ fractionDigits: 2 }),
+						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+						color: faker.string.alpha({ length: { min: 10, max: 20 } }),
+						type: faker.helpers.arrayElement(
+							Object.values(WorkspaceStatusType),
+						),
+						workspaceId: faker.number.float({ fractionDigits: 2 }),
+					},
+				})),
 			},
 		},
 		tags: Array.from(
@@ -1752,6 +1787,20 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
+				tasks: Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => ({
+					status: {
+						id: faker.number.float({ fractionDigits: 2 }),
+						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+						color: faker.string.alpha({ length: { min: 10, max: 20 } }),
+						type: faker.helpers.arrayElement(
+							Object.values(WorkspaceStatusType),
+						),
+						workspaceId: faker.number.float({ fractionDigits: 2 }),
+					},
+				})),
 			},
 		},
 		tags: Array.from(
@@ -2172,13 +2221,13 @@ export const getListAssigneeTaskStatusesMockHandler = (
 	overrideResponse?:
 		| AssigneeTaskStatusDto[]
 		| ((
-				info: Parameters<Parameters<typeof http.get>[1]>[0],
+				info: Parameters<HttpResponseResolver<{ taskId: string }>>[0],
 		  ) => Promise<AssigneeTaskStatusDto[]> | AssigneeTaskStatusDto[]),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.get(
+	return http.get<{ taskId: string }>(
 		"*/assignee-task-status/:taskId",
-		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+		async (info: Parameters<HttpResponseResolver<{ taskId: string }>>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"
@@ -2196,13 +2245,19 @@ export const getUpsertAssigneeTaskStatusMockHandler = (
 	overrideResponse?:
 		| AssigneeTaskStatusDto
 		| ((
-				info: Parameters<Parameters<typeof http.put>[1]>[0],
+				info: Parameters<
+					HttpResponseResolver<PathParams, UpdateAssigneeTaskStatusDto>
+				>[0],
 		  ) => Promise<AssigneeTaskStatusDto> | AssigneeTaskStatusDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.put(
+	return http.put<PathParams, UpdateAssigneeTaskStatusDto>(
 		"*/assignee-task-status",
-		async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+		async (
+			info: Parameters<
+				HttpResponseResolver<PathParams, UpdateAssigneeTaskStatusDto>
+			>[0],
+		) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"
@@ -2220,13 +2275,13 @@ export const getDeleteAssigneeTaskStatusMockHandler = (
 	overrideResponse?:
 		| AssigneeTaskStatusDto
 		| ((
-				info: Parameters<Parameters<typeof http.delete>[1]>[0],
+				info: Parameters<HttpResponseResolver>[0],
 		  ) => Promise<AssigneeTaskStatusDto> | AssigneeTaskStatusDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete(
 		"*/assignee-task-status",
-		async (info: Parameters<Parameters<typeof http.delete>[1]>[0]) => {
+		async (info: Parameters<HttpResponseResolver>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"
