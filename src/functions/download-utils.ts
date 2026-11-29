@@ -1,6 +1,4 @@
-export async function downloadFromUrl(url: string, filename: string) {
-	const response = await fetch(url)
-	const blob = await response.blob()
+export function downloadBlob(blob: Blob, filename: string) {
 	const objectUrl = URL.createObjectURL(blob)
 	const anchor = document.createElement("a")
 	anchor.href = objectUrl

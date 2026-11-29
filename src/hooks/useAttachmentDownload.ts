@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { SourceAttachmentDto } from "../api/model"
-import { getSourceAttachmentSignedUrl } from "../api/source-attachment/source-attachment"
-import { downloadFromUrl } from "../functions/download-utils"
+import { downloadSourceAttachment } from "../api/source-attachment/source-attachment"
+import { downloadBlob } from "../functions/download-utils"
 
 export function useAttachmentDownload() {
 	const [isDownloading, setIsDownloading] = useState(false)
@@ -16,11 +16,8 @@ export function useAttachmentDownload() {
 		setIsDownloading(true)
 
 		try {
-			const { url } = await getSourceAttachmentSignedUrl({ id: attachment.id })
-
-			if (url) {
-				await downloadFromUrl(url, attachment.name)
-			}
+			const blob = await downloadSourceAttachment({ id: attachment.id })
+			downloadBlob(blob, attachment.name)
 		} catch (error) {
 			console.error("Failed to download attachment", error)
 		} finally {

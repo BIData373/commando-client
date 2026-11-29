@@ -28,9 +28,8 @@ import { serializeFormData } from "../../form-data"
 import type {
 	CreateSourceAttachmentDto,
 	DeleteSourceAttachmentPathParameters,
+	DownloadSourceAttachmentPathParameters,
 	GetSourceAttachmentPathParameters,
-	GetSourceAttachmentSignedUrlPathParameters,
-	SignedUrlDto,
 	SourceAttachmentDto,
 	UpdateSourceAttachmentDto,
 	UpdateSourceAttachmentPathParameters,
@@ -491,32 +490,37 @@ export const useDeleteSourceAttachment = <
 		queryClient,
 	)
 }
-export const getSourceAttachmentSignedUrl = (
-	{ id }: GetSourceAttachmentSignedUrlPathParameters,
+export const downloadSourceAttachment = (
+	{ id }: DownloadSourceAttachmentPathParameters,
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<SignedUrlDto>(
-		{ url: `/source-attachment/${id}/signed-url`, method: "GET", signal },
+	return sendRequest<Blob>(
+		{
+			url: `/source-attachment/${id}/file`,
+			method: "GET",
+			responseType: "blob",
+			signal,
+		},
 		options,
 	)
 }
 
-export const getGetSourceAttachmentSignedUrlQueryKey = ({
+export const getDownloadSourceAttachmentQueryKey = ({
 	id,
-}: GetSourceAttachmentSignedUrlPathParameters) => {
-	return [`/source-attachment/${id}/signed-url`] as const
+}: DownloadSourceAttachmentPathParameters) => {
+	return [`/source-attachment/${id}/file`] as const
 }
 
-export const getGetSourceAttachmentSignedUrlQueryOptions = <
-	TData = Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+export const getDownloadSourceAttachmentQueryOptions = <
+	TData = Awaited<ReturnType<typeof downloadSourceAttachment>>,
 	TError = ErrorType<unknown>,
 >(
-	{ id }: GetSourceAttachmentSignedUrlPathParameters,
+	{ id }: DownloadSourceAttachmentPathParameters,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<
-				Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+				Awaited<ReturnType<typeof downloadSourceAttachment>>,
 				TError,
 				TData
 			>
@@ -527,12 +531,11 @@ export const getGetSourceAttachmentSignedUrlQueryOptions = <
 	const { query: queryOptions, request: requestOptions } = options ?? {}
 
 	const queryKey =
-		queryOptions?.queryKey ?? getGetSourceAttachmentSignedUrlQueryKey({ id })
+		queryOptions?.queryKey ?? getDownloadSourceAttachmentQueryKey({ id })
 
 	const queryFn: QueryFunction<
-		Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>
-	> = ({ signal }) =>
-		getSourceAttachmentSignedUrl({ id }, requestOptions, signal)
+		Awaited<ReturnType<typeof downloadSourceAttachment>>
+	> = ({ signal }) => downloadSourceAttachment({ id }, requestOptions, signal)
 
 	return {
 		queryKey,
@@ -540,35 +543,35 @@ export const getGetSourceAttachmentSignedUrlQueryOptions = <
 		enabled: id !== null && id !== undefined,
 		...queryOptions,
 	} as UseQueryOptions<
-		Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+		Awaited<ReturnType<typeof downloadSourceAttachment>>,
 		TError,
 		TData
 	> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetSourceAttachmentSignedUrlQueryResult = NonNullable<
-	Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>
+export type DownloadSourceAttachmentQueryResult = NonNullable<
+	Awaited<ReturnType<typeof downloadSourceAttachment>>
 >
-export type GetSourceAttachmentSignedUrlQueryError = ErrorType<unknown>
+export type DownloadSourceAttachmentQueryError = ErrorType<unknown>
 
-export function useGetSourceAttachmentSignedUrl<
-	TData = Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+export function useDownloadSourceAttachment<
+	TData = Awaited<ReturnType<typeof downloadSourceAttachment>>,
 	TError = ErrorType<unknown>,
 >(
-	pathParams: GetSourceAttachmentSignedUrlPathParameters,
+	pathParams: DownloadSourceAttachmentPathParameters,
 	options: {
 		query: Partial<
 			UseQueryOptions<
-				Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+				Awaited<ReturnType<typeof downloadSourceAttachment>>,
 				TError,
 				TData
 			>
 		> &
 			Pick<
 				DefinedInitialDataOptions<
-					Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+					Awaited<ReturnType<typeof downloadSourceAttachment>>,
 					TError,
-					Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>
+					Awaited<ReturnType<typeof downloadSourceAttachment>>
 				>,
 				"initialData"
 			>
@@ -578,24 +581,24 @@ export function useGetSourceAttachmentSignedUrl<
 ): DefinedUseQueryResult<TData, TError> & {
 	queryKey: DataTag<QueryKey, TData, TError>
 }
-export function useGetSourceAttachmentSignedUrl<
-	TData = Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+export function useDownloadSourceAttachment<
+	TData = Awaited<ReturnType<typeof downloadSourceAttachment>>,
 	TError = ErrorType<unknown>,
 >(
-	pathParams: GetSourceAttachmentSignedUrlPathParameters,
+	pathParams: DownloadSourceAttachmentPathParameters,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<
-				Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+				Awaited<ReturnType<typeof downloadSourceAttachment>>,
 				TError,
 				TData
 			>
 		> &
 			Pick<
 				UndefinedInitialDataOptions<
-					Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+					Awaited<ReturnType<typeof downloadSourceAttachment>>,
 					TError,
-					Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>
+					Awaited<ReturnType<typeof downloadSourceAttachment>>
 				>,
 				"initialData"
 			>
@@ -605,15 +608,15 @@ export function useGetSourceAttachmentSignedUrl<
 ): UseQueryResult<TData, TError> & {
 	queryKey: DataTag<QueryKey, TData, TError>
 }
-export function useGetSourceAttachmentSignedUrl<
-	TData = Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+export function useDownloadSourceAttachment<
+	TData = Awaited<ReturnType<typeof downloadSourceAttachment>>,
 	TError = ErrorType<unknown>,
 >(
-	pathParams: GetSourceAttachmentSignedUrlPathParameters,
+	pathParams: DownloadSourceAttachmentPathParameters,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<
-				Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+				Awaited<ReturnType<typeof downloadSourceAttachment>>,
 				TError,
 				TData
 			>
@@ -625,15 +628,15 @@ export function useGetSourceAttachmentSignedUrl<
 	queryKey: DataTag<QueryKey, TData, TError>
 }
 
-export function useGetSourceAttachmentSignedUrl<
-	TData = Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+export function useDownloadSourceAttachment<
+	TData = Awaited<ReturnType<typeof downloadSourceAttachment>>,
 	TError = ErrorType<unknown>,
 >(
-	{ id }: GetSourceAttachmentSignedUrlPathParameters,
+	{ id }: DownloadSourceAttachmentPathParameters,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<
-				Awaited<ReturnType<typeof getSourceAttachmentSignedUrl>>,
+				Awaited<ReturnType<typeof downloadSourceAttachment>>,
 				TError,
 				TData
 			>
@@ -644,10 +647,7 @@ export function useGetSourceAttachmentSignedUrl<
 ): UseQueryResult<TData, TError> & {
 	queryKey: DataTag<QueryKey, TData, TError>
 } {
-	const queryOptions = getGetSourceAttachmentSignedUrlQueryOptions(
-		{ id },
-		options,
-	)
+	const queryOptions = getDownloadSourceAttachmentQueryOptions({ id }, options)
 
 	const query = useQuery(queryOptions, queryClient) as UseQueryResult<
 		TData,

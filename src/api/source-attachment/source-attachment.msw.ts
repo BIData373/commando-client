@@ -14,7 +14,6 @@ import type {
 import { HttpResponse, http } from "msw"
 import type {
 	CreateSourceAttachmentDto,
-	SignedUrlDto,
 	SourceAttachmentDto,
 	UpdateSourceAttachmentDto,
 } from "../model"
@@ -228,15 +227,8 @@ export const getDeleteSourceAttachmentResponseMock = (
 	...overrideResponse,
 })
 
-export const getGetSourceAttachmentSignedUrlResponseMock = (
-	overrideResponse: Partial<Extract<SignedUrlDto, object>> = {},
-): SignedUrlDto => ({
-	url: faker.helpers.arrayElement([
-		faker.string.alpha({ length: { min: 10, max: 20 } }),
-		null,
-	]),
-	...overrideResponse,
-})
+export const getDownloadSourceAttachmentResponseMock = (): Blob =>
+	new Blob([new Uint8Array(faker.number.int({ min: 1, max: 64 }))])
 
 export const getCreateSourceAttachmentMockHandler = (
 	overrideResponse?:
@@ -346,25 +338,27 @@ export const getDeleteSourceAttachmentMockHandler = (
 	)
 }
 
-export const getGetSourceAttachmentSignedUrlMockHandler = (
+export const getDownloadSourceAttachmentMockHandler = (
 	overrideResponse?:
-		| SignedUrlDto
+		| Blob
 		| ((
 				info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-		  ) => Promise<SignedUrlDto> | SignedUrlDto),
+		  ) => Promise<Blob> | Blob),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get<{ id: string }>(
-		"*/source-attachment/:id/signed-url",
+		"*/source-attachment/:id/file",
 		async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-			return HttpResponse.json(
+			const binaryBody =
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"
 						? await overrideResponse(info)
 						: overrideResponse
-					: getGetSourceAttachmentSignedUrlResponseMock(),
-				{ status: 200 },
-			)
+					: getDownloadSourceAttachmentResponseMock()
+			return new HttpResponse(binaryBody, {
+				status: 200,
+				headers: { "Content-Type": "application/octet-stream" },
+			})
 		},
 		options,
 	)
@@ -374,5 +368,5 @@ export const getSourceAttachmentMock = () => [
 	getGetSourceAttachmentMockHandler(),
 	getUpdateSourceAttachmentMockHandler(),
 	getDeleteSourceAttachmentMockHandler(),
-	getGetSourceAttachmentSignedUrlMockHandler(),
+	getDownloadSourceAttachmentMockHandler(),
 ]
