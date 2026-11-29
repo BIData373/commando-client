@@ -40,6 +40,7 @@ interface SourceFieldProps {
 	fields?: SourceFieldValidation
 	required?: boolean
 	hideDateLabel?: boolean
+	placeHolder?: string
 }
 
 export default function SourceField({
@@ -54,6 +55,7 @@ export default function SourceField({
 	fields,
 	required = false,
 	hideDateLabel = false,
+	placeHolder,
 }: SourceFieldProps) {
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -136,7 +138,7 @@ export default function SourceField({
 									onChange={handleInputChange}
 									onFocus={openDropdown}
 									onBlur={handleInputBlur}
-									placeholder='לדוגמה: חתמ"צ שבועי'
+									placeholder={placeHolder ?? 'לדוגמה: חתמ"צ שבועי'}
 									dir="rtl"
 								/>
 								{linkedSource && !!linkedSource?.attachmentKey && (

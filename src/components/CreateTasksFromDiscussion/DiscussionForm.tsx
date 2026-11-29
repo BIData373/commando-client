@@ -15,7 +15,7 @@ interface DiscussionFormProps {
 	onDateChange: (date: Date | undefined) => void
 	onTagSelect: (tag: string) => void
 	onTagRemove: (tag: string) => void
-	onFileChange: (file: File | null) => void
+	onFileChange?: (file: File | null) => void
 	existingAttachmentKey?: string | null
 	existingAttachmentName?: string | null
 	fields?: SourceFieldValidation
@@ -48,6 +48,7 @@ function DiscussionForm({
 				uniqueNames
 				fields={fields}
 				required
+				placeHolder="הזן את שם הדיון"
 			/>
 
 			<TagField
@@ -57,15 +58,18 @@ function DiscussionForm({
 				onTagSelect={onTagSelect}
 				onTagRemove={onTagRemove}
 				label="תגיות לדיון"
-				caption="תגיות אלו ישויכו לכלל ההנחיות מתוך דיון זה"
+				size="large"
+				caption=".תגיות אלו ישויכו לכלל ההנחיות מתוך דיון זה"
 			/>
 
-			<FileUploadField
-				file={form.attachment as File | null | undefined}
-				existingAttachmentKey={existingAttachmentKey}
-				existingAttachmentName={existingAttachmentName}
-				onFileChange={onFileChange}
-			/>
+			{onFileChange && (
+				<FileUploadField
+					file={form.attachment as File | null | undefined}
+					existingAttachmentKey={existingAttachmentKey}
+					existingAttachmentName={existingAttachmentName}
+					onFileChange={onFileChange}
+				/>
+			)}
 		</FormContainer>
 	)
 }

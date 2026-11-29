@@ -1,8 +1,13 @@
 import styled from "@emotion/styled"
+import { useState } from "react"
+import { PermissionType } from "src/api/model"
+import { useGetMyPermission } from "src/api/permission/permission"
+import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
+import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
@@ -26,6 +31,17 @@ export function DiscussionsLayout({
 	view,
 	onViewChange,
 }: DiscussionsLayoutProps) {
+	const {
+		workspace: { id: workspaceId },
+	} = useWorkspace()
+	const { data: myPermission } = useGetMyPermission({ workspaceId })
+	const isManager = myPermission?.type === PermissionType.MANAGER
+	const [isCreateOpen, setIsCreateOpen] = useState(false)
+
+	function handleCreated(_sourceId: number) {
+		// TODO: navigate to the discussion screen once its route exists.
+	}
+
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>
 			<Header>
@@ -34,11 +50,21 @@ export function DiscussionsLayout({
 					view={view}
 					onViewChange={onViewChange}
 				/>
-				<CreateButton
-					data-testid={TEST_IDS.discussions.createButton}
-					label="צור דיון"
-				/>
+				{isManager && (
+					<CreateButton
+						data-testid={TEST_IDS.discussions.createButton}
+						label="צור דיון"
+						onClick={() => setIsCreateOpen(true)}
+					/>
+				)}
 			</Header>
+
+			{isCreateOpen && (
+				<DiscussionDetailsModal
+					onClose={() => setIsCreateOpen(false)}
+					onCreated={handleCreated}
+				/>
+			)}
 		</Root>
 	)
 }

@@ -53,7 +53,17 @@ export const unarchiveTaskMessage: ToastCopy = {
 	many: (amount) => `${amount} הנחיות הוחזרו מהארכיון בהצלחה`,
 }
 
+export const createDiscussionMessage = "הדיון נוצר בהצלחה"
+
 export const updateDiscussionMessage = "פרטי הדיון עודכנו בהצלחה"
+
+export const deleteDiscussionMessage = "הדיון נמחק בהצלחה"
+
+export const copyDiscussionLinkMessage = "הקישור הועתק בהצלחה"
+
+export const CREATE_DISCUSSION_FAILED = "לא הצלחנו ליצור את הדיון. נסה שוב."
+export const UPDATE_DISCUSSION_FAILED = "לא הצלחנו לשמור את השינויים. נסה שוב."
+export const DELETE_DISCUSSION_FAILED = "לא הצלחנו למחוק את הדיון. נסה שוב."
 
 export const createEnvironmentMessage = "הסביבה נוצרה בהצלחה"
 

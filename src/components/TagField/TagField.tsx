@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import TagFieldInput from "./TagFieldInput"
+import TagFieldInput, { type TagFieldInputSize } from "./TagFieldInput"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -11,6 +11,7 @@ interface TagFieldProps {
 	onTagRemove: (tag: string) => void
 	caption?: string
 	label?: string
+	size?: TagFieldInputSize
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -23,6 +24,7 @@ function TagField({
 	onTagRemove,
 	caption,
 	label,
+	size,
 }: TagFieldProps) {
 	return (
 		<FormItem>
@@ -35,6 +37,7 @@ function TagField({
 				lockedTags={lockedTags}
 				onTagSelect={onTagSelect}
 				onTagRemove={onTagRemove}
+				size={size}
 			/>
 			{caption && <CaptionText>{caption}</CaptionText>}
 		</FormItem>
