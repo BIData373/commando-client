@@ -8,9 +8,8 @@ import { CalendarRangeSelector } from "./CalendarRangeSelector"
 interface CalendarToolbarProps {
 	anchorDate: Date
 	range: CalendarRange
-	onPrevious: () => void
-	onNext: () => void
-	onToday: () => void
+	onDateSelect: (date: Date) => void
+	onWeekSelect: (weekStart: Date) => void
 	onRangeChange: (range: CalendarRange) => void
 	searchQuery: string
 	onSearchChange: (value: string) => void
@@ -19,9 +18,8 @@ interface CalendarToolbarProps {
 export function CalendarToolbar({
 	anchorDate,
 	range,
-	onPrevious,
-	onNext,
-	onToday,
+	onDateSelect,
+	onWeekSelect,
 	onRangeChange,
 	searchQuery,
 	onSearchChange,
@@ -31,9 +29,8 @@ export function CalendarToolbar({
 			<CalendarDateNavigation
 				anchorDate={anchorDate}
 				range={range}
-				onPrevious={onPrevious}
-				onNext={onNext}
-				onToday={onToday}
+				onDateSelect={onDateSelect}
+				onWeekSelect={onWeekSelect}
 			/>
 
 			<EndGroup>

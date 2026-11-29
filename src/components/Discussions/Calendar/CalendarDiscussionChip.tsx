@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { layerFill } from "../../../functions/color-utils"
+import EllipsisTooltip from "../../shared/EllipsisTooltip"
 
 interface CalendarDiscussionChipProps {
 	title: string
@@ -11,8 +12,8 @@ export function CalendarDiscussionChip({
 	isToday,
 }: CalendarDiscussionChipProps) {
 	return (
-		<Root $isToday={isToday} title={title}>
-			{title}
+		<Root $isToday={isToday}>
+			<EllipsisTooltip tooltip={title}>{title}</EllipsisTooltip>
 		</Root>
 	)
 }
@@ -29,9 +30,6 @@ const Root = styled.div<{ $isToday: boolean }>`
   line-height: 22px;
   color: var(--text-color-2);
   text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
 
   /* On today's purple cell, state fills sit over white so the purple doesn't show through */

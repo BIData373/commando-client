@@ -1,10 +1,7 @@
 import styled from "@emotion/styled"
 import { useState } from "react"
 import { useListSources } from "../../../api/source/source"
-import {
-	CalendarRange,
-	shiftAnchorDate,
-} from "../../../functions/calendar-range"
+import { CalendarRange } from "../../../functions/calendar-range"
 import { useWorkspace } from "../../../providers/WorkspaceProvider"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { DiscussionsCalendar } from "./DiscussionsCalendar"
@@ -24,16 +21,14 @@ export function CalendarView() {
 		discussion.name.includes(normalizedQuery),
 	)
 
-	function handlePrevious() {
-		setAnchorDate((date) => shiftAnchorDate(date, range, -1))
+	function handleDaySelect(date: Date) {
+		setAnchorDate(date)
+		setRange(CalendarRange.THREE_DAYS)
 	}
 
-	function handleNext() {
-		setAnchorDate((date) => shiftAnchorDate(date, range, 1))
-	}
-
-	function handleToday() {
-		setAnchorDate(new Date())
+	function handleWeekSelect(weekStart: Date) {
+		setAnchorDate(weekStart)
+		setRange(CalendarRange.WEEK)
 	}
 
 	return (
@@ -41,9 +36,8 @@ export function CalendarView() {
 			<CalendarToolbar
 				anchorDate={anchorDate}
 				range={range}
-				onPrevious={handlePrevious}
-				onNext={handleNext}
-				onToday={handleToday}
+				onDateSelect={setAnchorDate}
+				onWeekSelect={handleWeekSelect}
 				onRangeChange={setRange}
 				searchQuery={searchQuery}
 				onSearchChange={setSearchQuery}
@@ -53,6 +47,8 @@ export function CalendarView() {
 				anchorDate={anchorDate}
 				range={range}
 				discussions={matchingDiscussions}
+				onDaySelect={handleDaySelect}
+				onWeekSelect={handleWeekSelect}
 			/>
 		</Root>
 	)

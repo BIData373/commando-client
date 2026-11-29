@@ -4,14 +4,18 @@ import {
 	addMonths,
 	addWeeks,
 	differenceInCalendarWeeks,
+	endOfDay,
 	endOfMonth,
 	endOfWeek,
 	format,
 	getWeek,
 	isSameMonth,
 	isSameYear,
+	isWithinInterval,
+	startOfDay,
 	startOfMonth,
 	startOfWeek,
+	subDays,
 	subWeeks,
 } from "date-fns"
 import { he } from "date-fns/locale"
@@ -71,10 +75,8 @@ export function getCalendarPeriod(
 ): CalendarPeriod {
 	switch (range) {
 		case CalendarRange.THREE_DAYS:
-			return {
-				start: anchorDate,
-				end: addDays(anchorDate, THREE_DAYS_LENGTH - 1),
-			}
+			// The anchor is the middle day
+			return { start: subDays(anchorDate, 1), end: addDays(anchorDate, 1) }
 		case CalendarRange.WEEK:
 			return { start: startOfWeek(anchorDate), end: endOfWeek(anchorDate) }
 		case CalendarRange.TWO_WEEKS:
@@ -86,6 +88,17 @@ export function getCalendarPeriod(
 		case CalendarRange.MONTH:
 			return { start: startOfMonth(anchorDate), end: endOfMonth(anchorDate) }
 	}
+}
+
+/** Whether the date's day falls inside the period, ignoring the time of day */
+export function isDateInPeriod(
+	date: Date,
+	{ start, end }: CalendarPeriod,
+): boolean {
+	return isWithinInterval(startOfDay(date), {
+		start: startOfDay(start),
+		end: endOfDay(end),
+	})
 }
 
 /** How many week rows the calendar grid shows for a range */

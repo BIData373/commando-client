@@ -2,11 +2,13 @@ import { css } from "@emotion/react"
 import styled from "@emotion/styled"
 import FullCalendar, {
 	type CalendarRef,
+	type DateClickInfo,
 	type DayCellInfo,
 	type DayHeaderInfo,
 	type EventDisplayInfo,
 } from "@fullcalendar/react"
 import dayGridPlugin from "@fullcalendar/react/daygrid"
+import interactionPlugin from "@fullcalendar/react/interaction"
 import heLocale from "@fullcalendar/react/locales/he"
 import "@fullcalendar/react/skeleton.css"
 import { eachDayOfInterval, format, getWeek } from "date-fns"
@@ -14,7 +16,7 @@ import { useEffect, useRef, useState } from "react"
 import type { SourceDto } from "../../../api/model"
 import {
 	CALENDAR_VIEWS,
-	type CalendarRange,
+	CalendarRange,
 	getCalendarPeriod,
 	getCalendarRowCount,
 	isSingleRowRange,
@@ -35,6 +37,7 @@ const CALENDAR_CLASS = {
 	row: "discussions-calendar-row",
 	headerRow: "discussions-calendar-header-row",
 	dayHeader: "discussions-calendar-day-header",
+	dayHeaderInner: "discussions-calendar-day-header-inner",
 	dayCell: "discussions-calendar-day-cell",
 	today: "discussions-calendar-today",
 	event: "discussions-calendar-event",
@@ -50,12 +53,16 @@ interface DiscussionsCalendarProps {
 	anchorDate: Date
 	range: CalendarRange
 	discussions: SourceDto[]
+	onDaySelect: (date: Date) => void
+	onWeekSelect: (weekStart: Date) => void
 }
 
 export function DiscussionsCalendar({
 	anchorDate,
 	range,
 	discussions,
+	onDaySelect,
+	onWeekSelect,
 }: DiscussionsCalendarProps) {
 	const calendarRef = useRef<CalendarRef>(null)
 	const [expandedWeeks, setExpandedWeeks] = useState<number[]>([])
@@ -68,9 +75,12 @@ export function DiscussionsCalendar({
 	const periodStartTime = period.start.getTime()
 	const showDateInHeader = isSingleRowRange(range)
 	const rowCount = getCalendarRowCount(period, range)
-	const linkedDates = showDateInHeader
-		? eachDayOfInterval(period).map((date) => format(date, DATA_DATE_FORMAT))
-		: []
+	// The 3-day view is the deepest level, so its days don't react to hover or clicks
+	const isDayInteractive = range !== CalendarRange.THREE_DAYS
+	const linkedDates =
+		range === CalendarRange.WEEK
+			? eachDayOfInterval(period).map((date) => format(date, DATA_DATE_FORMAT))
+			: []
 
 	useEffect(() => {
 		calendarRef.current?.getApi().changeView(range, new Date(periodStartTime))
@@ -111,6 +121,21 @@ export function DiscussionsCalendar({
 		)
 	}
 
+	// Day headers and day numbers (nav links)
+	function handleNavLinkDayClick(date: Date) {
+		onDaySelect(date)
+	}
+
+	// Week numbers (nav links)
+	function handleNavLinkWeekClick(weekStart: Date) {
+		onWeekSelect(weekStart)
+	}
+
+	// Anywhere else in a day cell; FullCalendar skips clicks on events
+	function handleDateClick({ date }: DateClickInfo) {
+		onDaySelect(date)
+	}
+
 	function renderEvent({ event, isToday }: EventDisplayInfo) {
 		const eventProps = event.extendedProps as CalendarEventProps
 
@@ -133,10 +158,15 @@ export function DiscussionsCalendar({
 			$singleRow={showDateInHeader}
 			$rowCount={rowCount}
 			$linkedDates={linkedDates}
+			$dayInteractive={isDayInteractive}
 		>
 			<FullCalendar
 				ref={calendarRef}
-				plugins={[dayGridPlugin]}
+				plugins={[dayGridPlugin, interactionPlugin]}
+				navLinks={isDayInteractive}
+				navLinkDayClick={handleNavLinkDayClick}
+				navLinkWeekClick={handleNavLinkWeekClick}
+				dateClick={isDayInteractive ? handleDateClick : undefined}
 				locale={heLocale}
 				views={CALENDAR_VIEWS}
 				initialView={range}
@@ -150,6 +180,7 @@ export function DiscussionsCalendar({
 				dayHeaderRowClass={CALENDAR_CLASS.headerRow}
 				dayRowClass={CALENDAR_CLASS.row}
 				dayHeaderClass={getDayHeaderClass}
+				dayHeaderInnerClass={CALENDAR_CLASS.dayHeaderInner}
 				dayHeaderContent={renderDayHeader}
 				dayCellClass={getDayCellClass}
 				dayCellTopContent={showDateInHeader ? null : CalendarDayCellTop}
@@ -203,6 +234,7 @@ interface RootProps {
 	$singleRow: boolean
 	$rowCount: number
 	$linkedDates: string[]
+	$dayInteractive: boolean
 }
 
 const Root = styled.div<RootProps>`
@@ -240,6 +272,19 @@ const Root = styled.div<RootProps>`
       border-style: solid;
       border-width: 1px;
       border-color: var(--colors-base-neutral-11);
+    }
+
+    /*
+     * The day's nav link sits on a shrink-wrapped inner element inside a wrapper div, both in
+     * column flex boxes. Stretching both across the header makes the whole header clickable.
+     */
+    .${CALENDAR_CLASS.dayHeader} > div {
+      align-self: stretch;
+      flex-grow: 1;
+    }
+
+    .${CALENDAR_CLASS.dayHeaderInner} {
+      flex-grow: 1;
     }
   `}
 
@@ -283,35 +328,50 @@ const Root = styled.div<RootProps>`
     padding: 8px !important;
     /* !important beats FullCalendar's min-height: 0 !important on cells */
     min-height: 162px !important;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--card-background);
-    }
-
-    &:active {
-      background: var(--button-hover);
-    }
   }
 
   .${CALENDAR_CLASS.today} {
     background: var(--Colors-Base-Purple-1);
-}
+  }
 
-.${CALENDAR_CLASS.dayCell}.${CALENDAR_CLASS.today},
-.${CALENDAR_CLASS.dayHeader}.${CALENDAR_CLASS.today} {
-	cursor: pointer;
+  ${({ $dayInteractive, $singleRow }) =>
+		$dayInteractive &&
+		css`
+    .${CALENDAR_CLASS.dayCell} {
+      cursor: pointer;
 
-    &:hover {
-		background: var(--Colors-Base-Purple-2);
+      &:hover {
+        background: var(--card-background);
+      }
+
+      &:active {
+        background: var(--button-hover);
+      }
     }
 
-    &:active {
-		background: var(--Colors-Base-Purple-3);
-    }
-}
+    /* Only single-row headers show a date, so only they select a day */
+    ${
+			$singleRow &&
+			css`
+      .${CALENDAR_CLASS.dayHeader} {
+        cursor: pointer;
+      }
+    `
+		}
 
-${({ $linkedDates }) => $linkedDates.map(getLinkedDayStateStyles).join("")}
+    .${CALENDAR_CLASS.dayCell}.${CALENDAR_CLASS.today},
+    .${CALENDAR_CLASS.dayHeader}.${CALENDAR_CLASS.today} {
+      &:hover {
+        background: var(--Colors-Base-Purple-2);
+      }
+
+      &:active {
+        background: var(--Colors-Base-Purple-3);
+      }
+    }
+  `}
+
+  ${({ $linkedDates }) => $linkedDates.map(getLinkedDayStateStyles)}
 
 .${CALENDAR_CLASS.event} {
     margin-block-start: 4px;
