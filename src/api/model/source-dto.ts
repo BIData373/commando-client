@@ -6,8 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 import type { ExtractionStatus } from "./extraction-status"
-import type { SourceTaskDto } from "./source-task-dto"
 import type { TagDto } from "./tag-dto"
+import type { TasksCountsDto } from "./tasks-counts-dto"
 import type { UserDto } from "./user-dto"
 
 export interface SourceDto {
@@ -31,5 +31,5 @@ export interface SourceDto {
 	draft: boolean
 	extractionStatus: ExtractionStatus | null
 	tags: TagDto[]
-	tasks: SourceTaskDto[]
+	tasksCounts: TasksCountsDto
 }

@@ -3,7 +3,7 @@ import { Paperclip } from "lucide-react"
 import type { KeyboardEvent } from "react"
 import type { SourceDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
-import { countTasksByStatusType } from "src/functions/status-counts"
+import { mapTasksCounts } from "src/functions/status-counts"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import HighlightMatch from "../shared/HighlightMatch"
 import { formatDiscussionDate } from "./filter-discussions"
@@ -30,10 +30,11 @@ export function DiscussionCard({
 	search,
 	onOpen,
 }: DiscussionCardProps) {
-	const { id, name, tasks } = discussion
+	const { id, name, tasksCounts } = discussion
 	const date = formatDiscussionDate(discussion)
 	const filesCount = getFilesCount(discussion)
-	const statusCounts = countTasksByStatusType(tasks)
+	const statusCounts = mapTasksCounts(tasksCounts)
+	const totalTasks = statusCounts.reduce((sum, status) => sum + status.count, 0)
 
 	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 		if (e.key === "Enter" || e.key === " ") {
@@ -68,11 +69,11 @@ export function DiscussionCard({
 
 			<Divider />
 
-			{tasks.length === 0 ? (
+			{totalTasks === 0 ? (
 				<SummaryText>אין הנחיות מהדיון</SummaryText>
 			) : (
 				<TasksSummary>
-					<SummaryText>הנחיות מהדיון · {tasks.length}</SummaryText>
+					<SummaryText>הנחיות מהדיון · {totalTasks}</SummaryText>
 					<StatusRow>
 						{statusCounts.map((status) => (
 							<StatusItem key={status.id} data-entity-id={status.id}>

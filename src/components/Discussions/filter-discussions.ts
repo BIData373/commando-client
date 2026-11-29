@@ -5,6 +5,10 @@ import { formatDateMonthYear } from "src/utils/time-format"
 
 export type DiscussionTagFilter = number | typeof EMPTY_FILTER_VALUE
 
+export function decodeTagFilter(value: string): DiscussionTagFilter {
+	return value === EMPTY_FILTER_VALUE ? EMPTY_FILTER_VALUE : Number(value)
+}
+
 export function formatDiscussionDate(discussion: SourceDto) {
 	return discussion.date ? formatDateMonthYear(discussion.date) : ""
 }

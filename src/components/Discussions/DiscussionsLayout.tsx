@@ -1,9 +1,10 @@
 import styled from "@emotion/styled"
 import { xor } from "lodash"
 import { useState } from "react"
-import { PermissionType } from "src/api/model"
+import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
+import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
@@ -13,7 +14,7 @@ import { Spinner } from "../ui/spinner"
 import { DiscussionsCardsView } from "./DiscussionsCardsView"
 import { DiscussionsToolbar } from "./DiscussionsToolbar"
 import {
-	type DiscussionTagFilter,
+	decodeTagFilter,
 	filterDiscussions,
 	getDiscussionTags,
 } from "./filter-discussions"
@@ -22,7 +23,6 @@ import {
 	DiscussionsSort,
 	groupDiscussions,
 } from "./group-discussions"
-import { useDiscussionsStorage } from "./useDiscussionsStorage"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
@@ -36,6 +36,12 @@ const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 		testId: TEST_IDS.discussions.viewToggleCalendar,
 	},
 ]
+
+const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
+	sort: DiscussionsSort.DATE_DESC,
+	tags: [],
+	collapsedGroups: [],
+}
 
 interface DiscussionsLayoutProps {
 	view: DiscussionsView
@@ -53,22 +59,21 @@ export function DiscussionsLayout({
 		workspaceId: workspace.id,
 	})
 
+	const { view: userView, updateView } = useUserView()
+	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
+	const { sort, collapsedGroups } = discussionsView
+
 	const [search, setSearch] = useState("")
-	const [sort, setSort] = useDiscussionsStorage(
-		"sort",
-		workspace.id,
-		DiscussionsSort.DATE_DESC,
-	)
 
-	const [storedTags, setSelectedTags] = useDiscussionsStorage<
-		DiscussionTagFilter[]
-	>("tags", workspace.id, [])
-
-	const [collapsedGroups, setCollapsedGroups] = useDiscussionsStorage<
-		DiscussionGroupKey[]
-	>("collapsed-groups", workspace.id, [])
+	function updateDiscussionsView(patch: Partial<UserViewDiscussionsDto>) {
+		updateView({
+			...userView,
+			discussions: { ...discussionsView, ...patch },
+		})
+	}
 
 	const tags = getDiscussionTags(discussions)
+	const storedTags = (discussionsView.tags ?? []).map(decodeTagFilter)
 	// Drop remembered tags that are no longer attached to any discussion
 	const selectedTags = storedTags.filter(
 		(selected) =>
@@ -83,13 +88,21 @@ export function DiscussionsLayout({
 	)
 	const groups = groupDiscussions(visibleDiscussions, sort)
 
+	function handleSortChange(sort: DiscussionsSort) {
+		updateDiscussionsView({ sort })
+	}
+
+	function handleSelectedTagsChange(tags: typeof selectedTags) {
+		updateDiscussionsView({ tags: tags.map((tag) => String(tag)) })
+	}
+
 	function handleToggleGroup(key: DiscussionGroupKey) {
-		setCollapsedGroups(xor(collapsedGroups, [key]))
+		updateDiscussionsView({ collapsedGroups: xor(collapsedGroups, [key]) })
 	}
 
 	function handleClearFilters() {
 		setSearch("")
-		setSelectedTags([])
+		handleSelectedTagsChange([])
 	}
 
 	// TODO: open the create discussion modal
@@ -128,10 +141,10 @@ export function DiscussionsLayout({
 								search={search}
 								onSearchChange={setSearch}
 								sort={sort}
-								onSortChange={setSort}
+								onSortChange={handleSortChange}
 								tags={tags}
 								selectedTags={selectedTags}
-								onSelectedTagsChange={setSelectedTags}
+								onSelectedTagsChange={handleSelectedTagsChange}
 							/>
 						)}
 						<DiscussionsCardsView

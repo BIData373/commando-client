@@ -166,18 +166,11 @@ export const getCreateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasks: Array.from(
-		{ length: faker.number.int({ min: 1, max: 10 }) },
-		(_, i) => i + 1,
-	).map(() => ({
-		status: {
-			id: faker.number.float({ fractionDigits: 2 }),
-			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
-			workspaceId: faker.number.float({ fractionDigits: 2 }),
-		},
-	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
@@ -329,18 +322,11 @@ export const getListSourcesResponseMock = (): SourceDto[] =>
 			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		})),
-		tasks: Array.from(
-			{ length: faker.number.int({ min: 1, max: 10 }) },
-			(_, i) => i + 1,
-		).map(() => ({
-			status: {
-				id: faker.number.float({ fractionDigits: 2 }),
-				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-				color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
-				workspaceId: faker.number.float({ fractionDigits: 2 }),
-			},
-		})),
+		tasksCounts: {
+			not_started: faker.number.float({ fractionDigits: 2 }),
+			in_progress: faker.number.float({ fractionDigits: 2 }),
+			done: faker.number.float({ fractionDigits: 2 }),
+		},
 	}))
 
 export const getGetSourceResponseMock = (
@@ -483,6 +469,11 @@ export const getGetSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	tasks: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -737,20 +728,11 @@ export const getGetSourceResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				tasks: Array.from(
-					{ length: faker.number.int({ min: 1, max: 10 }) },
-					(_, i) => i + 1,
-				).map(() => ({
-					status: {
-						id: faker.number.float({ fractionDigits: 2 }),
-						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-						color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-						type: faker.helpers.arrayElement(
-							Object.values(WorkspaceStatusType),
-						),
-						workspaceId: faker.number.float({ fractionDigits: 2 }),
-					},
-				})),
+				tasksCounts: {
+					not_started: faker.number.float({ fractionDigits: 2 }),
+					in_progress: faker.number.float({ fractionDigits: 2 }),
+					done: faker.number.float({ fractionDigits: 2 }),
+				},
 			},
 		},
 		tags: Array.from(
@@ -1186,18 +1168,11 @@ export const getUpdateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasks: Array.from(
-		{ length: faker.number.int({ min: 1, max: 10 }) },
-		(_, i) => i + 1,
-	).map(() => ({
-		status: {
-			id: faker.number.float({ fractionDigits: 2 }),
-			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
-			workspaceId: faker.number.float({ fractionDigits: 2 }),
-		},
-	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
@@ -1341,18 +1316,11 @@ export const getDeleteSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasks: Array.from(
-		{ length: faker.number.int({ min: 1, max: 10 }) },
-		(_, i) => i + 1,
-	).map(() => ({
-		status: {
-			id: faker.number.float({ fractionDigits: 2 }),
-			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
-			workspaceId: faker.number.float({ fractionDigits: 2 }),
-		},
-	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
@@ -1496,18 +1464,11 @@ export const getExtractSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasks: Array.from(
-		{ length: faker.number.int({ min: 1, max: 10 }) },
-		(_, i) => i + 1,
-	).map(() => ({
-		status: {
-			id: faker.number.float({ fractionDigits: 2 }),
-			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
-			workspaceId: faker.number.float({ fractionDigits: 2 }),
-		},
-	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
@@ -1651,6 +1612,11 @@ export const getAiExtractionCallbackResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	tasksCounts: {
+		not_started: faker.number.float({ fractionDigits: 2 }),
+		in_progress: faker.number.float({ fractionDigits: 2 }),
+		done: faker.number.float({ fractionDigits: 2 }),
+	},
 	tasks: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -1905,20 +1871,11 @@ export const getAiExtractionCallbackResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				tasks: Array.from(
-					{ length: faker.number.int({ min: 1, max: 10 }) },
-					(_, i) => i + 1,
-				).map(() => ({
-					status: {
-						id: faker.number.float({ fractionDigits: 2 }),
-						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-						color: faker.string.alpha({ length: { min: 10, max: 20 } }),
-						type: faker.helpers.arrayElement(
-							Object.values(WorkspaceStatusType),
-						),
-						workspaceId: faker.number.float({ fractionDigits: 2 }),
-					},
-				})),
+				tasksCounts: {
+					not_started: faker.number.float({ fractionDigits: 2 }),
+					in_progress: faker.number.float({ fractionDigits: 2 }),
+					done: faker.number.float({ fractionDigits: 2 }),
+				},
 			},
 		},
 		tags: Array.from(

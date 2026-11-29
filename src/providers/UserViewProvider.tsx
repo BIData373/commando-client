@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { useQueryClient } from "@tanstack/react-query"
 import { createContext, type PropsWithChildren, useContext } from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
+import { DiscussionsSort } from "src/api/model/discussions-sort"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
 import {
@@ -47,6 +48,11 @@ export function UserViewProvider({
 			distributionTab: DistributionTab.load,
 			focusedInstructionsTab: QuickFilter.flagged,
 		},
+		discussions: {
+			sort: DiscussionsSort.DATE_DESC,
+			tags: [],
+			collapsedGroups: [],
+		},
 	}
 
 	const { data, isLoading } = useGetUserView(
@@ -56,6 +62,7 @@ export function UserViewProvider({
 				select: (data) => ({
 					table: { ...defaultView.table, ...data.table },
 					dashboard: { ...defaultView.dashboard, ...data.dashboard },
+					discussions: { ...defaultView.discussions, ...data.discussions },
 				}),
 			},
 		},

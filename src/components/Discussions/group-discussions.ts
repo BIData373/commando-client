@@ -1,21 +1,9 @@
 import { startOfDay, startOfWeek, subWeeks } from "date-fns"
 import type { SourceDto } from "src/api/model"
+import { DiscussionGroupKey, DiscussionsSort } from "src/api/model"
 
-export enum DiscussionsSort {
-	DATE_DESC = "DATE_DESC",
-	DATE_ASC = "DATE_ASC",
-	NAME_ASC = "NAME_ASC",
-	NAME_DESC = "NAME_DESC",
-}
-
-export enum DiscussionGroupKey {
-	LATER = "LATER",
-	THIS_WEEK = "THIS_WEEK",
-	LAST_WEEK = "LAST_WEEK",
-	TWO_WEEKS_AGO = "TWO_WEEKS_AGO",
-	OLDER = "OLDER",
-	ALL = "ALL",
-}
+// Re-exported so existing imports of the sort/group-key types keep working
+export { DiscussionGroupKey, DiscussionsSort }
 
 export interface DiscussionGroup {
 	key: DiscussionGroupKey
