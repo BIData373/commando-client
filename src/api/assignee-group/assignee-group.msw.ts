@@ -1064,7 +1064,7 @@ export const getUpdateAssigneeGroupMockHandler = (
 		  ) => Promise<AssigneeGroupDto> | AssigneeGroupDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateAssigneeGroupDto>(
+	return http.put<{ id: string }, UpdateAssigneeGroupDto>(
 		"*/assignee-group/:id",
 		async (
 			info: Parameters<

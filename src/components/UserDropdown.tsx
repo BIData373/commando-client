@@ -2,15 +2,12 @@ import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { BookOpen, ChevronLeft, Grip, MessageSquareText } from "lucide-react"
 import type { PermissionType } from "src/api/model"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useCurrentUser } from "src/hooks/useCurrentUser"
-import { TasksView } from "src/routes/workspace/$urlName/tasks"
 import { PERMISSION_LABEL } from "src/utils/permissions-utils"
-import {
-	openMoreOfUs,
-	openSupportChat,
-	openUserGuide,
-} from "src/utils/redirect-utils"
+import { openMoreOfUs, openUserGuide } from "src/utils/redirect-utils"
 import { BIHeaderBypass } from "./BIHeaderBypass"
+import { ContactUsModal } from "./shared/ContactUsModal"
 import {
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -32,16 +29,16 @@ export function UserDropdown({
 	const displayName = user.info?.name || user.info?.displayName || user.upn
 
 	function handleNavigateToPersonal() {
-		navigate({
-			to: "/personal",
-			search: {
-				view: TasksView.TABLE,
-			},
-		})
+		navigate({ to: "/personal" })
+	}
+
+	// Closing the menu would unmount the contact modal rendered inside it
+	function keepMenuMounted(event: Event) {
+		event.preventDefault()
 	}
 
 	return (
-		<UserDropdownContent>
+		<UserDropdownContent data-testid={TEST_IDS.header.userMenu}>
 			<UserInfo>
 				<UserInfoRow>
 					<UserName>{displayName}</UserName>-<UserUpn>{user.upn}</UserUpn>
@@ -57,7 +54,10 @@ export function UserDropdown({
 
 			{showPersonalArea && (
 				<>
-					<UserDropdownItem onSelect={handleNavigateToPersonal}>
+					<UserDropdownItem
+						data-testid={TEST_IDS.header.userMenuPersonal}
+						onSelect={handleNavigateToPersonal}
+					>
 						<PersonalAreaNavItem>
 							מעבר לאזור אישי
 							<PersonalAreaIcon />
@@ -67,21 +67,34 @@ export function UserDropdown({
 				</>
 			)}
 
-			<UserDropdownItem onSelect={openUserGuide}>
+			<UserDropdownItem
+				data-testid={TEST_IDS.header.userMenuGuide}
+				onSelect={openUserGuide}
+			>
 				<NavItem>
 					<BookOpen size={16} />
 					מארז הדרכה
 				</NavItem>
 			</UserDropdownItem>
 
-			<UserDropdownItem onSelect={openSupportChat}>
-				<NavItem>
-					<MessageSquareText size={16} />
-					צור קשר
-				</NavItem>
-			</UserDropdownItem>
+			<ContactUsModal
+				trigger={
+					<UserDropdownItem
+						data-testid={TEST_IDS.header.userMenuSupport}
+						onSelect={keepMenuMounted}
+					>
+						<NavItem>
+							<MessageSquareText size={16} />
+							צור קשר
+						</NavItem>
+					</UserDropdownItem>
+				}
+			/>
 
-			<UserDropdownItem onSelect={openMoreOfUs}>
+			<UserDropdownItem
+				data-testid={TEST_IDS.header.userMenuMore}
+				onSelect={openMoreOfUs}
+			>
 				<NavItem>
 					<Grip size={16} />
 					עוד מאיתנו

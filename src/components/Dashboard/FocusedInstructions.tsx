@@ -7,6 +7,7 @@ import {
 	WorkspaceStatusType,
 } from "src/api/model"
 import { QuickFilter } from "src/api/model/quick-filter"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useUserView } from "src/providers/UserViewProvider"
 import { getDeadlineDisplayDate } from "src/utils/deadline-utils"
 import { DASHBOARD_EMPTY_STATES } from "src/utils/empty-state-utils"
@@ -73,13 +74,15 @@ function compareByDeadlineDate(a: TaskRowDto, b: TaskRowDto): number {
 }
 
 interface FocusedInstructionProps {
-	taskRows: TaskRowDto[]
+	tasks: TaskRowDto[]
 	onClick?(taskId: number): void
+	isLoading?: boolean
 }
 
 export default function FocusedInstructions({
-	taskRows,
+	tasks,
 	onClick,
+	isLoading,
 }: FocusedInstructionProps) {
 	const { view, updateView } = useUserView()
 
@@ -94,7 +97,7 @@ export default function FocusedInstructions({
 			},
 		})
 	}
-	const notCompletedTasks = taskRows.filter(
+	const notCompletedTasks = tasks.filter(
 		({ status }) => status?.type !== WorkspaceStatusType.COMPLETED,
 	)
 
@@ -117,13 +120,18 @@ export default function FocusedInstructions({
 
 	return (
 		<DashboardSection
+			testId={TEST_IDS.dashboard.focused}
 			gap={0}
+			isLoading={isLoading}
 			tabButtons={
 				<TabsButtons>
 					<TabsHeader>
 						{tabs.map((tab) => (
 							<TabItem
 								key={tab.id}
+								data-testid={TEST_IDS.dashboard.focusedTab}
+								data-entity-id={tab.id}
+								data-active={tab.id === activeTab || undefined}
 								$active={tab.id === activeTab}
 								onClick={() => handleTabClick(tab.id)}
 							>
@@ -184,7 +192,7 @@ const TabItem = styled.button<{ $active: boolean }>`
   align-items: flex-start;
   background: ${({ $active }) => $active && "var(--background)"};
   border-color: ${({ $active }) => $active && "var(--Tabs-border-color)"};
-  
+
   &:first-child {
 	border-radius: 0 8px 0 0;
   }

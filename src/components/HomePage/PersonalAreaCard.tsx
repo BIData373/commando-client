@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { useListPersonalTaskRows } from "src/api/task/task"
-import { TasksView } from "src/routes/workspace/$urlName/tasks"
+import { TEST_IDS } from "src/consts/test-ids"
 import PersonalAreaButton from "../shared/PersonalAreaCard/PersonalAreaButton"
 import PersonalAreaHeader from "../shared/PersonalAreaCard/PersonalAreaHeader"
 import PersonalAreaStats from "../shared/PersonalAreaCard/PersonalAreaStats"
@@ -15,11 +15,14 @@ export default function PersonalAreaCard() {
 	const totalCount = allTaskRows.length
 
 	function handleNavigateToPersonal() {
-		navigate({ to: "/personal", search: { view: TasksView.TABLE } })
+		navigate({ to: "/personal" })
 	}
 
 	return (
-		<CardRoot onClick={handleNavigateToPersonal}>
+		<CardRoot
+			data-testid={TEST_IDS.home.personalCard}
+			onClick={handleNavigateToPersonal}
+		>
 			<PersonalAreaHeader taskRows={allTaskRows} />
 			<Footer>
 				<PersonalAreaButton onClick={handleNavigateToPersonal} />
@@ -28,7 +31,7 @@ export default function PersonalAreaCard() {
 						<PersonalAreaStats taskRows={allTaskRows} />
 					</StatsRow>
 				) : (
-					<EmptyText>טרם שויכו אליך משימות</EmptyText>
+					<EmptyText>טרם קיבלת הנחיות</EmptyText>
 				)}
 			</Footer>
 		</CardRoot>

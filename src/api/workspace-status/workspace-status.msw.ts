@@ -173,7 +173,7 @@ export const getUpdateWorkspaceStatusMockHandler = (
 		  ) => Promise<WorkspaceStatusDto> | WorkspaceStatusDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateWorkspaceStatusDto>(
+	return http.put<{ id: string }, UpdateWorkspaceStatusDto>(
 		"*/workspace-status/:id",
 		async (
 			info: Parameters<

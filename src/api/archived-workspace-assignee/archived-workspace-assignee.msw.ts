@@ -15,7 +15,7 @@ export const getToggleWorkspaceTaskArchiveMockHandler = (
 		| ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch(
+	return http.put(
 		"*/archived-workspace-assignee-task",
 		async (info: Parameters<HttpResponseResolver>[0]) => {
 			if (typeof overrideResponse === "function") {

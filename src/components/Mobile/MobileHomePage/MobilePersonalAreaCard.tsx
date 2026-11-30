@@ -4,12 +4,12 @@ import { useListPersonalTaskRows } from "src/api/task/task"
 import PersonalAreaButton from "src/components/shared/PersonalAreaCard/PersonalAreaButton"
 import PersonalAreaHeader from "src/components/shared/PersonalAreaCard/PersonalAreaHeader"
 import PersonalAreaStats from "src/components/shared/PersonalAreaCard/PersonalAreaStats"
-import { TasksView } from "src/routes/workspace/$urlName/tasks"
+import { TEST_IDS } from "src/consts/test-ids"
 
 export default function MobilePersonalAreaCard() {
 	const navigate = useNavigate()
 	function handleNavigateToPersonal() {
-		navigate({ to: "/personal", search: { view: TasksView.TABLE } })
+		navigate({ to: "/personal" })
 	}
 
 	const { data: allTaskRows = [] } = useListPersonalTaskRows({
@@ -18,7 +18,10 @@ export default function MobilePersonalAreaCard() {
 	const totalCount = allTaskRows.length
 
 	return (
-		<CardRoot onClick={handleNavigateToPersonal}>
+		<CardRoot
+			data-testid={TEST_IDS.home.personalCard}
+			onClick={handleNavigateToPersonal}
+		>
 			<PersonalAreaHeader taskRows={allTaskRows} />
 			<Footer>
 				{totalCount > 0 ? (
@@ -26,7 +29,7 @@ export default function MobilePersonalAreaCard() {
 						<PersonalAreaStats taskRows={allTaskRows} />
 					</StatsRow>
 				) : (
-					<EmptyText>טרם שויכו אליך משימות</EmptyText>
+					<EmptyText>טרם קיבלת הנחיות</EmptyText>
 				)}
 				<PersonalAreaButton />
 			</Footer>

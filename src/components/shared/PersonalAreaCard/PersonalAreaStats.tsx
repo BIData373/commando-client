@@ -5,6 +5,8 @@ import {
 	STATUS_DEFAULTS,
 	STATUS_DISPLAY_ORDER,
 } from "src/consts/status-defaults"
+import { TEST_IDS } from "src/consts/test-ids"
+import { colorWithAlpha } from "src/functions/contrast-color" // chrome83
 import { MOBILE_MEDIA_QUERY } from "src/hooks/use-mobile"
 
 type PersonalAreaStatsProps = {
@@ -26,7 +28,11 @@ export default function PersonalAreaStats({
 	return (
 		<>
 			{stats.map(({ statusType, count, color, name }) => (
-				<StatItem key={statusType}>
+				<StatItem
+					key={statusType}
+					data-testid={TEST_IDS.home.personalStat}
+					data-entity-id={statusType}
+				>
 					<StatNumber>{count}</StatNumber>
 					<StatTag $color={color}>{name}</StatTag>
 				</StatItem>
@@ -42,7 +48,7 @@ const StatTag = styled.span<{ $color: string }>`
   width: 76px;
   padding: 1px 8px;
   border-radius: 35px;
-  background: var(--chip-bg);
+  background: ${({ $color }) => colorWithAlpha($color, 0.1)}; /* chrome83 */
   background: rgb(from ${({ $color }) => $color} r g b / 0.1);
   color: ${({ $color }) => $color};
   font-size: 12px;

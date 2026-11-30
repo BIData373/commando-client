@@ -5349,7 +5349,7 @@ export const getUpdateTaskMockHandler = (
 		  ) => Promise<TaskWithWorkspaceDto> | TaskWithWorkspaceDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateTaskDto>(
+	return http.put<{ id: string }, UpdateTaskDto>(
 		"*/task/:id",
 		async (
 			info: Parameters<HttpResponseResolver<{ id: string }, UpdateTaskDto>>[0],

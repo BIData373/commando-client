@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { MoreVertical, Trash2 } from "lucide-react"
 import type { MessageDto } from "src/api/model"
+import { TEST_IDS } from "src/consts/test-ids"
 import { MOBILE_MEDIA_QUERY } from "src/hooks/use-mobile"
 import { formatDateMonthYear, formatMinutesHours } from "src/utils/time-format"
 import { UnreadDot } from "../shared/UnreadDot"
@@ -27,25 +28,34 @@ function TaskComment({ message, canDelete, onDelete }: TaskCommentProps) {
 	}
 
 	return (
-		<Card>
+		<Card
+			data-testid={TEST_IDS.comments.comment}
+			data-entity-id={message.id}
+			data-unread={!message.viewed || undefined}
+		>
 			{!message.viewed && <UnreadDot />}
 			<MainRow>
 				{canDelete && (
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
-							<MenuButton>
+							<MenuButton data-testid={TEST_IDS.comments.menuTrigger}>
 								<MoreVertical size={14} />
 							</MenuButton>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="start" side="bottom">
-							<DeleteMenuItem onClick={handleDelete}>
+						<StyledMenuContent align="start" side="bottom">
+							<DeleteMenuItem
+								data-testid={TEST_IDS.comments.delete}
+								onClick={handleDelete}
+							>
 								מחק תגובה
 								<Trash2 size={16} />
 							</DeleteMenuItem>
-						</DropdownMenuContent>
+						</StyledMenuContent>
 					</DropdownMenu>
 				)}
-				<Content>{message.content}</Content>
+				<Content data-testid={TEST_IDS.comments.content}>
+					{message.content}
+				</Content>
 			</MainRow>
 			<Footer>
 				<Timestamp>
@@ -101,10 +111,24 @@ const MenuButton = styled.button`
   }
 `
 
+const StyledMenuContent = styled(DropdownMenuContent)`
+  width: 133px;
+  padding: 4px;
+  flex-direction: column;
+  align-items: flex-end;
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+`
+
 const DeleteMenuItem = styled(DropdownMenuItem)`
   color: var(--Components-Form-Component-labelRequiredMarkColor);
-  gap: 8px;
+  height: 32px;
+  padding: 5px 12px;
   justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 4px;
   cursor: pointer;
 `
 

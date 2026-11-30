@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { useSearch } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
 import { useCreateMessage } from "src/api/message/message"
+import { TEST_IDS } from "src/consts/test-ids"
 import { invalidateTaskComments } from "src/functions/comment-utils"
 import { MOBILE_MEDIA_QUERY, useIsMobile } from "src/hooks/use-mobile"
 import { CommentSendButton } from "./CommentSendButton"
@@ -9,9 +10,10 @@ import { SpinIcon } from "./SpinIcon"
 
 interface TaskCommentInputProps {
 	taskId: number
+	autoFocus?: boolean
 }
 
-function TaskCommentInput({ taskId }: TaskCommentInputProps) {
+function TaskCommentInput({ taskId, autoFocus }: TaskCommentInputProps) {
 	const isMobile = useIsMobile()
 	const [commentValue, setCommentValue] = useState("")
 	const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -59,6 +61,7 @@ function TaskCommentInput({ taskId }: TaskCommentInputProps) {
 	return (
 		<TextareaRow>
 			<CommentsTextarea
+				data-testid={TEST_IDS.comments.input}
 				ref={textareaRef}
 				value={commentValue}
 				onChange={handleCommentInput}
@@ -67,6 +70,7 @@ function TaskCommentInput({ taskId }: TaskCommentInputProps) {
 				disabled={isSendingComment}
 				dir="rtl"
 				rows={1}
+				autoFocus={autoFocus}
 			/>
 			{isMobile && commentValue && (
 				<CommentSendButton

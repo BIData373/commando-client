@@ -4,6 +4,7 @@ import { useListAssignees } from "src/api/assignee/assignee"
 import { PermissionType, type TaskRowDto } from "src/api/model"
 import { useGetMyPermission } from "src/api/permission/permission"
 import { useListTaskRows } from "src/api/task/task"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useFilteredTasks } from "src/hooks/useFilteredTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"
 import { useTasksFilters } from "src/providers/TasksFiltersProvider"
@@ -26,7 +27,7 @@ export function DashboardContent() {
 
 	const { assigneeFilter, setAssigneeFilter } = useTasksFilters()
 
-	const { data: taskRows = [] } = useListTaskRows({
+	const { data: taskRows = [], isLoading } = useListTaskRows({
 		workspaceId: id,
 		isArchived: false,
 	})
@@ -70,7 +71,7 @@ export function DashboardContent() {
 	}
 
 	return (
-		<ContentArea>
+		<ContentArea data-testid={TEST_IDS.dashboard.content}>
 			<ButtonGroup>
 				{myPermission?.type === PermissionType.MANAGER && (
 					<CreateTaskButton context="dashboard" />
@@ -90,10 +91,22 @@ export function DashboardContent() {
 			</ButtonGroup>
 
 			<GridLayout>
-				<FocusedInstructions onClick={openTask} taskRows={tasks} />
-				<StatusCard tasks={tasks} />
-				<RecentlyCompleted onClick={openTask} tasks={tasks} />
-				<SystemDistribution onSetAssignees={handleSetAssignees} tasks={tasks} />
+				<FocusedInstructions
+					onClick={openTask}
+					tasks={tasks}
+					isLoading={isLoading}
+				/>
+				<StatusCard tasks={tasks} isLoading={isLoading} />
+				<RecentlyCompleted
+					onClick={openTask}
+					tasks={tasks}
+					isLoading={isLoading}
+				/>
+				<SystemDistribution
+					onSetAssignees={handleSetAssignees}
+					tasks={tasks}
+					isLoading={isLoading}
+				/>
 			</GridLayout>
 		</ContentArea>
 	)

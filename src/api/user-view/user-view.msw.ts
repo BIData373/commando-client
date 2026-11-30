@@ -133,7 +133,7 @@ export const getUpsertUserViewMockHandler = (
 		  ) => Promise<UserViewDto> | UserViewDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<PathParams, UpsertUserViewDto>(
+	return http.put<PathParams, UpsertUserViewDto>(
 		"*/user-views",
 		async (
 			info: Parameters<HttpResponseResolver<PathParams, UpsertUserViewDto>>[0],

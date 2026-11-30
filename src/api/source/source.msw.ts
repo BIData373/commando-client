@@ -2218,7 +2218,7 @@ export const getUpdateSourceMockHandler = (
 		  ) => Promise<SourceDto> | SourceDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateSourceDto>(
+	return http.put<{ id: string }, UpdateSourceDto>(
 		"*/source/:id",
 		async (
 			info: Parameters<

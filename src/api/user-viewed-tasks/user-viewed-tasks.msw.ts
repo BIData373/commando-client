@@ -15,7 +15,7 @@ export const getViewTasksMockHandler = (
 		| ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch(
+	return http.put(
 		"*/user-viewed-tasks",
 		async (info: Parameters<HttpResponseResolver>[0]) => {
 			if (typeof overrideResponse === "function") {

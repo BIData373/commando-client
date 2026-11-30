@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { type MouseEvent, useState } from "react"
+import { useState } from "react"
 import { TbPencil, TbTrash } from "react-icons/tb"
 import { DeletePopover } from "src/components/Tasks/DeletePopover"
 import {
@@ -8,11 +8,12 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "src/components/ui/tooltip"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useAssigneeGroupDelete } from "src/hooks/useAssigneeGroupDelete"
 
 interface AssigneeGroupActionsProps {
 	groupId: number
-	onEdit(e: MouseEvent<HTMLButtonElement>): void
+	onEdit(): void
 }
 
 export function AssigneeGroupActions({
@@ -24,11 +25,6 @@ export function AssigneeGroupActions({
 
 	function handleDeleteCloseAutoFocus(e: Event) {
 		e.preventDefault()
-	}
-
-	function handleOpenDelete(e: MouseEvent<HTMLButtonElement>) {
-		e.stopPropagation()
-		setIsDeleteOpen(true)
 	}
 
 	return (
@@ -44,12 +40,17 @@ export function AssigneeGroupActions({
 								side="top"
 								align="end"
 								showArrow
+								openManually={false}
 								open={isDeleteOpen}
 								onOpenChange={setIsDeleteOpen}
 								onConfirm={() => handleDeleteGroup(groupId)}
 								onCloseAutoFocus={handleDeleteCloseAutoFocus}
+								testId={TEST_IDS.assigneeGroups.deleteConfirm}
 								trigger={
-									<IconActionButton type="button" onClick={handleOpenDelete}>
+									<IconActionButton
+										data-testid={TEST_IDS.assigneeGroups.cardDelete}
+										type="button"
+									>
 										<TbTrash size={14} />
 									</IconActionButton>
 								}
@@ -61,7 +62,11 @@ export function AssigneeGroupActions({
 					)}
 				</Tooltip>
 			</TooltipProvider>
-			<ActionButton type="button" onClick={onEdit}>
+			<ActionButton
+				data-testid={TEST_IDS.assigneeGroups.cardEdit}
+				type="button"
+				onClick={onEdit}
+			>
 				עריכה
 				<TbPencil size={14} />
 			</ActionButton>

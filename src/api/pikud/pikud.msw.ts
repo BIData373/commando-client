@@ -491,7 +491,7 @@ export const getUpdatePikudMockHandler = (
 		  ) => Promise<PikudDto> | PikudDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdatePikudDto>(
+	return http.put<{ id: string }, UpdatePikudDto>(
 		"*/pikud/:id",
 		async (
 			info: Parameters<HttpResponseResolver<{ id: string }, UpdatePikudDto>>[0],
