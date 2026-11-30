@@ -44,6 +44,10 @@ export function DeleteDiscussionDialog({
 		},
 	})
 
+	function handleDeleteSource() {
+		deleteSource({ pathParams: { id: sourceId } })
+	}
+
 	function handleOpenChange(open: boolean) {
 		if (!open && !isPending) onClose()
 	}
@@ -73,7 +77,7 @@ export function DeleteDiscussionDialog({
 							</CancelButton>
 							<DangerButton
 								data-testid={TEST_IDS.discussion.deleteConfirm}
-								onClick={() => deleteSource({ pathParams: { id: sourceId } })}
+								onClick={handleDeleteSource}
 								disabled={isPending}
 							>
 								מחק דיון

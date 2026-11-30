@@ -12,6 +12,7 @@ interface TagFieldProps {
 	caption?: string
 	label?: string
 	size?: TagFieldInputSize
+	placeHolder?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -25,6 +26,7 @@ function TagField({
 	caption,
 	label,
 	size,
+	placeHolder,
 }: TagFieldProps) {
 	return (
 		<FormItem>
@@ -38,6 +40,7 @@ function TagField({
 				onTagSelect={onTagSelect}
 				onTagRemove={onTagRemove}
 				size={size}
+				placeHolder={placeHolder}
 			/>
 			{caption && <CaptionText>{caption}</CaptionText>}
 		</FormItem>

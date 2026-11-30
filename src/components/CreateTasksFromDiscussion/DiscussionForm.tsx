@@ -60,6 +60,7 @@ function DiscussionForm({
 				label="תגיות לדיון"
 				size="large"
 				caption=".תגיות אלו ישויכו לכלל ההנחיות מתוך דיון זה"
+				placeHolder="מאמץ/מבצע/תהליך (לדוג': 'שאגת הארי' , מעבר יחידה)"
 			/>
 
 			{onFileChange && (

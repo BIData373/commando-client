@@ -170,6 +170,10 @@ function DiscussionDetailsForm({
 		if (!open) onClose()
 	}
 
+	function handleNameChange(name: string) {
+		form.setFieldValue("name", name)
+	}
+
 	// ─── Render ───────────────────────────────────────────────────────────────
 
 	return (
@@ -184,7 +188,7 @@ function DiscussionDetailsForm({
 					<DiscussionForm
 						workspaceId={workspaceId}
 						form={values}
-						onNameChange={(name) => form.setFieldValue("name", name)}
+						onNameChange={handleNameChange}
 						onDateChange={handleDateChange}
 						onTagSelect={handleTagSelect}
 						onTagRemove={handleTagRemove}
