@@ -21,8 +21,8 @@ const PICKER_YEARS_AROUND_CURRENT = 3
 interface CalendarDateNavigationProps {
 	anchorDate: Date
 	range: CalendarRange
-	onDateSelect: (date: Date) => void
-	onWeekSelect: (weekStart: Date) => void
+	onDateSelect(date: Date): void
+	onWeekSelect(weekStart: Date): void
 }
 
 export function CalendarDateNavigation({
