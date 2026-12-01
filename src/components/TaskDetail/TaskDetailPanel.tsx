@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
+import { useNavigate } from "@tanstack/react-router"
 import { concat, uniqBy } from "lodash"
-import { Paperclip, Pencil } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useToggleUserTaskArchive } from "src/api/archived-user-assignee-task/archived-user-assignee-task"
 import { useToggleWorkspaceTaskArchive } from "src/api/archived-workspace-assignee/archived-workspace-assignee"
@@ -20,23 +20,21 @@ import {
 import { useListTaskHistory } from "src/api/task-history/task-history"
 import { viewTasks } from "src/api/user-viewed-tasks/user-viewed-tasks"
 import { TEST_IDS } from "src/consts/test-ids"
+import { getDistributionDocuments } from "src/functions/discussion-documents"
 import type { AppMutationMeta } from "src/functions/mutation-toast-cache"
 import {
 	archiveTaskMessage,
 	deleteTaskMessage,
 	unarchiveTaskMessage,
 } from "src/functions/toast-messages"
-import { useAttachmentDownload } from "src/hooks/useAttachmentDownload"
 import { useCurrentUser } from "src/hooks/useCurrentUser"
 import { useUpdateTaskStatus } from "src/hooks/useUpdateTaskStatus"
 import { invalidateQueries, queryClient } from "src/query-client"
 import { formatDateMonthYear, formatMinutesHours } from "src/utils/time-format"
-import EditDiscussionModal from "../CreateTasksFromDiscussion/EditDiscussionModal"
 import { CommentsDivider } from "../shared/CommentsDivider"
 import { DueDateGroup } from "../shared/DueDateGroup"
 import FlagIcon from "../shared/FlagIcon"
 import { ModalContent } from "../shared/ModalContent"
-import { SpinIcon } from "../shared/SpinIcon"
 import { TagsRow } from "../shared/TagsRow"
 import TaskCommentsSection from "../shared/TaskCommentsSection"
 import WorkspaceCell from "../shared/WorkspaceCell"
@@ -44,6 +42,7 @@ import { RowActionsMenu } from "../Tasks/RowActionsMenu"
 import { StatusDropdown } from "../Tasks/StatusDropdown"
 import { Dialog } from "../ui/dialog"
 import { AssigneeSection } from "./AssigneeSection"
+import { SourceSection } from "./SourceSection"
 import TaskHistoryPanel from "./TaskHistoryPanel"
 
 interface TaskDetailPanelProps {
@@ -74,7 +73,7 @@ function TaskDetailPanel({
 		editable,
 		workspace,
 		workspaceArchivedAt,
-		workspace: { id: workspaceId, permissionType },
+		workspace: { id: workspaceId, urlName, permissionType },
 	},
 	showWorkspace = false,
 	onClose,
@@ -83,7 +82,6 @@ function TaskDetailPanel({
 	isPersonal = false,
 }: TaskDetailPanelProps) {
 	const [showHistory, setShowHistory] = useState(false)
-	const [showEditDiscussion, setShowEditDiscussion] = useState(false)
 	const [commentsDividerStuck, setCommentsDividerStuck] = useState(false)
 	const commentsDividerRef = useRef<HTMLDivElement>(null)
 	const scrollRef = useRef<HTMLDivElement>(null)
@@ -108,6 +106,10 @@ function TaskDetailPanel({
 	const canArchive = isPersonal || isManager
 	const canShowArchiveAction = canArchive && assigneeStatuses.length <= 1
 	const allTags = uniqBy(concat(tags, source?.tags ?? []), "id")
+	const documents = source ? getDistributionDocuments(source) : []
+	const canNavigateToDiscussion =
+		permissionType === PermissionType.MANAGER ||
+		permissionType === PermissionType.VIEWER
 
 	const { data: history } = useListTaskHistory({ taskId: id })
 
@@ -156,10 +158,13 @@ function TaskDetailPanel({
 
 	const handleUpdateTaskStatus = useUpdateTaskStatus({ notify: true })
 
-	const { isDownloading, download } = useAttachmentDownload()
+	const navigate = useNavigate()
 
-	function handleAttachmentDownload() {
-		download(source?.attachmentKey, source?.attachmentName)
+	function handleNavigateToDiscussion() {
+		navigate({
+			to: "/workspace/$urlName/discussions",
+			params: { urlName },
+		})
 	}
 
 	function handleScroll() {
@@ -169,10 +174,6 @@ function TaskDetailPanel({
 			setScrollShadowTop(!atTop)
 			checkCommentsDividerVisibility()
 		}
-	}
-
-	function handleCloseEditDiscussion() {
-		setShowEditDiscussion(false)
 	}
 
 	function handleScrollToComments() {
@@ -331,40 +332,18 @@ function TaskDetailPanel({
 						</NotesBlock>
 					)}
 					<InfoGrid>
-						{!!source && (
-							<InfoBlock>
-								<SectionLabel>מקור הנחיה</SectionLabel>
-								<SourceRow>
-									{permissionType === PermissionType.MANAGER && (
-										<PencilButton
-											data-testid={TEST_IDS.taskDetail.editSource}
-											onClick={() => setShowEditDiscussion(true)}
-										>
-											<Pencil size={14} />
-										</PencilButton>
-									)}
-									<SourceName data-testid={TEST_IDS.taskDetail.sourceName}>
-										{source.name}
-									</SourceName>
-									{source.date && (
-										<SourceDate>{formatDateMonthYear(source.date)}</SourceDate>
-									)}
-								</SourceRow>
-								<InfoAttachment>
-									{source.attachmentKey && (
-										<>
-											<Paperclip size={16} />
-											<AttachmentDownloadButton
-												data-testid={TEST_IDS.taskDetail.attachmentDownload}
-												onClick={handleAttachmentDownload}
-												disabled={isDownloading}
-											>
-												{source.attachmentName}
-												{isDownloading && <SpinIcon size={12} />}
-											</AttachmentDownloadButton>
-										</>
-									)}
-								</InfoAttachment>
+						{source && (
+							<InfoBlock $fullWidth={documents.length > 0}>
+								<SectionLabel>מקור</SectionLabel>
+								<SourceSection
+									source={source}
+									documents={documents}
+									onNavigateToDiscussion={
+										canNavigateToDiscussion
+											? handleNavigateToDiscussion
+											: undefined
+									}
+								/>
 							</InfoBlock>
 						)}
 						{allTags.length > 0 && (
@@ -396,14 +375,6 @@ function TaskDetailPanel({
 							onClose={() => setShowHistory(false)}
 						/>
 					</>
-				)}
-				{showEditDiscussion && source && (
-					<EditDiscussionModal
-						sourceId={source.id}
-						workspaceId={workspaceId}
-						onClose={handleCloseEditDiscussion}
-						onSuccess={handleSettled}
-					/>
 				)}
 			</Panel>
 		</Dialog>
@@ -537,12 +508,13 @@ const InfoGrid = styled.div`
   width: 100%;
 `
 
-const InfoBlock = styled.div`
+const InfoBlock = styled.div<{ $fullWidth?: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 8px;
   align-items: flex-start;
   min-width: 0;
+  grid-column: ${({ $fullWidth }) => ($fullWidth ? "1 / -1" : "auto")};
 `
 
 const NotesBlock = styled.div`
@@ -562,72 +534,6 @@ const NotesValue = styled.span`
   overflow-wrap: break-word;
   min-width: 0;
   align-self: stretch;
-`
-
-const SourceRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  align-self: stretch;
-`
-
-const InfoAttachment = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--active-color);
-`
-
-const AttachmentDownloadButton = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  background: none;
-  border: none;
-  padding: 0;
-  color: inherit;
-  font-size: var(--fs-btn);
-  direction: rtl;
-  cursor: pointer;
-  text-align: start;     
-
-  &:hover:not(:disabled) {
-    text-decoration: underline;
-  }
-
-  &:disabled {
-    cursor: default;
-  }
-`
-
-const SourceName = styled.span`
-  font-size: var(--fs-btn);
-  font-weight: 400;
-  line-height: 22px;
-  color: var(--sea-ink);
-  white-space: normal;
-  overflow-wrap: break-word;
-  min-width: 0;
-`
-
-const SourceDate = styled.span`
-  font-size: var(--fs-btn);
-  font-weight: 400;
-  line-height: 22px;
-  color: var(--sea-ink-soft);
-`
-
-const PencilButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--sea-ink-soft);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--sea-ink);
-  }
 `
 
 const FixedCommentsBar = styled.div`

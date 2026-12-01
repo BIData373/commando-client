@@ -9,4 +9,5 @@
 export type GetAttachmentSignedUrlParams = {
 	key: string
 	filename?: string
+	inline?: boolean
 }
