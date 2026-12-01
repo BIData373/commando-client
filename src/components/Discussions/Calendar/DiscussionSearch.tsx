@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
 import { type MouseEvent, useState } from "react"
 import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
@@ -16,21 +17,13 @@ interface DiscussionSearchProps {
 /** Search field with a suggestions list; it never filters the calendar itself */
 export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 	const [query, setQuery] = useState("")
-	const [isListOpen, setIsListOpen] = useState(false)
+	const [isListOpen, listHandlers] = useDisclosure(false)
 	const isOpen = isListOpen && query.trim() !== ""
 	const suggestions = isOpen ? searchDiscussions(discussions, query) : []
 
 	function handleQueryChange(value: string) {
 		setQuery(value)
-		setIsListOpen(true)
-	}
-
-	function openList() {
-		setIsListOpen(true)
-	}
-
-	function closeList() {
-		setIsListOpen(false)
+		listHandlers.open()
 	}
 
 	function keepInputFocus(event: Event | MouseEvent) {
@@ -38,7 +31,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 	}
 
 	return (
-		<Popover open={isOpen} onOpenChange={setIsListOpen}>
+		<Popover open={isOpen} onOpenChange={listHandlers.set}>
 			<PopoverAnchor asChild>
 				<Anchor>
 					<SearchInput
@@ -46,8 +39,8 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 						placeholder="חפש דיון"
 						value={query}
 						onChange={handleQueryChange}
-						onFocus={openList}
-						onBlur={closeList}
+						onFocus={listHandlers.open}
+						onBlur={listHandlers.close}
 					/>
 				</Anchor>
 			</PopoverAnchor>
@@ -70,7 +63,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 							data-testid={TEST_IDS.discussions.searchSuggestion}
 							data-entity-id={id}
 							onMouseDown={keepInputFocus}
-							onClick={closeList}
+							onClick={listHandlers.close}
 						>
 							<SuggestionName tooltip={name}>
 								<HighlightMatch text={name} query={query} />

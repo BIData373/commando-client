@@ -1,4 +1,4 @@
-import { orderBy } from "lodash"
+import { chain } from "lodash"
 import type { SourceDto } from "src/api/model"
 import { formatDate, formatDateShort } from "./date-utils"
 
@@ -8,13 +8,15 @@ export function searchDiscussions(
 	query: string,
 ): SourceDto[] {
 	const normalizedQuery = query.trim().toLowerCase()
-	const matches = discussions.filter(
-		({ name, date }) =>
-			name.toLowerCase().includes(normalizedQuery) ||
-			(date !== null && formatDateShort(date).includes(normalizedQuery)),
-	)
 
-	return orderBy(matches, "date", "desc")
+	return chain(discussions)
+		.filter(
+			({ name, date }) =>
+				name.toLowerCase().includes(normalizedQuery) ||
+				(date !== null && formatDateShort(date).includes(normalizedQuery)),
+		)
+		.orderBy("date", "desc")
+		.value()
 }
 
 export function formatSourceLabel(source: SourceDto, short = true): string {
