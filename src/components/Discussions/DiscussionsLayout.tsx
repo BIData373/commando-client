@@ -31,11 +31,7 @@ export function DiscussionsLayout({
 	view,
 	onViewChange,
 }: DiscussionsLayoutProps) {
-	const {
-		workspace: { id: workspaceId },
-	} = useWorkspace()
-	const { data: myPermission } = useGetMyPermission({ workspaceId })
-	const isManager = myPermission?.type === PermissionType.MANAGER
+	const { workspace } = useWorkspace()
 	const [isCreateOpen, setIsCreateOpen] = useState(false)
 
 	function handleCreated(_sourceId: number) {
@@ -50,13 +46,11 @@ export function DiscussionsLayout({
 					view={view}
 					onViewChange={onViewChange}
 				/>
-				{isManager && (
-					<CreateButton
-						data-testid={TEST_IDS.discussions.createButton}
-						label="צור דיון"
-						onClick={() => setIsCreateOpen(true)}
-					/>
-				)}
+				<CreateButton
+					data-testid={TEST_IDS.discussions.createButton}
+					label="צור דיון"
+					onClick={() => setIsCreateOpen(true)}
+				/>
 			</Header>
 
 			{isCreateOpen && (

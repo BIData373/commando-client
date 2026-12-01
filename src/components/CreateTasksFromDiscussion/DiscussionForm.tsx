@@ -11,14 +11,26 @@ import FileUploadField from "./FileUploadField"
 interface DiscussionFormProps {
 	workspaceId: number
 	form: CreateSourceDto | UpdateSourceDto
-	onNameChange: (name: string) => void
-	onDateChange: (date: Date | undefined) => void
-	onTagSelect: (tag: string) => void
-	onTagRemove: (tag: string) => void
-	onFileChange?: (file: File | null) => void
+	onNameChange(name: string): void
+	onDateChange(date: Date | undefined): void
+	onTagSelect(tag: string): void
+	onTagRemove(tag: string): void
+	onFileChange?(file: File | null): void
 	existingAttachmentKey?: string | null
 	existingAttachmentName?: string | null
 	fields?: SourceFieldValidation
+}
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+
+function getAttachmentFile(
+	attachment: Blob | File | null | undefined,
+): File | null | undefined {
+	if (attachment instanceof File || attachment === null) {
+		return attachment
+	}
+
+	return undefined
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -35,6 +47,8 @@ function DiscussionForm({
 	existingAttachmentName,
 	fields,
 }: DiscussionFormProps) {
+	const file = getAttachmentFile(form.attachment)
+
 	return (
 		<FormContainer>
 			<SourceField
@@ -48,7 +62,7 @@ function DiscussionForm({
 				uniqueNames
 				fields={fields}
 				required
-				placeHolder="הזן את שם הדיון"
+				placeholder="הזן את שם הדיון"
 			/>
 
 			<TagField
@@ -60,12 +74,12 @@ function DiscussionForm({
 				label="תגיות לדיון"
 				size="large"
 				caption=".תגיות אלו ישויכו לכלל ההנחיות מתוך דיון זה"
-				placeHolder="מאמץ/מבצע/תהליך (לדוג': 'שאגת הארי' , מעבר יחידה)"
+				placeholder="מאמץ/מבצע/תהליך (לדוג': 'שאגת הארי' , מעבר יחידה)"
 			/>
 
 			{onFileChange && (
 				<FileUploadField
-					file={form.attachment as File | null | undefined}
+					file={file}
 					existingAttachmentKey={existingAttachmentKey}
 					existingAttachmentName={existingAttachmentName}
 					onFileChange={onFileChange}

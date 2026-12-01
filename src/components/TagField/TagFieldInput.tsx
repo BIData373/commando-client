@@ -19,7 +19,7 @@ interface TagFieldInputProps {
 	onTagRemove: (tag: string) => void
 	variant?: TagFieldInputVariant
 	size?: TagFieldInputSize
-	placeHolder?: string
+	placeholder?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -32,7 +32,7 @@ function TagFieldInput({
 	onTagRemove,
 	variant = "boxed",
 	size = "default",
-	placeHolder,
+	placeholder,
 }: TagFieldInputProps) {
 	const isFlush = variant === "flush"
 	const isLarge = size === "large"
@@ -154,7 +154,7 @@ function TagFieldInput({
 									onKeyDown={handleKeyDown}
 									placeholder={
 										tags.length === 0
-											? (placeHolder ??
+											? (placeholder ??
 												"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
 											: ""
 									}

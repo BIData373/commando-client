@@ -28,9 +28,8 @@ export function DiscussionActionsMenu({
 	onDeleted,
 }: DiscussionActionsMenuProps) {
 	const {
-		workspace: { id: workspaceId },
+		workspace: { permissionType },
 	} = useWorkspace()
-	const { data: myPermission } = useGetMyPermission({ workspaceId })
 	const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
 	async function handleCopyLink() {
@@ -39,7 +38,7 @@ export function DiscussionActionsMenu({
 	}
 
 	return (
-		myPermission?.type === PermissionType.MANAGER && (
+		permissionType === PermissionType.MANAGER && (
 			<>
 				<DropdownMenu dir="rtl">
 					<DropdownMenuTrigger asChild>
