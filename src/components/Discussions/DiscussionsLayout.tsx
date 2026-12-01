@@ -1,7 +1,5 @@
 import styled from "@emotion/styled"
 import { useState } from "react"
-import { PermissionType } from "src/api/model"
-import { useGetMyPermission } from "src/api/permission/permission"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
