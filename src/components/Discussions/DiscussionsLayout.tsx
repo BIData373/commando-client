@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
 import { PermissionType } from "../../api/model"
-import { useGetMyPermission } from "../../api/permission/permission"
 import { TEST_IDS } from "../../consts/test-ids"
 import { useWorkspace } from "../../providers/WorkspaceProvider"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
@@ -31,10 +30,9 @@ export function DiscussionsLayout({
 	onViewChange,
 }: DiscussionsLayoutProps) {
 	const {
-		workspace: { id: workspaceId },
+		workspace: { permissionType },
 	} = useWorkspace()
-	const { data: myPermission } = useGetMyPermission({ workspaceId })
-	const isManager = myPermission?.type === PermissionType.MANAGER
+	const isManager = permissionType === PermissionType.MANAGER
 
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>

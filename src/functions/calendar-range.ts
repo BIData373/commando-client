@@ -1,4 +1,4 @@
-import type { CalendarOptions } from "@fullcalendar/react"
+import type { CalendarOptions, ViewOptions } from "@fullcalendar/react"
 import {
 	addDays,
 	addMonths,
@@ -9,6 +9,7 @@ import {
 	endOfWeek,
 	format,
 	getWeek,
+	type Interval,
 	isSameMonth,
 	isSameYear,
 	isWithinInterval,
@@ -19,6 +20,7 @@ import {
 	subWeeks,
 } from "date-fns"
 import { he } from "date-fns/locale"
+import { mapValues } from "lodash"
 
 export enum CalendarRange {
 	THREE_DAYS = "THREE_DAYS",
@@ -27,39 +29,46 @@ export enum CalendarRange {
 	MONTH = "MONTH",
 }
 
-export interface CalendarPeriod {
-	start: Date
-	end: Date
-}
-
-/** Ordered from the narrowest range to the widest */
-export const CALENDAR_RANGES = [
-	CalendarRange.THREE_DAYS,
-	CalendarRange.WEEK,
-	CalendarRange.TWO_WEEKS,
-	CalendarRange.MONTH,
-]
-
-export const CALENDAR_RANGE_LABELS: Record<CalendarRange, string> = {
-	[CalendarRange.THREE_DAYS]: "3 ימים",
-	[CalendarRange.WEEK]: "שבוע",
-	[CalendarRange.TWO_WEEKS]: "שבועיים",
-	[CalendarRange.MONTH]: "חודש",
-}
+export const WEEK_LABEL = "שבוע"
 
 export const THREE_DAYS_LENGTH = 3
+
+export const CALENDAR_RANGES = Object.values(CalendarRange)
+
+interface CalendarRangeConfig {
+	label: string
+	view: ViewOptions
+}
+
+export const CALENDAR_RANGE_CONFIG: Record<CalendarRange, CalendarRangeConfig> =
+	{
+		[CalendarRange.THREE_DAYS]: {
+			label: "3 ימים",
+			view: { type: "dayGrid", dayCount: THREE_DAYS_LENGTH },
+		},
+		[CalendarRange.WEEK]: {
+			label: WEEK_LABEL,
+			view: { type: "dayGrid", duration: { weeks: 1 } },
+		},
+		[CalendarRange.TWO_WEEKS]: {
+			label: "שבועיים",
+			view: { type: "dayGrid", duration: { weeks: 2 } },
+		},
+		[CalendarRange.MONTH]: {
+			label: "חודש",
+			view: { type: "dayGridMonth", fixedWeekCount: false },
+		},
+	}
+
+/** View names are the range values, so a range maps directly to its FullCalendar view */
+export const CALENDAR_VIEWS: CalendarOptions["views"] = mapValues(
+	CALENDAR_RANGE_CONFIG,
+	"view",
+)
 
 /** Single-row ranges show each date in the column header instead of inside the cell */
 export function isSingleRowRange(range: CalendarRange): boolean {
 	return range === CalendarRange.THREE_DAYS || range === CalendarRange.WEEK
-}
-
-/** View names are the range values, so a range maps directly to its FullCalendar view */
-export const CALENDAR_VIEWS: CalendarOptions["views"] = {
-	[CalendarRange.THREE_DAYS]: { type: "dayGrid", dayCount: THREE_DAYS_LENGTH },
-	[CalendarRange.WEEK]: { type: "dayGrid", duration: { weeks: 1 } },
-	[CalendarRange.TWO_WEEKS]: { type: "dayGrid", duration: { weeks: 2 } },
-	[CalendarRange.MONTH]: { type: "dayGridMonth", fixedWeekCount: false },
 }
 
 const DATE_FORMAT_OPTIONS = { locale: he }
@@ -72,7 +81,7 @@ const FULL_DATE_FORMAT = "d בMMMM yyyy"
 export function getCalendarPeriod(
 	anchorDate: Date,
 	range: CalendarRange,
-): CalendarPeriod {
+): Interval<Date, Date> {
 	switch (range) {
 		case CalendarRange.THREE_DAYS:
 			// The anchor is the middle day
@@ -93,9 +102,9 @@ export function getCalendarPeriod(
 /** Whether the date's day falls inside the period, ignoring the time of day */
 export function isDateInPeriod(
 	date: Date,
-	{ start, end }: CalendarPeriod,
+	{ start, end }: Interval<Date, Date>,
 ): boolean {
-	return isWithinInterval(startOfDay(date), {
+	return isWithinInterval(date, {
 		start: startOfDay(start),
 		end: endOfDay(end),
 	})
@@ -103,7 +112,7 @@ export function isDateInPeriod(
 
 /** How many week rows the calendar grid shows for a range */
 export function getCalendarRowCount(
-	{ start, end }: CalendarPeriod,
+	{ start, end }: Interval<Date, Date>,
 	range: CalendarRange,
 ): number {
 	return isSingleRowRange(range) ? 1 : differenceInCalendarWeeks(end, start) + 1
@@ -132,7 +141,7 @@ function formatDate(date: Date, pattern: string): string {
 }
 
 /** e.g. "8–14 בנובמבר 2026", "29 בנובמבר – 5 בדצמבר 2026" */
-function formatDayRange({ start, end }: CalendarPeriod): string {
+function formatDayRange({ start, end }: Interval<Date, Date>): string {
 	if (!isSameYear(start, end)) {
 		return `${formatDate(start, FULL_DATE_FORMAT)} – ${formatDate(end, FULL_DATE_FORMAT)}`
 	}
@@ -148,13 +157,13 @@ function formatDayRange({ start, end }: CalendarPeriod): string {
 export function formatCalendarPeriodLabel(
 	anchorDate: Date,
 	range: CalendarRange,
-	period: CalendarPeriod,
+	period: Interval<Date, Date>,
 ): string {
 	switch (range) {
 		case CalendarRange.MONTH:
 			return formatDate(anchorDate, MONTH_YEAR_FORMAT)
 		case CalendarRange.WEEK:
-			return `שבוע ${getWeek(anchorDate)} · ${formatDayRange(period)}`
+			return `${WEEK_LABEL} ${getWeek(anchorDate)} · ${formatDayRange(period)}`
 		default:
 			return formatDayRange(period)
 	}

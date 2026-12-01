@@ -3,7 +3,6 @@ import { eachYearOfInterval, format, setMonth, setYear } from "date-fns"
 import { he } from "date-fns/locale"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useDayPicker } from "react-day-picker"
-import { TEST_IDS } from "../../../consts/test-ids"
 import {
 	type CalendarPickerOption,
 	CalendarPickerSelect,
@@ -32,19 +31,13 @@ export function CalendarPickerNav() {
 	const { months, goToMonth, previousMonth, nextMonth, dayPickerProps } =
 		useDayPicker()
 	const displayedMonth = months[0].date
+	const displayedMonthIndex = displayedMonth.getMonth()
 	const yearOptions = getYearOptions(
 		dayPickerProps.startMonth ?? displayedMonth,
 		dayPickerProps.endMonth ?? displayedMonth,
 	)
 
-	function handlePreviousMonth() {
-		if (previousMonth) goToMonth(previousMonth)
-	}
-
-	function handleNextMonth() {
-		if (nextMonth) goToMonth(nextMonth)
-	}
-
+	// Out-of-range months (-1, 12) roll over into the adjacent year
 	function handleMonthChange(month: number) {
 		goToMonth(setMonth(displayedMonth, month))
 	}
@@ -58,7 +51,7 @@ export function CalendarPickerNav() {
 			<ArrowButton
 				type="button"
 				disabled={!previousMonth}
-				onClick={handlePreviousMonth}
+				onClick={() => handleMonthChange(displayedMonthIndex - 1)}
 			>
 				<ChevronRight size={24} />
 			</ArrowButton>
@@ -66,24 +59,22 @@ export function CalendarPickerNav() {
 			<Selects>
 				<CalendarPickerSelect
 					options={MONTH_OPTIONS}
-					value={displayedMonth.getMonth()}
+					value={displayedMonthIndex}
 					onChange={handleMonthChange}
 					width={90}
-					testId={TEST_IDS.discussions.calendarPickerMonth}
 				/>
 				<CalendarPickerSelect
 					options={yearOptions}
 					value={displayedMonth.getFullYear()}
 					onChange={handleYearChange}
 					width={76}
-					testId={TEST_IDS.discussions.calendarPickerYear}
 				/>
 			</Selects>
 
 			<ArrowButton
 				type="button"
 				disabled={!nextMonth}
-				onClick={handleNextMonth}
+				onClick={() => handleMonthChange(displayedMonthIndex + 1)}
 			>
 				<ChevronLeft size={24} />
 			</ArrowButton>

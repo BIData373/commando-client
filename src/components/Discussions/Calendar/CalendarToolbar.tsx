@@ -9,9 +9,9 @@ interface CalendarToolbarProps {
 	anchorDate: Date
 	range: CalendarRange
 	discussions: SourceDto[]
-	onDateSelect: (date: Date) => void
-	onWeekSelect: (weekStart: Date) => void
-	onRangeChange: (range: CalendarRange) => void
+	onDateSelect(date: Date): void
+	onWeekSelect(weekStart: Date): void
+	onRangeChange(range: CalendarRange): void
 }
 
 export function CalendarToolbar({

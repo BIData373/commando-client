@@ -1,28 +1,13 @@
 import styled from "@emotion/styled"
-import { orderBy } from "lodash"
 import { type MouseEvent, useState } from "react"
 import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { formatDateShort } from "../../../functions/date-utils"
+import { searchDiscussions } from "../../../functions/source-utils"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
 import HighlightMatch from "../../shared/HighlightMatch"
 import SearchInput from "../../shared/SearchInput"
 import { Popover, PopoverAnchor, PopoverContent } from "../../ui/popover"
-
-/** Discussions whose name or dd/mm/yy date contains the query, newest date first */
-function searchDiscussions(
-	discussions: SourceDto[],
-	query: string,
-): SourceDto[] {
-	const normalizedQuery = query.trim().toLowerCase()
-	const matches = discussions.filter(
-		({ name, date }) =>
-			name.toLowerCase().includes(normalizedQuery) ||
-			(date !== null && formatDateShort(date).includes(normalizedQuery)),
-	)
-
-	return orderBy(matches, "date", "desc")
-}
 
 interface DiscussionSearchProps {
 	discussions: SourceDto[]
@@ -48,12 +33,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 		setIsListOpen(false)
 	}
 
-	// Keeps focus in the input, so its blur doesn't close the list before the click lands
-	function keepInputFocus(event: MouseEvent) {
-		event.preventDefault()
-	}
-
-	function preventAutoFocus(event: Event) {
+	function keepInputFocus(event: Event | MouseEvent) {
 		event.preventDefault()
 	}
 
@@ -76,7 +56,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 				data-testid={TEST_IDS.discussions.searchSuggestions}
 				align="start"
 				sideOffset={4}
-				onOpenAutoFocus={preventAutoFocus}
+				onOpenAutoFocus={keepInputFocus}
 			>
 				{suggestions.length === 0 ? (
 					<Empty data-testid={TEST_IDS.discussions.searchEmpty}>

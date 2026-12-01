@@ -2,7 +2,7 @@ import styled from "@emotion/styled"
 import { Minus, Plus } from "lucide-react"
 import { TEST_IDS } from "../../../consts/test-ids"
 import {
-	CALENDAR_RANGE_LABELS,
+	CALENDAR_RANGE_CONFIG,
 	CALENDAR_RANGES,
 	type CalendarRange,
 } from "../../../functions/calendar-range"
@@ -15,7 +15,7 @@ import {
 
 interface CalendarRangeSelectorProps {
 	range: CalendarRange
-	onRangeChange: (range: CalendarRange) => void
+	onRangeChange(range: CalendarRange): void
 }
 
 export function CalendarRangeSelector({
@@ -46,7 +46,7 @@ export function CalendarRangeSelector({
 
 			<DropdownMenu>
 				<RangeTrigger data-testid={TEST_IDS.discussions.calendarRangeTrigger}>
-					{CALENDAR_RANGE_LABELS[range]}
+					{CALENDAR_RANGE_CONFIG[range].label}
 				</RangeTrigger>
 
 				<RangeList align="center" sideOffset={4}>
@@ -57,7 +57,7 @@ export function CalendarRangeSelector({
 							$selected={option === range}
 							onSelect={() => onRangeChange(option)}
 						>
-							{CALENDAR_RANGE_LABELS[option]}
+							{CALENDAR_RANGE_CONFIG[option].label}
 						</RangeOption>
 					))}
 				</RangeList>

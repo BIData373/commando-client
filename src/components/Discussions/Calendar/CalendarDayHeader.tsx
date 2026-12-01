@@ -1,8 +1,9 @@
 import styled from "@emotion/styled"
-import { formatHebrewDayOfMonth } from "../../../functions/hebrew-date-utils"
+import {
+	formatHebrewDayOfMonth,
+	formatHebrewWeekday,
+} from "../../../functions/hebrew-date-utils"
 import { formatDateMonth } from "../../../utils/time-format"
-
-const WEEKDAY_NAMES = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]
 
 interface CalendarDayHeaderProps {
 	date: Date
@@ -16,7 +17,7 @@ export function CalendarDayHeader({
 	isToday,
 	showDate,
 }: CalendarDayHeaderProps) {
-	const weekdayName = WEEKDAY_NAMES[date.getDay()]
+	const weekdayName = formatHebrewWeekday(date)
 
 	return !showDate ? (
 		<WeekdayOnly>{weekdayName}</WeekdayOnly>

@@ -16,9 +16,8 @@ export interface CalendarPickerOption {
 interface CalendarPickerSelectProps {
 	options: CalendarPickerOption[]
 	value: number
-	onChange: (value: number) => void
+	onChange(value: number): void
 	width: number
-	testId: string
 }
 
 export function CalendarPickerSelect({
@@ -26,13 +25,12 @@ export function CalendarPickerSelect({
 	value,
 	onChange,
 	width,
-	testId,
 }: CalendarPickerSelectProps) {
 	const selectedLabel = options.find((option) => option.value === value)?.label
 
 	return (
 		<DropdownMenu>
-			<Trigger data-testid={testId} $width={width}>
+			<Trigger $width={width}>
 				{selectedLabel}
 				<ChevronDown size={16} />
 			</Trigger>

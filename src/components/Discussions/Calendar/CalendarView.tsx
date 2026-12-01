@@ -15,14 +15,11 @@ export function CalendarView() {
 	const [anchorDate, setAnchorDate] = useState(() => new Date())
 	const [range, setRange] = useState(CalendarRange.MONTH)
 
-	function handleDaySelect(date: Date) {
-		setAnchorDate(date)
-		setRange(CalendarRange.THREE_DAYS)
-	}
-
-	function handleWeekSelect(weekStart: Date) {
-		setAnchorDate(weekStart)
-		setRange(CalendarRange.WEEK)
+	function handleDateChange(type: CalendarRange) {
+		return (date: Date) => {
+			setAnchorDate(date)
+			setRange(type)
+		}
 	}
 
 	return (
@@ -32,7 +29,7 @@ export function CalendarView() {
 				range={range}
 				discussions={discussions}
 				onDateSelect={setAnchorDate}
-				onWeekSelect={handleWeekSelect}
+				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
 				onRangeChange={setRange}
 			/>
 
@@ -40,8 +37,8 @@ export function CalendarView() {
 				anchorDate={anchorDate}
 				range={range}
 				discussions={discussions}
-				onDaySelect={handleDaySelect}
-				onWeekSelect={handleWeekSelect}
+				onDaySelect={handleDateChange(CalendarRange.THREE_DAYS)}
+				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
 			/>
 		</Root>
 	)

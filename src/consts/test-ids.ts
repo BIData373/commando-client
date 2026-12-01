@@ -175,8 +175,6 @@ export const TEST_IDS = {
 		calendarRangeOption: "discussions-calendar-range-option",
 		calendarDateTrigger: "discussions-calendar-date-trigger",
 		calendarDatePicker: "discussions-calendar-date-picker",
-		calendarPickerMonth: "discussions-calendar-picker-month",
-		calendarPickerYear: "discussions-calendar-picker-year",
 		calendarPickerOption: "discussions-calendar-picker-option",
 	},
 	discussion: {

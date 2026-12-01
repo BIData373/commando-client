@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp } from "lucide-react"
 interface CalendarMoreLinkProps {
 	hiddenCount: number
 	isExpanded: boolean
-	onToggle: () => void
+	onToggle(): void
 }
 
 export function CalendarMoreLink({

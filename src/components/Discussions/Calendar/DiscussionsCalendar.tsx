@@ -11,7 +11,7 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import heLocale from "@fullcalendar/react/locales/he"
 import "@fullcalendar/react/skeleton.css"
-import { eachDayOfInterval, format, getWeek } from "date-fns"
+import { eachDayOfInterval, getWeek } from "date-fns"
 import { useEffect, useRef, useState } from "react"
 import type { SourceDto } from "../../../api/model"
 import {
@@ -20,8 +20,10 @@ import {
 	getCalendarPeriod,
 	getCalendarRowCount,
 	isSingleRowRange,
+	WEEK_LABEL,
 } from "../../../functions/calendar-range"
 import { layerFill } from "../../../functions/color-utils"
+import { formatIsoDate } from "../../../functions/date-utils"
 import {
 	buildDiscussionCalendarEvents,
 	CalendarEventKind,
@@ -44,17 +46,12 @@ const CALENDAR_CLASS = {
 	weekNumber: "discussions-calendar-week-number",
 }
 
-const WEEK_COLUMN_LABEL = "שבוע"
-
-/** Matches FullCalendar's data-date attribute on day headers and day cells */
-const DATA_DATE_FORMAT = "yyyy-MM-dd"
-
 interface DiscussionsCalendarProps {
 	anchorDate: Date
 	range: CalendarRange
 	discussions: SourceDto[]
-	onDaySelect: (date: Date) => void
-	onWeekSelect: (weekStart: Date) => void
+	onDaySelect(date: Date): void
+	onWeekSelect(weekStart: Date): void
 }
 
 export function DiscussionsCalendar({
@@ -72,19 +69,18 @@ export function DiscussionsCalendar({
 		range,
 	)
 	const period = getCalendarPeriod(anchorDate, range)
-	const periodStartTime = period.start.getTime()
 	const showDateInHeader = isSingleRowRange(range)
 	const rowCount = getCalendarRowCount(period, range)
 	// The 3-day view is the deepest level, so its days don't react to hover or clicks
 	const isDayInteractive = range !== CalendarRange.THREE_DAYS
 	const linkedDates =
 		range === CalendarRange.WEEK
-			? eachDayOfInterval(period).map((date) => format(date, DATA_DATE_FORMAT))
+			? eachDayOfInterval(period).map(formatIsoDate)
 			: []
 
 	useEffect(() => {
-		calendarRef.current?.getApi().changeView(range, new Date(periodStartTime))
-	}, [range, periodStartTime])
+		calendarRef.current?.getApi().changeView(range, period.start)
+	}, [range, period.start])
 
 	function getWeekNumber(date: Date) {
 		return getWeek(date)
@@ -109,6 +105,16 @@ export function DiscussionsCalendar({
 				date={date}
 				isToday={isToday}
 				showDate={showDateInHeader}
+			/>
+		)
+	}
+
+	function renderDayCellTop({ date, isToday, isOther }: DayCellInfo) {
+		return showDateInHeader ? null : (
+			<CalendarDayCellTop
+				date={date}
+				isToday={isToday}
+				isOutsideMonth={isOther}
 			/>
 		)
 	}
@@ -183,7 +189,7 @@ export function DiscussionsCalendar({
 				dayHeaderInnerClass={CALENDAR_CLASS.dayHeaderInner}
 				dayHeaderContent={renderDayHeader}
 				dayCellClass={getDayCellClass}
-				dayCellTopContent={showDateInHeader ? null : CalendarDayCellTop}
+				dayCellTopContent={renderDayCellTop}
 				eventClass={CALENDAR_CLASS.event}
 				eventContent={renderEvent}
 				inlineWeekNumberClass={CALENDAR_CLASS.weekNumber}
@@ -305,7 +311,7 @@ const Root = styled.div<RootProps>`
 
     /* FullCalendar has no week-number header cell in day grids, so the heading is drawn here */
     .${CALENDAR_CLASS.headerRow}::before {
-		content: "${WEEK_COLUMN_LABEL}";
+		content: "${WEEK_LABEL}";
 		flex-shrink: 0;
       display: flex;
       align-items: center;
