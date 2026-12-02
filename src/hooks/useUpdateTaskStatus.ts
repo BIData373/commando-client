@@ -31,11 +31,9 @@ function updateTaskRowsStatus<TRow extends TaskRowDto>(
 	assigneeId: number | undefined,
 	status: WorkspaceStatusDto,
 ): TRow[] | undefined {
-	const statusUpdatedAt = new Date()
-
 	return rows?.map((row) =>
 		row.id === taskId && row.assignee?.id === assigneeId
-			? { ...row, status, statusUpdatedAt }
+			? { ...row, status, statusUpdatedAt: new Date() }
 			: row,
 	)
 }
