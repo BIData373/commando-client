@@ -155,26 +155,28 @@ export function DiscussionsLayout({
 								}
 							/>
 						) : (
-							<DiscussionsToolbar
-								count={visibleDiscussions.length}
-								search={search}
-								onSearchChange={setSearch}
-								sort={sort}
-								onSortChange={handleSortChange}
-								tags={tags}
-								selectedTags={selectedTags}
-								onSelectedTagsChange={handleSelectedTagsChange}
-							/>
+							<>
+								<DiscussionsToolbar
+									count={visibleDiscussions.length}
+									search={search}
+									onSearchChange={setSearch}
+									sort={sort}
+									onSortChange={handleSortChange}
+									tags={tags}
+									selectedTags={selectedTags}
+									onSelectedTagsChange={handleSelectedTagsChange}
+								/>
+								<DiscussionsCardsView
+									groups={groups}
+									collapsedGroups={collapsedGroups}
+									onToggleGroup={handleToggleGroup}
+									search={search}
+									filteredDiscussions={visibleDiscussions.length}
+									onClearFilters={handleClearFilters}
+									onOpen={handleOpen}
+								/>
+							</>
 						)}
-						<DiscussionsCardsView
-							groups={groups}
-							collapsedGroups={collapsedGroups}
-							onToggleGroup={handleToggleGroup}
-							search={search}
-							filteredDiscussions={visibleDiscussions.length}
-							onClearFilters={handleClearFilters}
-							onOpen={handleOpen}
-						/>
 					</>
 				))}
 		</Root>
