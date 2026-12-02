@@ -29,6 +29,7 @@ export const AssigneeContainer = ({
 	assignee: {
 		assignee,
 		status,
+		statusUpdatedAt,
 		description,
 		editable,
 		personalArchivedAt,
@@ -81,6 +82,7 @@ export const AssigneeContainer = ({
 					<StatusDropdown
 						fullWidth={taskVariant === CardVariant.CurrentUserMobile}
 						status={status}
+						statusUpdatedAt={statusUpdatedAt}
 						statuses={statuses}
 						taskId={taskId}
 						assigneeId={assignee.id}

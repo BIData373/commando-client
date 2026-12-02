@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
 import { xor } from "lodash"
 import { useState } from "react"
 import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
@@ -13,6 +14,7 @@ import { CreateButton } from "../shared/CreateButton"
 import { EmptyCardState } from "../shared/EmptyCardState"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { Spinner } from "../ui/spinner"
+import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 import { DiscussionsCardsView } from "./DiscussionsCardsView"
 import { DiscussionsToolbar } from "./DiscussionsToolbar"
 import {
@@ -54,11 +56,14 @@ export function DiscussionsLayout({
 	view,
 	onViewChange,
 }: DiscussionsLayoutProps) {
-	const { workspace } = useWorkspace()
-	const isManager = workspace.permissionType === PermissionType.MANAGER
+	const {
+		workspace: { id: workspaceId, permissionType },
+	} = useWorkspace()
+	const isManager = permissionType === PermissionType.MANAGER
+	const [isCreateOpen, modalHandlers] = useDisclosure(false)
 
 	const { data: discussions = [], isLoading } = useListSources({
-		workspaceId: workspace.id,
+		workspaceId,
 	})
 
 	const { view: userView, updateView } = useUserView()
@@ -107,11 +112,14 @@ export function DiscussionsLayout({
 		handleSelectedTagsChange([])
 	}
 
-	// TODO: open the create discussion modal
-	function handleCreate() {}
+	function handleCreated(_sourceId: number) {
+		// TODO: navigate to the discussion screen once its route exists.
+	}
 
 	// TODO: navigate to the discussion screen
 	function handleOpen(_id: number) {}
+
+	function handleCreate() {}
 
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>
@@ -125,7 +133,7 @@ export function DiscussionsLayout({
 					<CreateButton
 						data-testid={TEST_IDS.discussions.createButton}
 						label="צור דיון"
-						onClick={handleCreate}
+						onClick={modalHandlers.open}
 					/>
 				)}
 			</Header>
@@ -179,6 +187,12 @@ export function DiscussionsLayout({
 						)}
 					</>
 				))}
+			{isCreateOpen && (
+				<DiscussionDetailsModal
+					onClose={modalHandlers.close}
+					onCreated={handleCreated}
+				/>
+			)}
 		</Root>
 	)
 }

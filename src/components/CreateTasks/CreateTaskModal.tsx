@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
-import { useStore } from "@tanstack/react-store"
+import { useSelector } from "@tanstack/react-store"
 import { differenceBy, omit, pick, uniq } from "lodash"
 import { useRef, useState } from "react"
 import {
@@ -158,7 +158,7 @@ function CreateTaskModal({
 		},
 	})
 
-	const { values, isSubmitting } = useStore(form.store, (state) =>
+	const { values, isSubmitting } = useSelector(form.store, (state) =>
 		pick(state, ["values", "isSubmitting"]),
 	)
 	const hasChanges = !form.state.isDefaultValue
