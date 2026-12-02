@@ -53,6 +53,15 @@ export const unarchiveTaskMessage: ToastCopy = {
 	many: (amount) => `${amount} הנחיות הוחזרו מהארכיון בהצלחה`,
 }
 
+const documentsCountMessage: ToastCopy = {
+	one: "מסמך מצורף אחד",
+	many: (amount) => `${amount} מסמכים מצורפים`,
+}
+
+export function formatDocumentsCount(amount: number) {
+	return count(documentsCountMessage, amount)
+}
+
 export const createDiscussionMessage = "הדיון נוצר בהצלחה"
 
 export const updateDiscussionMessage = "פרטי הדיון עודכנו בהצלחה"

@@ -1,6 +1,5 @@
 import { sortBy } from "lodash"
 import type { SourceDto } from "src/api/model"
-import { count, type ToastCopy } from "./toast-messages"
 
 // FIX Replace with the generated orval types once the server exposes discussion documents
 export const DiscussionDocumentType = {
@@ -21,15 +20,6 @@ export interface DiscussionDocument {
 
 export type SourceWithDocuments = SourceDto & {
 	documents?: DiscussionDocument[]
-}
-
-const documentsCountMessage: ToastCopy = {
-	one: "מסמך מצורף אחד",
-	many: (amount) => `${amount} מסמכים מצורפים`,
-}
-
-export function formatDocumentsCount(amount: number) {
-	return count(documentsCountMessage, amount)
 }
 
 /** Distribution documents in the discussion screen's order — internal ones are never shown. */
