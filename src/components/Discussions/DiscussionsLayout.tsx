@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { useState } from "react"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
+import { PermissionType } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
@@ -29,7 +30,11 @@ export function DiscussionsLayout({
 	view,
 	onViewChange,
 }: DiscussionsLayoutProps) {
-	const { workspace } = useWorkspace()
+	const {
+		workspace: { permissionType },
+	} = useWorkspace()
+	const isManager = permissionType === PermissionType.MANAGER
+
 	const [isCreateOpen, setIsCreateOpen] = useState(false)
 
 	function handleCreated(_sourceId: number) {
@@ -44,11 +49,13 @@ export function DiscussionsLayout({
 					view={view}
 					onViewChange={onViewChange}
 				/>
-				<CreateButton
-					data-testid={TEST_IDS.discussions.createButton}
-					label="צור דיון"
-					onClick={() => setIsCreateOpen(true)}
-				/>
+				{isManager && (
+					<CreateButton
+						data-testid={TEST_IDS.discussions.createButton}
+						label="צור דיון"
+						onClick={() => setIsCreateOpen(true)}
+					/>
+				)}
 			</Header>
 
 			{isCreateOpen && (
