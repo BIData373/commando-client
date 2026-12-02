@@ -314,7 +314,7 @@ export const getCompleteOnboardingMockHandler = (
 		  ) => Promise<CurrentUserDto> | CurrentUserDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch(
+	return http.put(
 		"*/user/complete-onboarding",
 		async (info: Parameters<HttpResponseResolver>[0]) => {
 			return HttpResponse.json(
@@ -364,7 +364,7 @@ export const getUpdateUserMockHandler = (
 		  ) => Promise<UserDto> | UserDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateUserDto>(
+	return http.put<{ id: string }, UpdateUserDto>(
 		"*/user/:id",
 		async (
 			info: Parameters<HttpResponseResolver<{ id: string }, UpdateUserDto>>[0],

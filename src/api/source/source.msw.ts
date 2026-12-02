@@ -564,6 +564,9 @@ export const getGetSourceResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -993,6 +996,9 @@ export const getGetSourceResponseMock = (
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -1682,6 +1688,9 @@ export const getAiExtractionCallbackResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2111,6 +2120,9 @@ export const getAiExtractionCallbackResponseMock = (
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2210,7 +2222,7 @@ export const getUpdateSourceMockHandler = (
 		  ) => Promise<SourceDto> | SourceDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateSourceDto>(
+	return http.put<{ id: string }, UpdateSourceDto>(
 		"*/source/:id",
 		async (
 			info: Parameters<

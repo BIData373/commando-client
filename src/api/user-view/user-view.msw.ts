@@ -53,10 +53,6 @@ export const getGetUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
-		assigneeFilter: Array.from(
-			{ length: faker.number.int({ min: 1, max: 10 }) },
-			(_, i) => i + 1,
-		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
 	...overrideResponse,
 })
@@ -99,10 +95,6 @@ export const getUpsertUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
-		assigneeFilter: Array.from(
-			{ length: faker.number.int({ min: 1, max: 10 }) },
-			(_, i) => i + 1,
-		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
 	...overrideResponse,
 })
@@ -141,7 +133,7 @@ export const getUpsertUserViewMockHandler = (
 		  ) => Promise<UserViewDto> | UserViewDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<PathParams, UpsertUserViewDto>(
+	return http.put<PathParams, UpsertUserViewDto>(
 		"*/user-views",
 		async (
 			info: Parameters<HttpResponseResolver<PathParams, UpsertUserViewDto>>[0],

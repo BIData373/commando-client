@@ -339,7 +339,7 @@ export const getUpdateTagMockHandler = (
 		  ) => Promise<TagDto> | TagDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateTagDto>(
+	return http.put<{ id: string }, UpdateTagDto>(
 		"*/tag/:id",
 		async (
 			info: Parameters<HttpResponseResolver<{ id: string }, UpdateTagDto>>[0],

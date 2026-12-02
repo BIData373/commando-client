@@ -4,6 +4,7 @@ import {
   useTable,
   type ColumnDef,
   type ColumnFiltersState,
+  type ColumnVisibilityState,
   type OnChangeFn,
   type Row,
   type RowData,
@@ -20,6 +21,7 @@ import {
   type ReactNode
 } from 'react'
 import { appTableFeatures, type AppTableFeatures } from '../../consts/table-features'
+import { TEST_IDS } from '../../consts/test-ids'
 import { DataTableBody } from './data-table-body'
 import { Table, TableHead, TableHeader, TableRow } from './table'
 
@@ -35,6 +37,7 @@ interface DataTableProps<TData extends RowData> {
   onColumnFiltersChange?: OnChangeFn<ColumnFiltersState>
   sorting?: SortingState
   onSortingChange?: OnChangeFn<SortingState>
+  columnVisibility?: ColumnVisibilityState
   getRowId?: (row: TData) => string
   highlightedRowIds?: Set<string>
   meta?: TableMeta<AppTableFeatures, TData>
@@ -60,6 +63,7 @@ export function DataTable<TData extends RowData>({
   onColumnFiltersChange,
   sorting,
   onSortingChange,
+  columnVisibility,
   getRowId,
   highlightedRowIds,
   meta,
@@ -79,6 +83,7 @@ export function DataTable<TData extends RowData>({
       ...(rowSelection !== undefined && { rowSelection }),
       ...(columnFilters !== undefined && { columnFilters }),
       ...(sorting !== undefined && { sorting }),
+      ...(columnVisibility !== undefined && { columnVisibility }),
     },
     onRowSelectionChange,
     onColumnFiltersChange,
@@ -189,7 +194,11 @@ export function DataTable<TData extends RowData>({
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
+                <TableHead
+                  key={header.id}
+                  data-testid={TEST_IDS.table.headerCell}
+                  data-column-id={header.column.id}
+                >
                   {header.isPlaceholder
                     ? null
                     : flexRender(header.column.columnDef.header, header.getContext())}

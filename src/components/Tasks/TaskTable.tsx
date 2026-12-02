@@ -17,6 +17,7 @@ import { useDeleteTask } from "src/api/task/task"
 import { toast } from "src/components/Toast/toast-api"
 
 import type { AppTableFeatures } from "src/consts/table-features"
+import { TEST_IDS } from "src/consts/test-ids"
 import {
 	buildRowMenuActions,
 	type TaskArchiveEntry,
@@ -253,14 +254,11 @@ function TaskTable<TTask extends TaskRowDto>({
 		)
 	}
 
-	const filterOptionsMap = useMemo(
-		() => buildFilterOptionsMap(tasks, true),
-		[tasks],
-	)
+	const filterOptionsMap = useMemo(() => buildFilterOptionsMap(tasks), [tasks])
 
 	const groupedTasks = useMemo(() => groupRowsByTask(tasks), [tasks])
 
-	const { columns } = useTaskColumns({
+	const { columns, columnVisibility } = useTaskColumns({
 		columnOrder,
 		hiddenColumns,
 		extraColumns,
@@ -310,7 +308,10 @@ function TaskTable<TTask extends TaskRowDto>({
 			showUnreadDot
 			handlers={rowHandlers}
 		>
-			<TableWrapper data-title-expanded={titleExpanded || undefined}>
+			<TableWrapper
+				data-testid={TEST_IDS.tasks.table}
+				data-title-expanded={titleExpanded || undefined}
+			>
 				<DataTable
 					columns={columns}
 					data={groupedTasks}
@@ -320,6 +321,7 @@ function TaskTable<TTask extends TaskRowDto>({
 					onColumnFiltersChange={handleColumnFiltersChange}
 					sorting={sorting}
 					onSortingChange={setSorting}
+					columnVisibility={columnVisibility}
 					getRowId={getTaskRowId}
 					highlightedRowIds={
 						contextMenu ? new Set([contextMenu.task.rowKey]) : undefined

@@ -670,7 +670,7 @@ export const getUpdateAssigneeMockHandler = (
 		  ) => Promise<AssigneeDto> | AssigneeDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateAssigneeDto>(
+	return http.put<{ id: string }, UpdateAssigneeDto>(
 		"*/assignee/:id",
 		async (
 			info: Parameters<
@@ -724,7 +724,7 @@ export const getUpdateAssigneeStatusEditableMockHandler = (
 		  ) => Promise<void> | void),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateStatusEditableDto>(
+	return http.put<{ id: string }, UpdateStatusEditableDto>(
 		"*/assignee/:id/status-editable",
 		async (
 			info: Parameters<

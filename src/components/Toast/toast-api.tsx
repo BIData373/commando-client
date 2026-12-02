@@ -2,6 +2,7 @@ import { clsx } from "clsx"
 import type { CSSProperties, ReactNode } from "react"
 import type { ExternalToast } from "sonner"
 import { toast as sonnerToast } from "sonner"
+import { TEST_IDS } from "../../consts/test-ids"
 import {
 	count,
 	TECHNICAL_FAILURE,
@@ -99,7 +100,19 @@ function showToast(
 
 	// Sonner reports every dismissal through onDismiss, including the ones we
 	// trigger from an action button. Only user-initiated closes are cancels.
-	const dismissal = { isCancel: true }
+	// A toast resolves once: a cancel landing while the auto-close is already
+	// running must not fire onCancel after onCommit.
+	const dismissal = { isCancel: true, isSettled: false }
+
+	function settle(isCancel: boolean) {
+		if (dismissal.isSettled) return
+		dismissal.isSettled = true
+		if (isCancel) {
+			onCancel?.()
+		} else {
+			onCommit?.()
+		}
+	}
 
 	function dismissToast() {
 		sonnerToast.dismiss(toastId)
@@ -121,6 +134,7 @@ function showToast(
 	}
 
 	const toastId = sonnerToast[type](message, {
+		testId: TEST_IDS.feedback.toast,
 		...options,
 		className:
 			clsx(
@@ -138,16 +152,11 @@ function showToast(
 		closeButton: showCloseIcon,
 		icon: resolveIcon(icon),
 		onAutoClose: (autoClosedToast) => {
-			onCommit?.()
+			settle(false)
 			onAutoClose?.(autoClosedToast)
 		},
 		onDismiss: (dismissedToast) => {
-			if (dismissal.isCancel) {
-				onCancel?.()
-			} else {
-				onCommit?.()
-			}
-
+			settle(dismissal.isCancel)
 			onDismiss?.(dismissedToast)
 		},
 		action: hasActions ? (

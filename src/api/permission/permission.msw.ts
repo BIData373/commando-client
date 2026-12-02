@@ -157,7 +157,7 @@ export const getUpsertPermissionMockHandler = (
 		  ) => Promise<PermissionDto> | PermissionDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<PathParams, UpsertPermissionDto>(
+	return http.put<PathParams, UpsertPermissionDto>(
 		"*/permission",
 		async (
 			info: Parameters<

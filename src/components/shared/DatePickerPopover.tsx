@@ -2,6 +2,8 @@ import styled from "@emotion/styled"
 import { Popover } from "radix-ui"
 import type { ReactNode } from "react"
 import { useEffect, useState } from "react"
+import type { CustomComponents } from "react-day-picker"
+import { TEST_IDS } from "src/consts/test-ids"
 import type { DatePickerValue } from "src/utils/date-utils"
 import DatePicker, { type CalendarMode } from "./DatePicker"
 
@@ -27,6 +29,11 @@ interface DatePickerPopoverProps {
 	side?: "top" | "right" | "bottom" | "left"
 	sideOffset?: number
 	showWeekNumber?: boolean
+	nav?: CustomComponents["Nav"]
+	fixedWeeks?: boolean
+	startMonth?: Date
+	endMonth?: Date
+	testId?: string
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -44,6 +51,11 @@ function DatePickerPopover({
 	side,
 	sideOffset = 8,
 	showWeekNumber,
+	nav,
+	fixedWeeks,
+	startMonth,
+	endMonth,
+	testId = TEST_IDS.datePicker.popover,
 }: DatePickerPopoverProps) {
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
 	const [value, setValue] = useState<DatePickerValue | undefined>(initialValue)
@@ -83,6 +95,7 @@ function DatePickerPopover({
 			<Popover.Trigger asChild>{triggerButton(slotProps)}</Popover.Trigger>
 			<Popover.Portal>
 				<PopoverContent
+					data-testid={testId}
 					data-lang="he"
 					align={align}
 					side={side}
@@ -95,6 +108,10 @@ function DatePickerPopover({
 							mode={mode}
 							selected={value}
 							showWeekNumber={showWeekNumber}
+							nav={nav}
+							fixedWeeks={fixedWeeks}
+							startMonth={startMonth}
+							endMonth={endMonth}
 							onSelect={handleSelect}
 						/>
 					</CalendarSection>

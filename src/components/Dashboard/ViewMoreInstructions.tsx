@@ -3,9 +3,9 @@ import { useNavigate } from "@tanstack/react-router"
 import { ChevronLeft } from "lucide-react"
 import type { DeadlineType, WorkspaceStatusType } from "src/api/model"
 import type { QuickFilter } from "src/api/model/quick-filter"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { TasksView } from "src/routes/workspace/$urlName/tasks"
 
 interface IViewInstruction {
 	quickFilter?: QuickFilter
@@ -30,7 +30,6 @@ export const ViewMoreInstructions = ({
 			to: "/workspace/$urlName/tasks",
 			params: { urlName },
 			search: {
-				view: TasksView.TABLE,
 				quickFilter: quickFilter ? [quickFilter] : [],
 				statusFilter,
 				deadlineTypeFilter,
@@ -41,7 +40,10 @@ export const ViewMoreInstructions = ({
 	}
 
 	return (
-		<ViewMoreButton onClick={handleViewMore}>
+		<ViewMoreButton
+			data-testid={TEST_IDS.dashboard.viewMore}
+			onClick={handleViewMore}
+		>
 			פרטים נוספים
 			<ChevronLeft size={16} />
 		</ViewMoreButton>

@@ -574,7 +574,7 @@ export const getUpdateMessageMockHandler = (
 		  ) => Promise<MessageDto> | MessageDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.patch<{ id: string }, UpdateMessageDto>(
+	return http.put<{ id: string }, UpdateMessageDto>(
 		"*/message/:id",
 		async (
 			info: Parameters<
