@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
-import { useStore } from "@tanstack/react-store"
+import { useSelector } from "@tanstack/react-store"
 import { AlertCircle } from "lucide-react"
 import { Popover as PopoverPrimitive } from "radix-ui"
 import { useState } from "react"
@@ -87,7 +87,7 @@ function EditDiscussionModal({
 		},
 	})
 
-	const values = useStore(form.store, (state) => state.values)
+	const values = useSelector(form.store, (state) => state.values)
 
 	const hasChanges = !form.state.isDefaultValue
 
