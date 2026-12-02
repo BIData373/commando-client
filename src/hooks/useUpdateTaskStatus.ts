@@ -11,6 +11,7 @@ import {
 	getGetTaskQueryKey,
 	getListPersonalTaskRowsQueryKey,
 	getListTaskRowsQueryKey,
+	getUpdateTaskMutationKey,
 	updateTask,
 } from "src/api/task/task"
 import { updateStatusMessage } from "src/functions/toast-messages"
@@ -32,7 +33,7 @@ function updateTaskRowsStatus<TRow extends TaskRowDto>(
 ): TRow[] | undefined {
 	return rows?.map((row) =>
 		row.id === taskId && row.assignee?.id === assigneeId
-			? { ...row, status }
+			? { ...row, status, statusUpdatedAt: new Date() }
 			: row,
 	)
 }
@@ -48,14 +49,14 @@ function updateTaskDetailStatus<TTask extends TaskDto>(
 	}
 
 	if (assigneeId === undefined) {
-		return { ...task, status }
+		return { ...task, status, statusUpdatedAt: new Date() }
 	}
 
 	return {
 		...task,
 		assigneeStatuses: task.assigneeStatuses.map((assigneeStatus) =>
 			assigneeStatus.assignee.id === assigneeId
-				? { ...assigneeStatus, status }
+				? { ...assigneeStatus, status, statusUpdatedAt: new Date() }
 				: assigneeStatus,
 		),
 	}
@@ -81,6 +82,7 @@ export function useUpdateTaskStatus({
 	}
 
 	const { mutateAsync } = useMutation({
+		mutationKey: getUpdateTaskMutationKey(),
 		meta: notify
 			? { toast: { success: updateStatusMessage, error: true } }
 			: undefined,
@@ -124,7 +126,13 @@ export function useUpdateTaskStatus({
 			_error: Error | null,
 			{ taskId, status }: UpdateStatusVariables,
 		) => {
-			invalidateQueries(getAffectedQueryKeys(taskId, status).all)
+			const { task, rows } = getAffectedQueryKeys(taskId, status)
+
+			const isLastPending =
+				queryClient.isMutating({ mutationKey: getUpdateTaskMutationKey() }) ===
+				1
+
+			invalidateQueries(isLastPending ? [task, ...rows] : [task])
 		},
 	})
 

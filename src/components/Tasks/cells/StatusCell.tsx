@@ -9,6 +9,7 @@ export function StatusCell<TTask extends TaskRowDto, TValue>({
 		original: {
 			id,
 			status,
+			statusUpdatedAt,
 			assignee,
 			editable,
 			personalArchivedAt,
@@ -30,6 +31,7 @@ export function StatusCell<TTask extends TaskRowDto, TValue>({
 		status && (
 			<StatusDropdown
 				status={status}
+				statusUpdatedAt={statusUpdatedAt}
 				statuses={statuses}
 				assigneeId={assignee?.id}
 				editable={editable}

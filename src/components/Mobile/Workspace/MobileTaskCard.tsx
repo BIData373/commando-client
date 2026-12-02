@@ -11,6 +11,7 @@ import HighlightMatch from "src/components/shared/HighlightMatch"
 import { StatusTag } from "src/components/shared/StatusTag"
 import { TEST_IDS } from "src/consts/test-ids"
 import { formatDateShort } from "src/functions/date-utils"
+import { getStatusTimeLabel } from "src/functions/status-time"
 import { useOpenTask } from "src/hooks/useOpenTask"
 import { useTasksFilters } from "src/providers/TasksFiltersProvider"
 import { COLUMN_LABELS } from "src/utils/task-table-utils"
@@ -39,6 +40,7 @@ export default function MobileTaskCard({ type, task }: MobileTaskCardProps) {
 		title,
 		description,
 		status,
+		statusUpdatedAt,
 		dueDate,
 		deadlineType,
 		assignee,
@@ -69,7 +71,10 @@ export default function MobileTaskCard({ type, task }: MobileTaskCardProps) {
 						</DeadlineTag>
 					)}
 				</DateInfo>
-				<StatusTag status={status} />
+				<StatusTag
+					status={status}
+					timeTooltip={getStatusTimeLabel(status, statusUpdatedAt)}
+				/>
 			</TopRow>
 
 			<TextBlock>
