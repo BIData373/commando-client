@@ -31,9 +31,11 @@ function updateTaskRowsStatus<TRow extends TaskRowDto>(
 	assigneeId: number | undefined,
 	status: WorkspaceStatusDto,
 ): TRow[] | undefined {
+	const statusUpdatedAt = new Date()
+
 	return rows?.map((row) =>
 		row.id === taskId && row.assignee?.id === assigneeId
-			? { ...row, status }
+			? { ...row, status, statusUpdatedAt }
 			: row,
 	)
 }
@@ -56,7 +58,7 @@ function updateTaskDetailStatus<TTask extends TaskDto>(
 		...task,
 		assigneeStatuses: task.assigneeStatuses.map((assigneeStatus) =>
 			assigneeStatus.assignee.id === assigneeId
-				? { ...assigneeStatus, status }
+				? { ...assigneeStatus, status, statusUpdatedAt: new Date() }
 				: assigneeStatus,
 		),
 	}

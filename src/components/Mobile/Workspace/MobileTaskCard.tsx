@@ -40,6 +40,7 @@ export default function MobileTaskCard({ type, task }: MobileTaskCardProps) {
 		title,
 		description,
 		status,
+		statusUpdatedAt,
 		dueDate,
 		deadlineType,
 		assignee,
@@ -70,7 +71,10 @@ export default function MobileTaskCard({ type, task }: MobileTaskCardProps) {
 						</DeadlineTag>
 					)}
 				</DateInfo>
-				<StatusTag status={status} timeTooltip={getStatusTimeLabel(status)} />
+				<StatusTag
+					status={status}
+					timeTooltip={getStatusTimeLabel(status, statusUpdatedAt)}
+				/>
 			</TopRow>
 
 			<TextBlock>

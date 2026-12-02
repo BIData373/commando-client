@@ -41,7 +41,10 @@ function AssigneesCellContent<TTask extends TaskRowDto, TValue>({
 									<StatusTag
 										editable={otherAssignee.editable}
 										status={otherAssignee.status}
-										timeTooltip={getStatusTimeLabel(otherAssignee.status)}
+										timeTooltip={getStatusTimeLabel(
+											otherAssignee.status,
+											otherAssignee.statusUpdatedAt,
+										)}
 									/>
 									<CompactRole>{otherAssignee.assignee.name}</CompactRole>
 									<AssigneeAvatar assignee={otherAssignee.assignee} />

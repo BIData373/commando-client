@@ -11,6 +11,7 @@ import type { WorkspaceStatusDto } from "./workspace-status-dto"
 export interface AssigneeStatusDto {
 	assignee: AssigneeDto
 	status: WorkspaceStatusDto
+	statusUpdatedAt: Date
 	description: string
 	/** @nullable */
 	personalArchivedAt: Date | null

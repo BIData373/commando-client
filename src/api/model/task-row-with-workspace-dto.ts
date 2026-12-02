@@ -53,6 +53,8 @@ export interface TaskRowWithWorkspaceDto {
 	assignee?: AssigneeDto
 	otherAssignees: AssigneeStatusDto[]
 	/** @nullable */
+	statusUpdatedAt: Date | null
+	/** @nullable */
 	personalArchivedAt: Date | null
 	workspace: WorkspaceWithPermissionDto
 }

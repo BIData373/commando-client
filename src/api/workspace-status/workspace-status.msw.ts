@@ -27,8 +27,6 @@ export const getCreateWorkspaceStatusResponseMock = (
 	color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 	workspaceId: faker.number.float({ fractionDigits: 2 }),
-	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-	updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	...overrideResponse,
 })
 
@@ -42,8 +40,6 @@ export const getListWorkspaceStatusesResponseMock = (): WorkspaceStatusDto[] =>
 		color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
-		createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-		updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	}))
 
 export const getGetWorkspaceStatusResponseMock = (
@@ -54,8 +50,6 @@ export const getGetWorkspaceStatusResponseMock = (
 	color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 	workspaceId: faker.number.float({ fractionDigits: 2 }),
-	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-	updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	...overrideResponse,
 })
 
@@ -67,8 +61,6 @@ export const getUpdateWorkspaceStatusResponseMock = (
 	color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 	workspaceId: faker.number.float({ fractionDigits: 2 }),
-	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-	updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	...overrideResponse,
 })
 
@@ -80,8 +72,6 @@ export const getDeleteWorkspaceStatusResponseMock = (
 	color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 	workspaceId: faker.number.float({ fractionDigits: 2 }),
-	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-	updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	...overrideResponse,
 })
 

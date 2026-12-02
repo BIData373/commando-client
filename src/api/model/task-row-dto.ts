@@ -52,5 +52,7 @@ export interface TaskRowDto {
 	assignee?: AssigneeDto
 	otherAssignees: AssigneeStatusDto[]
 	/** @nullable */
+	statusUpdatedAt: Date | null
+	/** @nullable */
 	personalArchivedAt: Date | null
 }

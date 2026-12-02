@@ -176,12 +176,6 @@ export const getListAssigneeTaskStatusesResponseMock =
 					color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
-					createdAt: new Date(
-						faker.date.past().toISOString().slice(0, 19) + "Z",
-					),
-					updatedAt: new Date(
-						faker.date.past().toISOString().slice(0, 19) + "Z",
-					),
 				},
 				source: {
 					...{
@@ -629,13 +623,10 @@ export const getListAssigneeTaskStatusesResponseMock =
 							Object.values(WorkspaceStatusType),
 						),
 						workspaceId: faker.number.float({ fractionDigits: 2 }),
-						createdAt: new Date(
-							faker.date.past().toISOString().slice(0, 19) + "Z",
-						),
-						updatedAt: new Date(
-							faker.date.past().toISOString().slice(0, 19) + "Z",
-						),
 					},
+					statusUpdatedAt: new Date(
+						faker.date.past().toISOString().slice(0, 19) + "Z",
+					),
 					description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					personalArchivedAt: faker.helpers.arrayElement([
 						new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -767,8 +758,6 @@ export const getListAssigneeTaskStatusesResponseMock =
 				color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
-				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-				updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 			},
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		}))
@@ -915,8 +904,6 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
-			createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-			updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 		},
 		source: {
 			...{
@@ -1346,9 +1333,10 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 				color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
-				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-				updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -1480,8 +1468,6 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 		color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
-		createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-		updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	},
 	description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	...overrideResponse,
@@ -1629,8 +1615,6 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 			color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
-			createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-			updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 		},
 		source: {
 			...{
@@ -2060,9 +2044,10 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 				color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
-				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-				updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2194,8 +2179,6 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 		color: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
-		createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
-		updatedAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	},
 	description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 	...overrideResponse,

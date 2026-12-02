@@ -18,6 +18,7 @@ import {
 
 interface StatusDropdownProps {
 	status: WorkspaceStatusDto
+	statusUpdatedAt?: Date | null
 	statuses?: WorkspaceStatusDto[]
 	taskId: number
 	assigneeId?: number
@@ -35,6 +36,7 @@ interface StatusDropdownProps {
 export const StatusDropdown = memo(
 	({
 		status,
+		statusUpdatedAt,
 		statuses: providedStatuses,
 		taskId,
 		assigneeId,
@@ -60,7 +62,7 @@ export const StatusDropdown = memo(
 			: isWorkspaceArchived
 				? "ההנחיה נמצאת בארכיון סביבת המפקד - לא ניתן לערוך סטטוס"
 				: undefined
-		const timeTooltip = getStatusTimeLabel(status)
+		const timeTooltip = getStatusTimeLabel(status, statusUpdatedAt)
 
 		function handleSelectStatus(newStatus: WorkspaceStatusDto) {
 			if (newStatus.id !== status.id) {
