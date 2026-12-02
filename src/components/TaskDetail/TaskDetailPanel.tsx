@@ -71,6 +71,7 @@ function TaskDetailPanel({
 		tags,
 		assigneeStatuses,
 		status,
+		statusUpdatedAt,
 		editable,
 		workspace,
 		workspaceArchivedAt,
@@ -313,6 +314,7 @@ function TaskDetailPanel({
 							<StatusTagContainer>
 								<StatusDropdown
 									status={status}
+									statusUpdatedAt={statusUpdatedAt}
 									taskId={id}
 									editable={editable}
 									onUpdate={handleUpdateTaskStatus}

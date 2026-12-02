@@ -41,6 +41,7 @@ export interface TaskRowWithWorkspaceDto {
 	workspaceArchivedAt: Date | null
 	workspaceId: number
 	status: WorkspaceStatusDto
+	statusUpdatedAt: Date
 	/** @nullable */
 	source: SourceDto | null
 	tags: TagDto[]
@@ -52,8 +53,6 @@ export interface TaskRowWithWorkspaceDto {
 	rowKey: string
 	assignee?: AssigneeDto
 	otherAssignees: AssigneeStatusDto[]
-	/** @nullable */
-	statusUpdatedAt: Date | null
 	/** @nullable */
 	personalArchivedAt: Date | null
 	workspace: WorkspaceWithPermissionDto

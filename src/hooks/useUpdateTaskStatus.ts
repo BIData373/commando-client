@@ -49,7 +49,7 @@ function updateTaskDetailStatus<TTask extends TaskDto>(
 	}
 
 	if (assigneeId === undefined) {
-		return { ...task, status }
+		return { ...task, status, statusUpdatedAt: new Date() }
 	}
 
 	return {

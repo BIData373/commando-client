@@ -177,6 +177,9 @@ export const getListAssigneeTaskStatusesResponseMock =
 					type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				},
+				statusUpdatedAt: new Date(
+					faker.date.past().toISOString().slice(0, 19) + "Z",
+				),
 				source: {
 					...{
 						createdAt: new Date(
@@ -905,6 +908,9 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -1616,6 +1622,9 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
