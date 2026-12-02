@@ -82,6 +82,15 @@ const TabButton = styled.button<{ $active: boolean }>`
 
 **4+ related fields → merged state + `setField`.** No `useMemo`/`useCallback` unless a concrete profiling bottleneck is documented.
 
+**Open/close flags → `useDisclosure` from `@mantine/hooks`.** Never `useState(false)` plus `() => setX(true)` / `() => setX(false)` arrows. Pass the handlers directly:
+
+```tsx
+const [isListOpen, listHandlers] = useDisclosure(false)
+
+<Input onFocus={listHandlers.open} onBlur={listHandlers.close} />
+<Popover open={isListOpen} onOpenChange={listHandlers.set} />
+```
+
 # Common Mistakes
 
 | Wrong | Right |

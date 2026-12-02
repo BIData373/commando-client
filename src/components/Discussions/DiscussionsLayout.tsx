@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useState } from "react"
+import { useDisclosure } from "@mantine/hooks"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { PermissionType } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
@@ -34,8 +34,7 @@ export function DiscussionsLayout({
 		workspace: { permissionType },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
-
-	const [isCreateOpen, setIsCreateOpen] = useState(false)
+	const [isCreateOpen, modalHandlers] = useDisclosure(false)
 
 	function handleCreated(_sourceId: number) {
 		// TODO: navigate to the discussion screen once its route exists.
@@ -53,14 +52,14 @@ export function DiscussionsLayout({
 					<CreateButton
 						data-testid={TEST_IDS.discussions.createButton}
 						label="צור דיון"
-						onClick={() => setIsCreateOpen(true)}
+						onClick={modalHandlers.open}
 					/>
 				)}
 			</Header>
 
 			{isCreateOpen && (
 				<DiscussionDetailsModal
-					onClose={() => setIsCreateOpen(false)}
+					onClose={modalHandlers.close}
 					onCreated={handleCreated}
 				/>
 			)}
