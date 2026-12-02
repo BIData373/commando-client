@@ -1,8 +1,9 @@
 import styled from "@emotion/styled"
+import noResultsFound from "src/assets/empty-states/no-results-found.svg"
 import { TEST_IDS } from "src/consts/test-ids"
 import { DiscussionCard } from "./DiscussionCard"
 import { DiscussionGroupHeader } from "./DiscussionGroupHeader"
-import { DiscussionEmptyState } from "./DisucssionEmptyState"
+import { EmptyState } from "./DiscussionsLayout"
 import type { DiscussionGroup, DiscussionGroupKey } from "./group-discussions"
 
 interface DiscussionsCardsViewProps {
@@ -24,10 +25,16 @@ export function DiscussionsCardsView({
 	onClearFilters,
 	onOpen,
 }: DiscussionsCardsViewProps) {
-	return groups.length === 0 ? (
-		<DiscussionEmptyState
-			filteredDiscussions={filteredDiscussions}
-			onClearFilters={onClearFilters}
+	return filteredDiscussions === 0 ? (
+		<EmptyState
+			imgSrc={noResultsFound}
+			title="לא נמצאו דיונים"
+			description="נסה לשנות את החיפוש או לנקות את המסננים"
+			action={
+				<ClearButton type="button" onClick={onClearFilters}>
+					נקה חיפוש ומסננים
+				</ClearButton>
+			}
 		/>
 	) : (
 		<ScrollArea data-testid={TEST_IDS.discussions.cardsView}>
@@ -89,4 +96,26 @@ const ScrollArea = styled.div`
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+`
+
+const ClearButton = styled.button`
+  height: 34px;
+  min-width: 194px;
+  padding-inline: 15px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: var(--background);
+  box-shadow: var(--shadow-button);
+  font-size: var(--fs-btn);
+  line-height: 22px;
+  color: var(--text-color-2);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+
+  :hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
 `

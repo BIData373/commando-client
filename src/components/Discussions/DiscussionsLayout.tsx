@@ -3,12 +3,14 @@ import { xor } from "lodash"
 import { useState } from "react"
 import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
+import emptyState from "src/assets/empty-states/empty-state.svg"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
+import { EmptyCardState } from "../shared/EmptyCardState"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { Spinner } from "../ui/spinner"
 import { DiscussionsCardsView } from "./DiscussionsCardsView"
@@ -135,7 +137,24 @@ export function DiscussionsLayout({
 					</LoadingContainer>
 				) : (
 					<>
-						{discussions.length > 0 && (
+						{discussions.length === 0 ? (
+							<EmptyState
+								imgSrc={emptyState}
+								title="טרם נוצרו דיונים"
+								description={
+									isManager ? undefined : "דיונים שייווצרו בסביבה יוצגו כאן"
+								}
+								action={
+									isManager && (
+										<CreateButton
+											data-testid={TEST_IDS.discussions.createFirstButton}
+											label="צור דיון ראשון"
+											onClick={handleCreate}
+										/>
+									)
+								}
+							/>
+						) : (
 							<DiscussionsToolbar
 								count={visibleDiscussions.length}
 								search={search}
@@ -161,6 +180,27 @@ export function DiscussionsLayout({
 		</Root>
 	)
 }
+
+export const EmptyState = styled(EmptyCardState)`
+  gap: 16px;
+  padding: 160px 0 40px;
+
+  img {
+    width: 120px;
+    height: 104px;
+    aspect-ratio: auto;
+  }
+
+  p {
+    line-height: 28px;
+    color: var(--text-color-2);
+  }
+
+  div {
+    font-size: 16px;
+    color: var(--text-color);
+  }
+`
 
 const Root = styled.div`
   display: flex;
