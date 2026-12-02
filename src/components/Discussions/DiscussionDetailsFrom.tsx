@@ -1,12 +1,12 @@
 import styled from "@emotion/styled"
-import { useForm, useStore } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
 	useCreateSource,
 	useUpdateSource,
 } from "src/api"
-import type { SourceDto } from "src/api/model"
+import type { CreateSourceDto, SourceDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	CREATE_DISCUSSION_FAILED,
@@ -20,12 +20,6 @@ import DiscussionForm from "../CreateTasksFromDiscussion/DiscussionForm"
 import { ModalContent } from "../shared/ModalContent"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { Dialog } from "../ui/dialog"
-
-interface DiscussionDetailsValues {
-	name: string
-	date: Date | null
-	tags: string[]
-}
 
 interface DiscussionDetailsFormProps {
 	source?: SourceDto
@@ -71,10 +65,11 @@ export function DiscussionDetailsForm({
 		},
 	})
 
-	const defaultValues: DiscussionDetailsValues = {
+	const defaultValues: CreateSourceDto = {
 		name: source?.name ?? "",
 		date: source?.date ?? null,
 		tags: source?.tags.map((tag) => tag.name) ?? [],
+		workspaceId,
 	}
 
 	const form = useForm({
@@ -107,9 +102,9 @@ export function DiscussionDetailsForm({
 		},
 	})
 
-	const values = useStore(form.store, (state) => state.values)
-	const isDirty = useStore(form.store, (state) => !state.isDefaultValue)
-	const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
+	const values = useSelector(form.store, (state) => state.values)
+	const isDirty = useSelector(form.store, (state) => !state.isDefaultValue)
+	const isSubmitting = useSelector(form.store, (state) => state.isSubmitting)
 
 	const isIncomplete = !values.name.trim() || !values.date
 	const isSubmitDisabled = isIncomplete || (isEdit && !isDirty)
@@ -121,16 +116,13 @@ export function DiscussionDetailsForm({
 	}
 
 	function handleTagSelect(tag: string) {
-		if (!values.tags.includes(tag)) {
-			form.setFieldValue("tags", [...values.tags, tag])
+		if (!values.tags?.includes(tag)) {
+			form.setFieldValue("tags", [...(values.tags ?? []), tag])
 		}
 	}
 
 	function handleTagRemove(tag: string) {
-		form.setFieldValue(
-			"tags",
-			values.tags.filter((t) => t !== tag),
-		)
+		form.setFieldValue("tags", values.tags?.filter((t) => t !== tag) ?? [])
 	}
 
 	function handleOpenChange(open: boolean) {
