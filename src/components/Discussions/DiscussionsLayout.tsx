@@ -153,8 +153,6 @@ export function DiscussionsLayout({
 							onToggleGroup={handleToggleGroup}
 							search={search}
 							filteredDiscussions={visibleDiscussions.length}
-							canCreate={isManager}
-							onCreate={handleCreate}
 							onClearFilters={handleClearFilters}
 							onOpen={handleOpen}
 						/>

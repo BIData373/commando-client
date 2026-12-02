@@ -27,12 +27,12 @@ const SORT_OPTIONS = [
 interface DiscussionsToolbarProps {
 	count: number
 	search: string
-	onSearchChange: (search: string) => void
+	onSearchChange(search: string): void
 	sort: DiscussionsSort
-	onSortChange: (sort: DiscussionsSort) => void
+	onSortChange(sort: DiscussionsSort): void
 	tags: TagDto[]
 	selectedTags: DiscussionTagFilter[]
-	onSelectedTagsChange: (tags: DiscussionTagFilter[]) => void
+	onSelectedTagsChange(tags: DiscussionTagFilter[]): void
 }
 
 export function DiscussionsToolbar({
@@ -142,7 +142,7 @@ const ToolbarButton = styled.button<{ $active?: boolean }>`
     ${({ $active }) => ($active ? "var(--primary)" : "var(--card-border)")};
   border-radius: 9999px;
   background: var(--background);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.02);
+  box-shadow: var(--toolbar-shadow);
   font-size: var(--fs-btn);
   line-height: 22px;
   color: ${({ $active }) => ($active ? "var(--primary)" : "var(--text-color-2)")};
@@ -162,7 +162,7 @@ const ToolbarButton = styled.button<{ $active?: boolean }>`
     border-color: var(--link-visited);
     background: var(--background);
     color: var(--link-visited);
-    box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.02);
+    box-shadow: var(--toobar-shadow);
   }
 `
 
@@ -202,13 +202,10 @@ const SortMenu = styled(DropdownMenuContent)`
   flex-direction: column;
   min-width: 182px;
   padding: 4px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--card-border);
   border-radius: 8px;
-  background: #fff;
-  box-shadow:
-    0 6px 16px 0 rgba(0, 0, 0, 0.08),
-    0 3px 6px -4px rgba(0, 0, 0, 0.12),
-    0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  background: var(--background);
+  box-shadow: var(--card-shadow-hover);
   direction: rtl;
 `
 
@@ -219,18 +216,18 @@ const SortOption = styled(DropdownMenuItem)`
     border-radius: 4px;
     font-size: var(--fs-btn);
     line-height: 22px;
-    color: rgba(0, 0, 0, 0.88);
+    color: var(--text-color-2);
     white-space: nowrap;
     cursor: pointer;
   }
 
   &&[data-highlighted],
   &&:focus {
-    background: rgba(0, 0, 0, 0.04);
+    background: var(----link-bg-hover);
   }
 
   &&[data-selected="true"] {
-    background: #e6f4ff;
+    background: var(--alert-info-bg);
     font-weight: 500;
   }
 `

@@ -8,7 +8,7 @@ interface DiscussionGroupHeaderProps {
 	title: string
 	count: number
 	collapsed: boolean
-	onToggle: () => void
+	onToggle(): void
 }
 
 export function DiscussionGroupHeader({
