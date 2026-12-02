@@ -6,7 +6,8 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface SignedUrlDto {
-	/** @nullable */
-	url: string | null
+export interface CreateSourceAttachmentDto {
+	visibleToAssignees?: boolean
+	sourceId: number
+	attachment: Blob | File
 }
