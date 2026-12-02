@@ -69,6 +69,15 @@ const getDashboardFilterKey = "dashboard-filter"
 export const dashboardFilterDataTypeKey = `${getDashboardFilterKey}-type`
 export const dashboardFilterRangeKey = `${getDashboardFilterKey}-range`
 
+export function matchesAssigneeFilter(
+	task: TaskRowDto,
+	assigneeNames: string[],
+): boolean {
+	if (assigneeNames.length === 0) return true
+
+	return task.assignee ? assigneeNames.includes(task.assignee.name) : false
+}
+
 export function matchesQuickFilter(
 	task: TaskRowDto,
 	filter: QuickFilter,

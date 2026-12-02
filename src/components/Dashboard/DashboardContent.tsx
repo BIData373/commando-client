@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { useListAssignees } from "src/api/assignee/assignee"
-import { PermissionType, type TaskRowDto } from "src/api/model"
+import { PermissionType } from "src/api/model"
 import { useGetMyPermission } from "src/api/permission/permission"
 import { useListTaskRows } from "src/api/task/task"
 import { TEST_IDS } from "src/consts/test-ids"
@@ -9,6 +9,7 @@ import { useFilteredTasks } from "src/hooks/useFilteredTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
+import { matchesAssigneeFilter } from "src/utils/filter-utils"
 import { CreateTaskButton } from "../shared/CreateTaskButton"
 import { TasksDatePicker } from "../shared/TasksDatePicker/TasksDatePicker"
 import { AssigneeFilterDropdown } from "./AssigneeFilterDropdown/AssigneeFilterDropdown"
@@ -55,12 +56,6 @@ export function DashboardContent() {
 			to: "/workspace/$urlName/settings/assignees",
 			params: { urlName },
 		})
-	}
-
-	function matchesAssigneeFilter(task: TaskRowDto, assigneeNames: string[]) {
-		if (assigneeNames.length === 0) return true
-
-		return task.assignee ? assigneeNames.includes(task.assignee.name) : false
 	}
 
 	function handleApplyAssigneeFilter(ids: number[]) {

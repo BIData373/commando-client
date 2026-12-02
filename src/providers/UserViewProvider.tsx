@@ -6,7 +6,6 @@ import { Device } from "src/api/model/device"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
 import {
-	getGetUserViewQueryKey,
 	useGetUserView,
 	useUpsertUserView as useMutateUserView,
 } from "src/api/user-view/user-view"
@@ -34,9 +33,6 @@ export function UserViewProvider({
 	defaultHiddenColumns,
 }: UserViewProviderProps) {
 	const queryClient = useQueryClient()
-	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP
-	const queryParams = { workspaceId, device }
-	const userViewQueryKey = getGetUserViewQueryKey(queryParams)
 	const defaultView = {
 		table: {
 			sorting: [],
@@ -54,16 +50,24 @@ export function UserViewProvider({
 		},
 	}
 
-	const { data, isLoading } = useGetUserView(queryParams, {
-		query: {
-			select: (data) => ({
-				table: { ...defaultView.table, ...data.table },
-				dashboard: { ...defaultView.dashboard, ...data.dashboard },
-			}),
+	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP
+	const {
+		data: userView,
+		isLoading,
+		queryKey: userViewQueryKey,
+	} = useGetUserView(
+		{ workspaceId, device },
+		{
+			query: {
+				select: (data) => ({
+					table: { ...defaultView.table, ...data.table },
+					dashboard: { ...defaultView.dashboard, ...data.dashboard },
+				}),
+			},
 		},
-	})
+	)
 
-	const view = data ?? defaultView
+	const view = userView ?? defaultView
 
 	const { mutate: mutateUserView } = useMutateUserView({
 		mutation: {
