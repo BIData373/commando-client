@@ -9,6 +9,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover"
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type TagFieldInputVariant = "boxed" | "flush"
+export type TagFieldInputSize = "default" | "large"
 
 interface TagFieldInputProps {
 	workspaceId: number
@@ -17,6 +18,8 @@ interface TagFieldInputProps {
 	onTagSelect: (tag: string) => void
 	onTagRemove: (tag: string) => void
 	variant?: TagFieldInputVariant
+	size?: TagFieldInputSize
+	placeholder?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -28,8 +31,11 @@ function TagFieldInput({
 	onTagSelect,
 	onTagRemove,
 	variant = "boxed",
+	size = "default",
+	placeholder,
 }: TagFieldInputProps) {
 	const isFlush = variant === "flush"
+	const isLarge = size === "large"
 	const [tagQuery, setTagQuery] = useState("")
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 	const inputRef = useRef<HTMLInputElement>(null)
@@ -110,17 +116,22 @@ function TagFieldInput({
 		<Popover open={showDropdown}>
 			<TagFieldWrapper $flush={isFlush}>
 				<PopoverAnchor asChild>
-					<TagInputBox $flush={isFlush} onClick={handleInputBoxClick}>
+					<TagInputBox
+						$flush={isFlush}
+						$large={isLarge && tags.length > 0}
+						onClick={handleInputBoxClick}
+					>
 						{tags.length === 0 && !isFlush && <StyledTag size={16} />}
 						<InputScroll>
-							<InputContent>
+							<InputContent $large={isLarge}>
 								{tags.map((tag) => (
 									<TagChip
 										key={tag}
+										$large={isLarge}
 										data-testid={TEST_IDS.tagField.chip}
 										data-entity-id={tag}
 									>
-										<TagText>{tag}</TagText>
+										<TagText $large={isLarge}>{tag}</TagText>
 										{!lockedTags.includes(tag) && (
 											<TagRemoveButton
 												data-testid={TEST_IDS.tagField.chipRemove}
@@ -143,7 +154,8 @@ function TagFieldInput({
 									onKeyDown={handleKeyDown}
 									placeholder={
 										tags.length === 0
-											? "מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)"
+											? (placeholder ??
+												"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
 											: ""
 									}
 									dir="rtl"
@@ -151,7 +163,7 @@ function TagFieldInput({
 							</InputContent>
 						</InputScroll>
 
-						<StyledChevronDown size={16} />
+						<StyledChevronDown size={isLarge ? 12 : 16} />
 					</TagInputBox>
 				</PopoverAnchor>
 			</TagFieldWrapper>
@@ -208,13 +220,14 @@ width: 100%;
 height: ${({ $flush }) => ($flush ? "100%" : "auto")};
 `
 
-const TagInputBox = styled.div<{ $flush: boolean }>`
+const TagInputBox = styled.div<{ $flush: boolean; $large?: boolean }>`
   direction: rtl;
   display: flex;
   align-items: center;
   width: 100%;
   height: ${({ $flush }) => ($flush ? "100%" : "40px")};
-  padding-inline: ${({ $flush }) => ($flush ? "0" : "11px")};
+  padding-inline: ${({ $flush, $large }) =>
+		$flush ? "0" : $large ? "4px 11px" : "11px"};
   background: ${({ $flush }) => ($flush ? "transparent" : "var(--background)")};
   border: ${({ $flush }) => ($flush ? "none" : "1px solid var(--card-border)")};
   border-radius: ${({ $flush }) => ($flush ? "0" : "8px")};
@@ -236,12 +249,12 @@ const InputScroll = styled.div`
   transform: scaleX(-1);
 `
 
-const InputContent = styled.div`
+const InputContent = styled.div<{ $large: boolean }>`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-block: 2px;
+  gap: ${({ $large }) => ($large ? "4px" : "8px")};
+  padding-block: ${({ $large }) => ($large ? "4px" : "2px")};
   direction: rtl;
   transform: scaleX(-1);
 `
@@ -264,20 +277,22 @@ const TagInputField = styled.input<{ $flush: boolean }>`
   }
 `
 
-const TagChip = styled.span`
+const TagChip = styled.span<{ $large: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 8px;
-  background: var(--card-background);
-  border-radius: 4px;
+  background: ${({ $large }) => ($large ? "var(--button-hover)" : "var(--card-background)")};
+  border-radius: ${({ $large }) => ($large ? "6px" : "4px")};
+  height: ${({ $large }) => ($large ? "32px" : "auto")};
+  box-sizing: border-box;
   flex-shrink: 0;
 `
 
-const TagText = styled.span`
-  font-size: var(--fs-sm);
+const TagText = styled.span<{ $large: boolean }>`
+  font-size: ${({ $large }) => ($large ? "var(--fs-base)" : "var(--fs-sm)")};
   font-weight: 400;
-  line-height: 20px;
+  line-height: ${({ $large }) => ($large ? "24px" : "20px")};
   color: var(--text-color-2);
   white-space: nowrap;
 `

@@ -1,11 +1,12 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
+import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { PermissionType } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
-import { useWorkspace } from "../../providers/WorkspaceProvider"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
-import { CalendarView } from "./Calendar/CalendarView"
+import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
@@ -33,6 +34,11 @@ export function DiscussionsLayout({
 		workspace: { permissionType },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
+	const [isCreateOpen, modalHandlers] = useDisclosure(false)
+
+	function handleCreated(_sourceId: number) {
+		// TODO: navigate to the discussion screen once its route exists.
+	}
 
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>
@@ -46,11 +52,17 @@ export function DiscussionsLayout({
 					<CreateButton
 						data-testid={TEST_IDS.discussions.createButton}
 						label="צור דיון"
+						onClick={modalHandlers.open}
 					/>
 				)}
 			</Header>
 
-			{view === DiscussionsView.CALENDAR && <CalendarView />}
+			{isCreateOpen && (
+				<DiscussionDetailsModal
+					onClose={modalHandlers.close}
+					onCreated={handleCreated}
+				/>
+			)}
 		</Root>
 	)
 }
