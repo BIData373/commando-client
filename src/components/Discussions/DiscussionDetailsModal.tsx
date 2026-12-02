@@ -20,7 +20,9 @@ export function DiscussionDetailsModal({
 		{ query: { enabled: sourceId !== undefined } },
 	)
 
-	if (sourceId !== undefined && !source) return null
+	if (sourceId !== undefined && !source) {
+		return null
+	}
 
 	return (
 		<DiscussionDetailsForm
