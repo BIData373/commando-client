@@ -6,6 +6,7 @@ import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
+import { CalendarView } from "./Calendar/CalendarView"
 import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
@@ -56,6 +57,8 @@ export function DiscussionsLayout({
 					/>
 				)}
 			</Header>
+
+			{view === DiscussionsView.CALENDAR && <CalendarView />}
 
 			{isCreateOpen && (
 				<DiscussionDetailsModal
