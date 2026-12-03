@@ -14,6 +14,7 @@ export interface CalendarPickerOption {
 }
 
 interface CalendarPickerSelectProps {
+	testId: string
 	options: CalendarPickerOption[]
 	value: number
 	onChange(value: number): void
@@ -21,6 +22,7 @@ interface CalendarPickerSelectProps {
 }
 
 export function CalendarPickerSelect({
+	testId,
 	options,
 	value,
 	onChange,
@@ -30,7 +32,7 @@ export function CalendarPickerSelect({
 
 	return (
 		<DropdownMenu>
-			<Trigger $width={width}>
+			<Trigger data-testid={testId} $width={width}>
 				{selectedLabel}
 				<ChevronDown size={16} />
 			</Trigger>
@@ -40,6 +42,7 @@ export function CalendarPickerSelect({
 					<Option
 						key={option.value}
 						data-testid={TEST_IDS.discussions.calendarPickerOption}
+						data-entity-id={option.value}
 						$selected={option.value === value}
 						onSelect={() => onChange(option.value)}
 					>

@@ -1,18 +1,25 @@
 import styled from "@emotion/styled"
+import { TEST_IDS } from "../../../consts/test-ids"
 import { layerFill } from "../../../functions/color-utils"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
 
 interface CalendarDiscussionChipProps {
+	discussionId: string
 	title: string
 	isToday: boolean
 }
 
 export function CalendarDiscussionChip({
+	discussionId,
 	title,
 	isToday,
 }: CalendarDiscussionChipProps) {
 	return (
-		<Root $isToday={isToday}>
+		<Root
+			data-testid={TEST_IDS.discussions.calendarChip}
+			data-entity-id={discussionId}
+			$isToday={isToday}
+		>
 			<EllipsisTooltip tooltip={title}>{title}</EllipsisTooltip>
 		</Root>
 	)

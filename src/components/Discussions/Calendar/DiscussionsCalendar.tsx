@@ -147,6 +147,7 @@ export function DiscussionsCalendar({
 
 		return eventProps.kind === CalendarEventKind.DISCUSSION ? (
 			<CalendarDiscussionChip
+				discussionId={event.id}
 				title={event.title}
 				isToday={isToday && !showDateInHeader}
 			/>

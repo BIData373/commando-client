@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { TEST_IDS } from "../../../consts/test-ids"
 import { formatHebrewDayOfMonth } from "../../../functions/hebrew-date-utils"
 
 interface CalendarDayCellTopProps {
@@ -13,7 +14,11 @@ export function CalendarDayCellTop({
 	isOutsideMonth,
 }: CalendarDayCellTopProps) {
 	return (
-		<Root $isToday={isToday} $isOutsideMonth={isOutsideMonth}>
+		<Root
+			data-testid={TEST_IDS.discussions.calendarDayCell}
+			$isToday={isToday}
+			$isOutsideMonth={isOutsideMonth}
+		>
 			<span>{date.getDate()}</span>
 			<HebrewDate>{formatHebrewDayOfMonth(date)}</HebrewDate>
 		</Root>

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { ChevronDown, ChevronUp } from "lucide-react"
+import { TEST_IDS } from "../../../consts/test-ids"
 
 interface CalendarMoreLinkProps {
 	hiddenCount: number
@@ -13,7 +14,11 @@ export function CalendarMoreLink({
 	onToggle,
 }: CalendarMoreLinkProps) {
 	return (
-		<Root type="button" onClick={onToggle}>
+		<Root
+			type="button"
+			data-testid={TEST_IDS.discussions.calendarMore}
+			onClick={onToggle}
+		>
 			{isExpanded ? "כווץ" : `+${hiddenCount}`}
 			{isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
 		</Root>

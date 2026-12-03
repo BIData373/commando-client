@@ -3,6 +3,7 @@ import { eachYearOfInterval, format, setMonth, setYear } from "date-fns"
 import { he } from "date-fns/locale"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useDayPicker } from "react-day-picker"
+import { TEST_IDS } from "../../../consts/test-ids"
 import {
 	type CalendarPickerOption,
 	CalendarPickerSelect,
@@ -50,6 +51,7 @@ export function CalendarPickerNav() {
 		<Root>
 			<ArrowButton
 				type="button"
+				data-testid={TEST_IDS.discussions.calendarPickerPrevious}
 				disabled={!previousMonth}
 				onClick={() => handleMonthChange(displayedMonthIndex - 1)}
 			>
@@ -58,12 +60,14 @@ export function CalendarPickerNav() {
 
 			<Selects>
 				<CalendarPickerSelect
+					testId={TEST_IDS.discussions.calendarPickerMonth}
 					options={MONTH_OPTIONS}
 					value={displayedMonthIndex}
 					onChange={handleMonthChange}
 					width={90}
 				/>
 				<CalendarPickerSelect
+					testId={TEST_IDS.discussions.calendarPickerYear}
 					options={yearOptions}
 					value={displayedMonth.getFullYear()}
 					onChange={handleYearChange}
@@ -73,6 +77,7 @@ export function CalendarPickerNav() {
 
 			<ArrowButton
 				type="button"
+				data-testid={TEST_IDS.discussions.calendarPickerNext}
 				disabled={!nextMonth}
 				onClick={() => handleMonthChange(displayedMonthIndex + 1)}
 			>
