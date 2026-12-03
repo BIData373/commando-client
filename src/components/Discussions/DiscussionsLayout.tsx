@@ -1,26 +1,14 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
-import { useState } from "react"
-import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
-import { useListSources } from "src/api/source/source"
-import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
-import { useUserView } from "src/providers/UserViewProvider"
+import { PermissionType } from "src/api/model"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
-import { Spinner } from "../ui/spinner"
 import { CalendarView } from "./Calendar/CalendarView"
 import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
-import { DisucssionEmptyState } from "./DiscussionEmptyState"
-import { DiscussionCardsPage } from "./DiscussionsCardsPage"
-import {
-	decodeTagFilter,
-	filterDiscussions,
-	getDiscussionTags,
-} from "./filter-discussions"
-import { DiscussionsSort } from "./group-discussions"
+import { DiscussionsCardsContent } from "./DiscussionsCardsContent"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
@@ -35,12 +23,6 @@ const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	},
 ]
 
-const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
-	sort: DiscussionsSort.DATE_DESC,
-	tags: [],
-	collapsedGroups: [],
-}
-
 interface DiscussionsLayoutProps {
 	view: DiscussionsView
 	onViewChange: (view: DiscussionsView) => void
@@ -51,87 +33,13 @@ export function DiscussionsLayout({
 	onViewChange,
 }: DiscussionsLayoutProps) {
 	const {
-		workspace: { id: workspaceId, permissionType },
+		workspace: { permissionType },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
 	const [isCreateOpen, modalHandlers] = useDisclosure(false)
 
-	const { data: discussions = [], isLoading } = useListSources({
-		workspaceId,
-	})
-
-	const { view: userView, updateView } = useUserView()
-	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
-
-	const [search, setSearch] = useState("")
-
-	const tags = getDiscussionTags(discussions)
-	const storedTags = (discussionsView.tags ?? []).map(decodeTagFilter)
-	// Drop remembered tags that are no longer attached to any discussion
-	const selectedTags = storedTags.filter(
-		(selected) =>
-			selected === EMPTY_FILTER_VALUE ||
-			tags.some((tag) => tag.id === selected),
-	)
-
-	const visibleDiscussions = filterDiscussions(
-		discussions,
-		search,
-		selectedTags,
-	)
-
-	function handleSelectedTagsChange(tags: typeof selectedTags) {
-		updateView({
-			...userView,
-			discussions: { ...discussionsView, tags: tags.map(String) },
-		})
-	}
-
-	function handleClearFilters() {
-		setSearch("")
-		handleSelectedTagsChange([])
-	}
-
 	function handleCreated(_sourceId: number) {
 		// TODO: navigate to the discussion screen once its route exists.
-	}
-
-	// TODO: navigate to the discussion screen
-	function handleOpen(_id: number) {}
-
-	function handleCreate() {}
-
-	function renderContent() {
-		if (isLoading) {
-			return (
-				<LoadingContainer>
-					<Spinner />
-				</LoadingContainer>
-			)
-		}
-
-		if (view === DiscussionsView.CALENDAR) return <CalendarView />
-
-		if (visibleDiscussions.length === 0) {
-			return (
-				<DisucssionEmptyState
-					onCreate={handleCreate}
-					onClearFilters={handleClearFilters}
-				/>
-			)
-		}
-
-		return (
-			<DiscussionCardsPage
-				tags={tags}
-				selectedTags={selectedTags}
-				visibleDiscussions={visibleDiscussions}
-				discussionsView={discussionsView}
-				onCardOpen={handleOpen}
-				search={search}
-				onSearch={setSearch}
-			/>
-		)
 	}
 
 	return (
@@ -151,7 +59,11 @@ export function DiscussionsLayout({
 				)}
 			</Header>
 
-			{renderContent()}
+			{view === DiscussionsView.CALENDAR ? (
+				<CalendarView />
+			) : (
+				<DiscussionsCardsContent />
+			)}
 
 			{isCreateOpen && (
 				<DiscussionDetailsModal
@@ -177,11 +89,4 @@ const Header = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-`
-
-const LoadingContainer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
 `

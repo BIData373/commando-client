@@ -4,6 +4,7 @@ import { Paperclip } from "lucide-react"
 import type { KeyboardEvent } from "react"
 import type { SourceWithTaskCountsDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
+import { formatFilesCount, getFilesCount } from "src/functions/source-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import HighlightMatch from "../shared/HighlightMatch"
@@ -13,17 +14,6 @@ interface DiscussionCardProps {
 	discussion: SourceWithTaskCountsDto
 	search: string
 	onOpen(id: number): void
-}
-
-// TODO: include internal + distribution documents once the API exposes them
-function getFilesCount(discussion: SourceWithTaskCountsDto) {
-	return discussion.attachmentKey ? 1 : 0
-}
-
-function formatFilesCount(count: number) {
-	if (count === 0) return "אין קבצים"
-	if (count === 1) return "קובץ אחד"
-	return `${count} קבצים`
 }
 
 export function DiscussionCard({
