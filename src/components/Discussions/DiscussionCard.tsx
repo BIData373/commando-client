@@ -11,7 +11,7 @@ import { formatDiscussionDate } from "./filter-discussions"
 interface DiscussionCardProps {
 	discussion: SourceDto
 	search: string
-	onOpen: (id: number) => void
+	onOpen(id: number): void
 }
 
 // TODO: include internal + distribution documents once the API exposes them

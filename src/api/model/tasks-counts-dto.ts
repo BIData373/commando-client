@@ -7,7 +7,7 @@
  */
 
 export interface TasksCountsDto {
-	not_started: number
-	in_progress: number
-	done: number
+	NOT_STARTED: number
+	IN_PROGRESS: number
+	COMPLETED: number
 }

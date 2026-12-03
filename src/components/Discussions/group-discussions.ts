@@ -68,7 +68,8 @@ function getDateGroupKey(discussion: SourceDto) {
 	return DiscussionGroupKey.OLDER
 }
 
-export function groupDiscussions(
+// Date sorts are split into week groups; name sorts return a single group
+export function sortAndGroupDiscussions(
 	discussions: SourceDto[],
 	sort: DiscussionsSort,
 ): DiscussionGroup[] {

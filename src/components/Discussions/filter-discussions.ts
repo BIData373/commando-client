@@ -1,7 +1,9 @@
 import { uniqBy } from "lodash"
 import type { SourceDto } from "src/api/model"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
+import { searchDiscussions } from "src/functions/source-utils"
 import { formatDateMonthYear } from "src/utils/time-format"
+import type { FilterOption } from "../shared/FilterDropdown"
 
 export type DiscussionTagFilter = number | typeof EMPTY_FILTER_VALUE
 
@@ -11,16 +13,6 @@ export function decodeTagFilter(value: string): DiscussionTagFilter {
 
 export function formatDiscussionDate(discussion: SourceDto) {
 	return discussion.date ? formatDateMonthYear(discussion.date) : ""
-}
-
-function matchesSearch(discussion: SourceDto, search: string) {
-	const query = search.trim().toLowerCase()
-	if (!query) return true
-
-	return (
-		discussion.name.toLowerCase().includes(query) ||
-		formatDiscussionDate(discussion).includes(query)
-	)
 }
 
 // No selected tag means every discussion matches
@@ -41,11 +33,22 @@ export function filterDiscussions(
 	search: string,
 	selectedTags: DiscussionTagFilter[],
 ) {
-	return discussions.filter(
-		(discussion) =>
-			matchesSearch(discussion, search) &&
-			matchesTags(discussion, selectedTags),
+	return searchDiscussions(discussions, search).filter((discussion) =>
+		matchesTags(discussion, selectedTags),
 	)
+}
+
+// One tag: its name. Several: the first name and "(N+)" for the rest
+export function getTagsLabel(
+	selectedTags: DiscussionTagFilter[],
+	options: FilterOption<DiscussionTagFilter>[],
+) {
+	const [first, ...rest] = selectedTags
+	if (first === undefined) return "תגיות"
+
+	const firstLabel =
+		options.find((option) => option.value === first)?.label ?? "תגיות"
+	return rest.length > 0 ? `${firstLabel} (${rest.length}+)` : firstLabel
 }
 
 export function getDiscussionTags(discussions: SourceDto[]) {

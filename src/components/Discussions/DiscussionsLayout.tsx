@@ -4,17 +4,17 @@ import { xor } from "lodash"
 import { useState } from "react"
 import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
-import emptyState from "src/assets/empty-states/empty-state.svg"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
 import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
-import { EmptyCardState } from "../shared/EmptyCardState"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { Spinner } from "../ui/spinner"
 import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
+import { DisucssionEmptyState } from "./DiscussionEmptyState"
+import { DiscussionCardsPage } from "./DiscussionsCardsPage"
 import { DiscussionsCardsView } from "./DiscussionsCardsView"
 import { DiscussionsToolbar } from "./DiscussionsToolbar"
 import {
@@ -25,7 +25,7 @@ import {
 import {
 	type DiscussionGroupKey,
 	DiscussionsSort,
-	groupDiscussions,
+	sortAndGroupDiscussions,
 } from "./group-discussions"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
@@ -68,16 +68,8 @@ export function DiscussionsLayout({
 
 	const { view: userView, updateView } = useUserView()
 	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
-	const { sort, collapsedGroups } = discussionsView
 
 	const [search, setSearch] = useState("")
-
-	function updateDiscussionsView(patch: Partial<UserViewDiscussionsDto>) {
-		updateView({
-			...userView,
-			discussions: { ...discussionsView, ...patch },
-		})
-	}
 
 	const tags = getDiscussionTags(discussions)
 	const storedTags = (discussionsView.tags ?? []).map(decodeTagFilter)
@@ -93,18 +85,12 @@ export function DiscussionsLayout({
 		search,
 		selectedTags,
 	)
-	const groups = groupDiscussions(visibleDiscussions, sort)
-
-	function handleSortChange(sort: DiscussionsSort) {
-		updateDiscussionsView({ sort })
-	}
 
 	function handleSelectedTagsChange(tags: typeof selectedTags) {
-		updateDiscussionsView({ tags: tags.map((tag) => String(tag)) })
-	}
-
-	function handleToggleGroup(key: DiscussionGroupKey) {
-		updateDiscussionsView({ collapsedGroups: xor(collapsedGroups, [key]) })
+		updateView({
+			...userView,
+			discussions: { ...discussionsView, tags: tags.map(String) },
+		})
 	}
 
 	function handleClearFilters() {
@@ -143,48 +129,22 @@ export function DiscussionsLayout({
 					<LoadingContainer>
 						<Spinner />
 					</LoadingContainer>
+				) : visibleDiscussions.length === 0 ? (
+					<DisucssionEmptyState
+						onCreate={handleCreate}
+						onClearFilters={handleClearFilters}
+					/>
 				) : (
 					<>
-						{discussions.length === 0 ? (
-							<EmptyState
-								imgSrc={emptyState}
-								title="טרם נוצרו דיונים"
-								description={
-									isManager ? undefined : "דיונים שייווצרו בסביבה יוצגו כאן"
-								}
-								action={
-									isManager && (
-										<CreateButton
-											data-testid={TEST_IDS.discussions.createFirstButton}
-											label="צור דיון ראשון"
-											onClick={handleCreate}
-										/>
-									)
-								}
-							/>
-						) : (
-							<>
-								<DiscussionsToolbar
-									count={visibleDiscussions.length}
-									search={search}
-									onSearchChange={setSearch}
-									sort={sort}
-									onSortChange={handleSortChange}
-									tags={tags}
-									selectedTags={selectedTags}
-									onSelectedTagsChange={handleSelectedTagsChange}
-								/>
-								<DiscussionsCardsView
-									groups={groups}
-									collapsedGroups={collapsedGroups}
-									onToggleGroup={handleToggleGroup}
-									search={search}
-									filteredDiscussions={visibleDiscussions.length}
-									onClearFilters={handleClearFilters}
-									onOpen={handleOpen}
-								/>
-							</>
-						)}
+						<DiscussionCardsPage
+							tags={tags}
+							selectedTags={selectedTags}
+							visibleDiscussions={visibleDiscussions}
+							discussionsView={discussionsView}
+							onCardOpen={handleOpen}
+							search={search}
+							onSearch={setSearch}
+						/>
 					</>
 				))}
 			{isCreateOpen && (
@@ -196,27 +156,6 @@ export function DiscussionsLayout({
 		</Root>
 	)
 }
-
-export const EmptyState = styled(EmptyCardState)`
-  gap: 16px;
-  padding: 160px 0 40px;
-
-  img {
-    width: 120px;
-    height: 104px;
-    aspect-ratio: auto;
-  }
-
-  p {
-    line-height: 28px;
-    color: var(--text-color-2);
-  }
-
-  div {
-    font-size: 16px;
-    color: var(--text-color);
-  }
-`
 
 const Root = styled.div`
   display: flex;

@@ -14,7 +14,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
-import type { DiscussionTagFilter } from "./filter-discussions"
+import { type DiscussionTagFilter, getTagsLabel } from "./filter-discussions"
 import { DiscussionsSort, isDateSort } from "./group-discussions"
 
 const SORT_OPTIONS = [
@@ -53,6 +53,7 @@ export function DiscussionsToolbar({
 					...tags.map((tag) => ({ value: tag.id, label: tag.name })),
 					{ value: EMPTY_FILTER_VALUE, label: EMPTY_FILTER_LABEL },
 				]
+	const tagsLabel = getTagsLabel(selectedTags, tagOptions)
 
 	return (
 		<Toolbar>
@@ -70,7 +71,7 @@ export function DiscussionsToolbar({
 						data-testid={TEST_IDS.discussions.tagsButton}
 						$active={selectedTags.length > 0}
 					>
-						{getTagsLabel(selectedTags, tagOptions)}
+						{tagsLabel}
 						<TbChevronDown size={16} />
 					</ToolbarButton>
 				</FilterDropdown>
@@ -116,19 +117,6 @@ export function DiscussionsToolbar({
 			/>
 		</Toolbar>
 	)
-}
-
-// One tag: its name. Several: the first name and "(N+)" for the rest
-function getTagsLabel(
-	selectedTags: DiscussionTagFilter[],
-	options: FilterOption<DiscussionTagFilter>[],
-) {
-	const [first, ...rest] = selectedTags
-	if (first === undefined) return "תגיות"
-
-	const firstLabel =
-		options.find((option) => option.value === first)?.label ?? "תגיות"
-	return rest.length > 0 ? `${firstLabel} (${rest.length}+)` : firstLabel
 }
 
 const ToolbarButton = styled.button<{ $active?: boolean }>`

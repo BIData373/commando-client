@@ -13,13 +13,6 @@ export interface StatusTaskCount
 	count: number
 }
 
-// Maps a status type to its field on TasksCountsDto
-const TASKS_COUNTS_FIELD: Record<WorkspaceStatusType, keyof TasksCountsDto> = {
-	[WorkspaceStatusType.NOT_STARTED]: "not_started",
-	[WorkspaceStatusType.IN_PROGRESS]: "in_progress",
-	[WorkspaceStatusType.COMPLETED]: "done",
-}
-
 export function countTasksByStatus(
 	tasks: TaskRowDto[],
 	statuses: Record<number, WorkspaceStatusDto>,
@@ -43,11 +36,11 @@ export function countTasksByStatusType(tasks: TaskRowDto[]): StatusTaskCount[] {
 	}))
 }
 
-// The API already groups tasks by status, so this only maps it to display shape
+// The API already groups tasks by status type, so this only maps it to display shape
 export function mapTasksCounts(tasksCounts: TasksCountsDto): StatusTaskCount[] {
-	return map(STATUS_DEFAULTS, (status, type) => ({
-		...status,
+	return map(WorkspaceStatusType, (type) => ({
+		...STATUS_DEFAULTS[type],
 		id: type,
-		count: tasksCounts[TASKS_COUNTS_FIELD[type as WorkspaceStatusType]],
+		count: tasksCounts[type],
 	}))
 }
