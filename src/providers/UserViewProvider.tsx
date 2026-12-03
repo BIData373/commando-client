@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { createContext, type PropsWithChildren, useContext } from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
 import { Device } from "src/api/model/device"
+import { DiscussionsSort } from "src/api/model/discussions-sort"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
 import {
@@ -48,6 +49,11 @@ export function UserViewProvider({
 			focusedInstructionsTab: QuickFilter.flagged,
 			assigneeFilter: [],
 		},
+		discussions: {
+			sort: DiscussionsSort.DATE_DESC,
+			tags: [],
+			collapsedGroups: [],
+		},
 	}
 
 	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP
@@ -62,6 +68,7 @@ export function UserViewProvider({
 				select: (data) => ({
 					table: { ...defaultView.table, ...data.table },
 					dashboard: { ...defaultView.dashboard, ...data.dashboard },
+					discussions: { ...defaultView.discussions, ...data.discussions },
 				}),
 			},
 		},
@@ -82,7 +89,10 @@ export function UserViewProvider({
 			},
 			onError: (_error, _variables, context) => {
 				if (context?.previousView) {
-					queryClient.setQueryData(userViewQueryKey, context.previousView)
+					queryClient.setQueryData<UserViewDto>(
+						userViewQueryKey,
+						context.previousView,
+					)
 				}
 			},
 		},
