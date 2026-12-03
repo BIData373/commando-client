@@ -118,30 +118,28 @@ export function DiscussionsLayout({
 				)}
 			</Header>
 
-			{view === DiscussionsView.CARDS &&
-				(isLoading ? (
-					<LoadingContainer>
-						<Spinner />
-					</LoadingContainer>
-				) : visibleDiscussions.length === 0 ? (
-					<DisucssionEmptyState
-						onCreate={handleCreate}
-						onClearFilters={handleClearFilters}
-					/>
-				) : (
-					<>
-						<DiscussionCardsPage
-							tags={tags}
-							selectedTags={selectedTags}
-							visibleDiscussions={visibleDiscussions}
-							discussionsView={discussionsView}
-							onCardOpen={handleOpen}
-							search={search}
-							onSearch={setSearch}
-						/>
-					</>
-				))}
-			{view === DiscussionsView.CALENDAR && <CalendarView />}
+			{isLoading ? (
+				<LoadingContainer>
+					<Spinner />
+				</LoadingContainer>
+			) : view === DiscussionsView.CALENDAR ? (
+				<CalendarView />
+			) : visibleDiscussions.length === 0 ? (
+				<DisucssionEmptyState
+					onCreate={handleCreate}
+					onClearFilters={handleClearFilters}
+				/>
+			) : (
+				<DiscussionCardsPage
+					tags={tags}
+					selectedTags={selectedTags}
+					visibleDiscussions={visibleDiscussions}
+					discussionsView={discussionsView}
+					onCardOpen={handleOpen}
+					search={search}
+					onSearch={setSearch}
+				/>
+			)}
 
 			{isCreateOpen && (
 				<DiscussionDetailsModal

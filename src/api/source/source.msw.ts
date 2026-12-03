@@ -166,7 +166,7 @@ export const getCreateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -322,7 +322,7 @@ export const getListSourcesResponseMock = (): SourceDto[] =>
 			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		})),
-		tasksCounts: {
+		taskCounts: {
 			NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 			IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 			COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -469,7 +469,7 @@ export const getGetSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -731,7 +731,7 @@ export const getGetSourceResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				tasksCounts: {
+				taskCounts: {
 					NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 					IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 					COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -1174,7 +1174,7 @@ export const getUpdateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -1322,7 +1322,7 @@ export const getDeleteSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -1470,7 +1470,7 @@ export const getExtractSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -1618,7 +1618,7 @@ export const getAiExtractionCallbackResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	tasksCounts: {
+	taskCounts: {
 		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 		COMPLETED: faker.number.float({ fractionDigits: 2 }),
@@ -1880,7 +1880,7 @@ export const getAiExtractionCallbackResponseMock = (
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				tasksCounts: {
+				taskCounts: {
 					NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
 					IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
 					COMPLETED: faker.number.float({ fractionDigits: 2 }),

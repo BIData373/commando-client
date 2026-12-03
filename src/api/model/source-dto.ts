@@ -7,7 +7,7 @@
  */
 import type { ExtractionStatus } from "./extraction-status"
 import type { TagDto } from "./tag-dto"
-import type { TasksCountsDto } from "./tasks-counts-dto"
+import type { TaskCountsDto } from "./task-counts-dto"
 import type { UserDto } from "./user-dto"
 
 export interface SourceDto {
@@ -31,5 +31,5 @@ export interface SourceDto {
 	draft: boolean
 	extractionStatus: ExtractionStatus | null
 	tags: TagDto[]
-	tasksCounts: TasksCountsDto
+	taskCounts: TaskCountsDto
 }

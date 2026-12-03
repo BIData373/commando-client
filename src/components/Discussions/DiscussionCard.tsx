@@ -30,10 +30,10 @@ export function DiscussionCard({
 	search,
 	onOpen,
 }: DiscussionCardProps) {
-	const { id, name, tasksCounts } = discussion
+	const { id, name, taskCounts } = discussion
 	const date = formatDiscussionDate(discussion)
 	const filesCount = getFilesCount(discussion)
-	const statusCounts = mapTasksCounts(tasksCounts)
+	const statusCounts = mapTasksCounts(taskCounts)
 	const totalTasks = statusCounts.reduce((sum, status) => sum + status.count, 0)
 
 	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {

@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface TasksCountsDto {
+export interface TaskCountsDto {
 	NOT_STARTED: number
 	IN_PROGRESS: number
 	COMPLETED: number
