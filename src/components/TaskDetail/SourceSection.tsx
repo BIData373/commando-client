@@ -13,7 +13,7 @@ import EllipsisTooltip from "../shared/EllipsisTooltip"
 interface SourceSectionProps {
 	source: SourceWithDocuments
 	documents: DiscussionDocument[]
-	onNavigateToDiscussion?: () => void
+	onNavigateToDiscussion?(): void
 }
 
 export function SourceSection({

@@ -82,6 +82,7 @@ function TaskDetailPanel({
 	isArchived = false,
 	isPersonal = false,
 }: TaskDetailPanelProps) {
+	const navigate = useNavigate()
 	const [showHistory, setShowHistory] = useState(false)
 	const [commentsDividerStuck, setCommentsDividerStuck] = useState(false)
 	const commentsDividerRef = useRef<HTMLDivElement>(null)
@@ -108,9 +109,6 @@ function TaskDetailPanel({
 	const canShowArchiveAction = canArchive && assigneeStatuses.length <= 1
 	const allTags = uniqBy(concat(tags, source?.tags ?? []), "id")
 	const documents = source ? getDistributionDocuments(source) : []
-	const canNavigateToDiscussion =
-		permissionType === PermissionType.MANAGER ||
-		permissionType === PermissionType.VIEWER
 
 	const { data: history } = useListTaskHistory({ taskId: id })
 
@@ -158,8 +156,6 @@ function TaskDetailPanel({
 	})
 
 	const handleUpdateTaskStatus = useUpdateTaskStatus({ notify: true })
-
-	const navigate = useNavigate()
 
 	function handleNavigateToDiscussion() {
 		navigate({
@@ -341,7 +337,7 @@ function TaskDetailPanel({
 									source={source}
 									documents={documents}
 									onNavigateToDiscussion={
-										canNavigateToDiscussion
+										permissionType !== null
 											? handleNavigateToDiscussion
 											: undefined
 									}
