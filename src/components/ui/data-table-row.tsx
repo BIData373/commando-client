@@ -67,6 +67,7 @@ function DataTableRowInner<TData extends RowData>({
       <TableCell
         key={cell.id}
         rowSpan={isSpanned ? rowSpan : undefined}
+        data-testid={TEST_IDS.table.cell}
         data-column-id={cell.column.id}
         onClick={onCellClick ? () => onCellClick(row, cell.column.id) : undefined}
         onMouseEnter={isSpanned ? () => onSpanHoverChange?.(spanRange) : undefined}

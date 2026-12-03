@@ -7,18 +7,22 @@ interface HeaderIconButtonProps {
 	icon: ReactNode
 	tooltip: string
 	linkProps: LinkProps
+	testId: string
 }
 
 export function HeaderIconButton({
 	icon,
 	tooltip,
 	linkProps,
+	testId,
 }: HeaderIconButtonProps) {
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
 				<IconButtonWrapper>
-					<Link {...linkProps}>{icon}</Link>
+					<Link data-testid={testId} {...linkProps}>
+						{icon}
+					</Link>
 				</IconButtonWrapper>
 			</TooltipTrigger>
 			<TooltipContent side="top">{tooltip}</TooltipContent>

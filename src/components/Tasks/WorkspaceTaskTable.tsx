@@ -40,6 +40,7 @@ import { TaskTable } from "./TaskTable"
 export interface WorkspaceTaskTableProps {
 	statusFilter?: WorkspaceStatusType[]
 	deadlineTypeFilter?: DeadlineType[]
+	assigneeFilter?: string[]
 	isArchived?: boolean
 	extraColumnsMeta?: TaskColumnMeta[]
 	extraColumns?: ColumnDef<AppTableFeatures, TaskRowDto>[]
@@ -55,6 +56,7 @@ export interface WorkspaceTaskTableProps {
 function WorkspaceTaskTable({
 	statusFilter = EMPTY_LIST,
 	deadlineTypeFilter = EMPTY_LIST,
+	assigneeFilter = EMPTY_LIST,
 	isArchived = false,
 	extraColumns,
 	extraColumnsMeta,
@@ -63,7 +65,7 @@ function WorkspaceTaskTable({
 	clearColumnFilters,
 	onColumnFilterChange,
 }: WorkspaceTaskTableProps) {
-	const { columnOrder, hiddenColumns, assigneeFilter } = useTasksFilters()
+	const { columnOrder, hiddenColumns } = useTasksFilters()
 
 	const {
 		workspace: { id: workspaceId, title: workspaceTitle },

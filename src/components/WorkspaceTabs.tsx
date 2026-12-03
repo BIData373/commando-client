@@ -34,7 +34,11 @@ export function WorkspaceTabs() {
 
 					<NavigationMenuItem>
 						<NavMenuLink asChild>
-							<Link to="/workspace/$urlName/tasks" params={{ urlName }}>
+							<Link
+								data-testid={TEST_IDS.header.tabTasks}
+								to="/workspace/$urlName/tasks"
+								params={{ urlName }}
+							>
 								הנחיות
 							</Link>
 						</NavMenuLink>

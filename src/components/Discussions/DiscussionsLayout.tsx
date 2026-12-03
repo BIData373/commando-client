@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
-import { xor } from "lodash"
 import { useState } from "react"
 import { PermissionType, type UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
@@ -12,21 +11,16 @@ import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { Spinner } from "../ui/spinner"
+import { CalendarView } from "./Calendar/CalendarView"
 import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 import { DisucssionEmptyState } from "./DiscussionEmptyState"
 import { DiscussionCardsPage } from "./DiscussionsCardsPage"
-import { DiscussionsCardsView } from "./DiscussionsCardsView"
-import { DiscussionsToolbar } from "./DiscussionsToolbar"
 import {
 	decodeTagFilter,
 	filterDiscussions,
 	getDiscussionTags,
 } from "./filter-discussions"
-import {
-	type DiscussionGroupKey,
-	DiscussionsSort,
-	sortAndGroupDiscussions,
-} from "./group-discussions"
+import { DiscussionsSort } from "./group-discussions"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
@@ -147,6 +141,8 @@ export function DiscussionsLayout({
 						/>
 					</>
 				))}
+			{view === DiscussionsView.CALENDAR && <CalendarView />}
+
 			{isCreateOpen && (
 				<DiscussionDetailsModal
 					onClose={modalHandlers.close}

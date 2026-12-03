@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import type { SourceDto } from "../../../api/model"
+import { TEST_IDS } from "../../../consts/test-ids"
 import type { CalendarRange } from "../../../functions/calendar-range"
 import { CalendarDateNavigation } from "./CalendarDateNavigation"
 import { CalendarRangeSelector } from "./CalendarRangeSelector"
@@ -23,7 +24,7 @@ export function CalendarToolbar({
 	onRangeChange,
 }: CalendarToolbarProps) {
 	return (
-		<Root>
+		<Root data-testid={TEST_IDS.discussions.calendarToolbar}>
 			<CalendarDateNavigation
 				anchorDate={anchorDate}
 				range={range}

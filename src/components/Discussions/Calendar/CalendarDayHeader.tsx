@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { TEST_IDS } from "../../../consts/test-ids"
 import {
 	formatHebrewDayOfMonth,
 	formatHebrewWeekday,
@@ -20,9 +21,14 @@ export function CalendarDayHeader({
 	const weekdayName = formatHebrewWeekday(date)
 
 	return !showDate ? (
-		<WeekdayOnly>{weekdayName}</WeekdayOnly>
+		<WeekdayOnly data-testid={TEST_IDS.discussions.calendarDayHeader}>
+			{weekdayName}
+		</WeekdayOnly>
 	) : (
-		<Root $isToday={isToday}>
+		<Root
+			data-testid={TEST_IDS.discussions.calendarDayHeader}
+			$isToday={isToday}
+		>
 			<Weekday $isToday={isToday}>{weekdayName}</Weekday>
 			<Dates>
 				<GregorianDate>{formatDateMonth(date)}</GregorianDate>
