@@ -1,14 +1,15 @@
 import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { useListAssignees } from "src/api/assignee/assignee"
-import { PermissionType, type TaskRowDto } from "src/api/model"
+import { PermissionType } from "src/api/model"
 import { useGetMyPermission } from "src/api/permission/permission"
 import { useListTaskRows } from "src/api/task/task"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useFilteredTasks } from "src/hooks/useFilteredTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"
-import { useTasksFilters } from "src/providers/TasksFiltersProvider"
+import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
+import { matchesAssigneeFilter } from "src/utils/filter-utils"
 import { CreateTaskButton } from "../shared/CreateTaskButton"
 import { TasksDatePicker } from "../shared/TasksDatePicker/TasksDatePicker"
 import { AssigneeFilterDropdown } from "./AssigneeFilterDropdown/AssigneeFilterDropdown"
@@ -25,7 +26,8 @@ export function DashboardContent() {
 	const navigate = useNavigate()
 	const { openTask } = useOpenTask("/workspace/$urlName/dashboard/$taskId")
 
-	const { assigneeFilter, setAssigneeFilter } = useTasksFilters()
+	const { view, updateView } = useUserView()
+	const assigneeFilter = view.dashboard.assigneeFilter ?? []
 
 	const { data: taskRows = [], isLoading } = useListTaskRows({
 		workspaceId: id,
@@ -56,18 +58,18 @@ export function DashboardContent() {
 		})
 	}
 
-	function matchesAssigneeFilter(task: TaskRowDto, assigneeNames: string[]) {
-		if (assigneeNames.length === 0) return true
-
-		return task.assignee ? assigneeNames.includes(task.assignee.name) : false
-	}
-
 	function handleApplyAssigneeFilter(ids: number[]) {
 		const names = assignees
 			.filter((assignee) => ids.includes(assignee.id))
 			.map((assignee) => assignee.name)
 
-		setAssigneeFilter(names)
+		updateView({
+			...view,
+			dashboard: {
+				...view.dashboard,
+				assigneeFilter: names,
+			},
+		})
 	}
 
 	return (

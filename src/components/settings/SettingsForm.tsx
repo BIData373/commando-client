@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
-import { useStore } from "@tanstack/react-store"
+import { useSelector } from "@tanstack/react-store"
 import { debounce } from "lodash"
 import { X } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -83,7 +83,7 @@ export function SettingsForm() {
 		},
 	})
 
-	const values = useStore(form.store, (state) => state.values)
+	const values = useSelector(form.store, (state) => state.values)
 	const debouncedSubmit = useMemo(
 		() => debounce(() => form.handleSubmit(), DEBOUNCE_MS),
 		[form],

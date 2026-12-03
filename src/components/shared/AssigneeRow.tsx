@@ -71,8 +71,13 @@ function AssigneeRowList({
 	return (
 		<RowsList>
 			{assignees.map((assignee) => {
-				const { status, editable, personalArchivedAt, workspaceArchivedAt } =
-					assigneeExtras?.[assignee.id] || {}
+				const {
+					status,
+					statusUpdatedAt,
+					editable,
+					personalArchivedAt,
+					workspaceArchivedAt,
+				} = assigneeExtras?.[assignee.id] || {}
 
 				return (
 					<RowItem
@@ -113,6 +118,7 @@ function AssigneeRowList({
 							{status && onStatusChange && taskId != null && (
 								<StatusDropdown
 									status={status}
+									statusUpdatedAt={statusUpdatedAt}
 									statuses={statuses}
 									taskId={taskId}
 									assigneeId={assignee.id}

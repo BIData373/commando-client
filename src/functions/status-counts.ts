@@ -1,5 +1,10 @@
 import { countBy, map } from "lodash"
-import type { TaskRowDto, WorkspaceStatusDto } from "src/api/model"
+import type {
+	TaskCountsDto,
+	TaskRowDto,
+	WorkspaceStatusDto,
+} from "src/api/model"
+import { WorkspaceStatusType } from "src/api/model"
 import { STATUS_DEFAULTS } from "../consts/status-defaults"
 
 export interface StatusTaskCount
@@ -28,5 +33,14 @@ export function countTasksByStatusType(tasks: TaskRowDto[]): StatusTaskCount[] {
 		...status,
 		id: type,
 		count: counts[type] ?? 0,
+	}))
+}
+
+// The API already groups tasks by status type, so this only maps it to display shape
+export function mapTasksCounts(tasksCounts: TaskCountsDto): StatusTaskCount[] {
+	return map(WorkspaceStatusType, (type) => ({
+		...STATUS_DEFAULTS[type],
+		id: type,
+		count: tasksCounts[type],
 	}))
 }

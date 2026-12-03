@@ -2,14 +2,16 @@ import styled from "@emotion/styled"
 import { useQueryClient } from "@tanstack/react-query"
 import { createContext, type PropsWithChildren, useContext } from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
+import { Device } from "src/api/model/device"
+import { DiscussionsSort } from "src/api/model/discussions-sort"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
 import {
-	getGetUserViewQueryKey,
 	useGetUserView,
 	useUpsertUserView as useMutateUserView,
 } from "src/api/user-view/user-view"
 import { Spinner } from "src/components/ui/spinner"
+import { IS_MOBILE_DEVICE } from "src/hooks/use-mobile"
 
 export interface UserViewContext {
 	view: UserViewDto
@@ -32,7 +34,6 @@ export function UserViewProvider({
 	defaultHiddenColumns,
 }: UserViewProviderProps) {
 	const queryClient = useQueryClient()
-	const userViewQueryKey = getGetUserViewQueryKey({ workspaceId })
 	const defaultView = {
 		table: {
 			sorting: [],
@@ -46,22 +47,34 @@ export function UserViewProvider({
 		dashboard: {
 			distributionTab: DistributionTab.load,
 			focusedInstructionsTab: QuickFilter.flagged,
+			assigneeFilter: [],
+		},
+		discussions: {
+			sort: DiscussionsSort.DATE_DESC,
+			tags: [],
+			collapsedGroups: [],
 		},
 	}
 
-	const { data, isLoading } = useGetUserView(
-		{ workspaceId },
+	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP
+	const {
+		data: userView,
+		isLoading,
+		queryKey: userViewQueryKey,
+	} = useGetUserView(
+		{ workspaceId, device },
 		{
 			query: {
 				select: (data) => ({
 					table: { ...defaultView.table, ...data.table },
 					dashboard: { ...defaultView.dashboard, ...data.dashboard },
+					discussions: { ...defaultView.discussions, ...data.discussions },
 				}),
 			},
 		},
 	)
 
-	const view = data ?? defaultView
+	const view = userView ?? defaultView
 
 	const { mutate: mutateUserView } = useMutateUserView({
 		mutation: {
@@ -76,14 +89,17 @@ export function UserViewProvider({
 			},
 			onError: (_error, _variables, context) => {
 				if (context?.previousView) {
-					queryClient.setQueryData(userViewQueryKey, context.previousView)
+					queryClient.setQueryData<UserViewDto>(
+						userViewQueryKey,
+						context.previousView,
+					)
 				}
 			},
 		},
 	})
 
 	function updateView(nextView: UserViewDto) {
-		mutateUserView({ data: { workspaceId, view: nextView } })
+		mutateUserView({ data: { workspaceId, device, view: nextView } })
 	}
 
 	return isLoading ? (
