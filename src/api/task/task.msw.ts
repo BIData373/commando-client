@@ -272,11 +272,6 @@ export const getCreateTaskResponseMock = (
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			})),
-			taskCounts: {
-				NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-				IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-				COMPLETED: faker.number.float({ fractionDigits: 2 }),
-			},
 		},
 	},
 	tags: Array.from(
@@ -921,11 +916,6 @@ export const getListTasksResponseMock = (): TaskDto[] =>
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				taskCounts: {
-					NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-					IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-					COMPLETED: faker.number.float({ fractionDigits: 2 }),
-				},
 			},
 		},
 		tags: Array.from(
@@ -1480,11 +1470,6 @@ export const getListTaskRowsResponseMock = (): TaskRowDto[] =>
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				taskCounts: {
-					NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-					IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-					COMPLETED: faker.number.float({ fractionDigits: 2 }),
-				},
 			},
 		},
 		tags: Array.from(
@@ -2160,11 +2145,6 @@ export const getListPersonalTasksResponseMock = (): TaskWithWorkspaceDto[] =>
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 					workspaceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				taskCounts: {
-					NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-					IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-					COMPLETED: faker.number.float({ fractionDigits: 2 }),
-				},
 			},
 		},
 		tags: Array.from(
@@ -2813,11 +2793,6 @@ export const getListPersonalTaskRowsResponseMock =
 						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 						workspaceId: faker.number.float({ fractionDigits: 2 }),
 					})),
-					taskCounts: {
-						NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-						IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-						COMPLETED: faker.number.float({ fractionDigits: 2 }),
-					},
 				},
 			},
 			tags: Array.from(
@@ -3576,11 +3551,6 @@ export const getGetTaskResponseMock = (
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			})),
-			taskCounts: {
-				NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-				IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-				COMPLETED: faker.number.float({ fractionDigits: 2 }),
-			},
 		},
 	},
 	tags: Array.from(
@@ -4211,11 +4181,6 @@ export const getUpdateTaskResponseMock = (
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			})),
-			taskCounts: {
-				NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-				IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-				COMPLETED: faker.number.float({ fractionDigits: 2 }),
-			},
 		},
 	},
 	tags: Array.from(
@@ -4846,11 +4811,6 @@ export const getDeleteTaskResponseMock = (
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			})),
-			taskCounts: {
-				NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
-				IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
-				COMPLETED: faker.number.float({ fractionDigits: 2 }),
-			},
 		},
 	},
 	tags: Array.from(
