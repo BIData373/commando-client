@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import type { ComponentProps } from "react"
 import { useListSources } from "src/api"
 import { PermissionType } from "src/api/model"
 import emptyState from "src/assets/empty-states/empty-state.svg"
@@ -7,6 +8,8 @@ import { TEST_IDS } from "src/consts/test-ids"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { CreateButton } from "../shared/CreateButton"
 import { EmptyCardState } from "../shared/EmptyCardState"
+
+type EmptyStateProps = ComponentProps<typeof EmptyCardState>
 
 interface DisucssionEmptyStateProps {
 	onCreate(): void
@@ -22,33 +25,38 @@ export function DisucssionEmptyState({
 	const { data: discussions = [] } = useListSources({
 		workspaceId: workspace.id,
 	})
+	const hasNoDiscussions = discussions.length === 0
 
-	return discussions.length === 0 ? (
-		<EmptyState
-			imgSrc={emptyState}
-			title="טרם נוצרו דיונים"
-			description={isManager ? undefined : "דיונים שייווצרו בסביבה יוצגו כאן"}
-			action={
-				isManager && (
-					<CreateButton
-						data-testid={TEST_IDS.discussions.createFirstButton}
-						label="צור דיון ראשון"
-						onClick={onCreate}
-					/>
-				)
-			}
-		/>
-	) : (
-		<EmptyState
-			imgSrc={noResultsFound}
-			title="לא נמצאו דיונים"
-			description="נסה לשנות את החיפוש או לנקות את המסננים"
-			action={
-				<ClearButton type="button" onClick={onClearFilters}>
-					נקה חיפוש ומסננים
-				</ClearButton>
-			}
-		/>
+	const noDiscussionsProps: EmptyStateProps = {
+		imgSrc: emptyState,
+		title: "טרם נוצרו דיונים",
+		description: isManager ? undefined : "דיונים שייווצרו בסביבה יוצגו כאן",
+		action: isManager && (
+			<CreateButton
+				data-testid={TEST_IDS.discussions.createFirstButton}
+				label="צור דיון ראשון"
+				onClick={onCreate}
+			/>
+		),
+	}
+
+	const noResultsProps: EmptyStateProps = {
+		imgSrc: noResultsFound,
+		title: "לא נמצאו דיונים",
+		description: "נסה לשנות את החיפוש או לנקות את המסננים",
+		action: (
+			<ClearButton
+				data-testid={TEST_IDS.discussions.clearFiltersButton}
+				type="button"
+				onClick={onClearFilters}
+			>
+				נקה חיפוש ומסננים
+			</ClearButton>
+		),
+	}
+
+	return (
+		<EmptyState {...(hasNoDiscussions ? noDiscussionsProps : noResultsProps)} />
 	)
 }
 

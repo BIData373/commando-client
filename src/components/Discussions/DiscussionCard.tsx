@@ -1,7 +1,8 @@
 import styled from "@emotion/styled"
+import { map, sum } from "lodash"
 import { Paperclip } from "lucide-react"
 import type { KeyboardEvent } from "react"
-import type { SourceDto } from "src/api/model"
+import type { SourceWithTaskCountsDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import { mapTasksCounts } from "src/functions/status-counts"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
@@ -9,13 +10,13 @@ import HighlightMatch from "../shared/HighlightMatch"
 import { formatDiscussionDate } from "./filter-discussions"
 
 interface DiscussionCardProps {
-	discussion: SourceDto
+	discussion: SourceWithTaskCountsDto
 	search: string
 	onOpen(id: number): void
 }
 
 // TODO: include internal + distribution documents once the API exposes them
-function getFilesCount(discussion: SourceDto) {
+function getFilesCount(discussion: SourceWithTaskCountsDto) {
 	return discussion.attachmentKey ? 1 : 0
 }
 
@@ -34,7 +35,7 @@ export function DiscussionCard({
 	const date = formatDiscussionDate(discussion)
 	const filesCount = getFilesCount(discussion)
 	const statusCounts = mapTasksCounts(taskCounts)
-	const totalTasks = statusCounts.reduce((sum, status) => sum + status.count, 0)
+	const totalTasks = sum(map(statusCounts, "count"))
 
 	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 		if (e.key === "Enter" || e.key === " ") {

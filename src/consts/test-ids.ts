@@ -170,6 +170,7 @@ export const TEST_IDS = {
 		card: "discussions-card",
 		cardName: "discussions-card-name",
 		createFirstButton: "discussions-create-first-button",
+		clearFiltersButton: "discussions-clear-filters-button",
 		counter: "discussions-counter",
 		search: "discussions-search",
 		sortButton: "discussions-sort-button",
