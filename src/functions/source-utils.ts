@@ -3,10 +3,10 @@ import type { SourceDto } from "src/api/model"
 import { formatDate, formatDateShort } from "./date-utils"
 
 /** Discussions whose name or dd/mm/yy date contains the query, newest date first */
-export function searchDiscussions(
-	discussions: SourceDto[],
+export function searchDiscussions<T extends SourceDto>(
+	discussions: T[],
 	query: string,
-): SourceDto[] {
+): T[] {
 	const normalizedQuery = query.trim().toLowerCase()
 
 	return chain(discussions)

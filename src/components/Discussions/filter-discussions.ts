@@ -28,8 +28,8 @@ function matchesTags(
 	return discussion.tags.some((tag) => selectedTags.includes(tag.id))
 }
 
-export function filterDiscussions(
-	discussions: SourceDto[],
+export function filterDiscussions<T extends SourceDto>(
+	discussions: T[],
 	search: string,
 	selectedTags: DiscussionTagFilter[],
 ) {

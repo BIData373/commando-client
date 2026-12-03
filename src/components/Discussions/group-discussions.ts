@@ -1,5 +1,5 @@
 import { startOfDay, startOfWeek, subWeeks } from "date-fns"
-import type { SourceDto } from "src/api/model"
+import type { SourceWithTaskCountsDto } from "src/api/model"
 import { DiscussionGroupKey, DiscussionsSort } from "src/api/model"
 
 // Re-exported so existing imports of the sort/group-key types keep working
@@ -8,7 +8,7 @@ export { DiscussionGroupKey, DiscussionsSort }
 export interface DiscussionGroup {
 	key: DiscussionGroupKey
 	title?: string
-	discussions: SourceDto[]
+	discussions: SourceWithTaskCountsDto[]
 }
 
 // Newest to oldest
@@ -24,12 +24,12 @@ export function isDateSort(sort: DiscussionsSort) {
 	return sort === DiscussionsSort.DATE_DESC || sort === DiscussionsSort.DATE_ASC
 }
 
-function getTime(discussion: SourceDto) {
+function getTime(discussion: SourceWithTaskCountsDto) {
 	return discussion.date ? new Date(discussion.date).getTime() : null
 }
 
 function compareDiscussions(sort: DiscussionsSort) {
-	return (a: SourceDto, b: SourceDto) => {
+	return (a: SourceWithTaskCountsDto, b: SourceWithTaskCountsDto) => {
 		switch (sort) {
 			case DiscussionsSort.NAME_ASC:
 				return a.name.localeCompare(b.name, "he")
@@ -49,7 +49,7 @@ function compareDiscussions(sort: DiscussionsSort) {
 }
 
 // Weeks run Sunday to Saturday
-function getDateGroupKey(discussion: SourceDto) {
+function getDateGroupKey(discussion: SourceWithTaskCountsDto) {
 	const now = new Date()
 	const time = getTime(discussion)
 	if (time === null) return DiscussionGroupKey.OLDER
@@ -70,7 +70,7 @@ function getDateGroupKey(discussion: SourceDto) {
 
 // Date sorts are split into week groups; name sorts return a single group
 export function sortAndGroupDiscussions(
-	discussions: SourceDto[],
+	discussions: SourceWithTaskCountsDto[],
 	sort: DiscussionsSort,
 ): DiscussionGroup[] {
 	const sorted = [...discussions].sort(compareDiscussions(sort))

@@ -1,7 +1,6 @@
 import styled from "@emotion/styled"
 import { TEST_IDS } from "src/consts/test-ids"
-import { DiscussionCard } from "./DiscussionCard"
-import { DiscussionGroupHeader } from "./DiscussionGroupHeader"
+import { DiscussionsCardsGroup } from "./DiscussionsCardsGroup"
 import type { DiscussionGroup, DiscussionGroupKey } from "./group-discussions"
 
 interface DiscussionsCardsViewProps {
@@ -22,35 +21,16 @@ export function DiscussionsCardsView({
 	return (
 		<ScrollArea data-testid={TEST_IDS.discussions.cardsView}>
 			<Groups>
-				{groups.map((group) => {
-					const collapsed = collapsedGroups.includes(group.key)
-
-					return (
-						<Group key={group.key}>
-							{group.title && (
-								<DiscussionGroupHeader
-									groupKey={group.key}
-									title={group.title}
-									count={group.discussions.length}
-									collapsed={collapsed}
-									onToggle={() => onToggleGroup(group.key)}
-								/>
-							)}
-							{!collapsed && (
-								<Grid>
-									{group.discussions.map((discussion) => (
-										<DiscussionCard
-											key={discussion.id}
-											discussion={discussion}
-											search={search}
-											onOpen={onOpen}
-										/>
-									))}
-								</Grid>
-							)}
-						</Group>
-					)
-				})}
+				{groups.map((group) => (
+					<DiscussionsCardsGroup
+						key={group.key}
+						group={group}
+						collapsedGroups={collapsedGroups}
+						onToggleGroup={onToggleGroup}
+						search={search}
+						onOpen={onOpen}
+					/>
+				))}
 			</Groups>
 		</ScrollArea>
 	)
@@ -61,18 +41,6 @@ const Groups = styled.div`
   flex-direction: column;
   gap: 24px;
   padding-block: 4px;
-`
-
-const Group = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-`
-
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 326px);
-  gap: 20px;
 `
 
 const ScrollArea = styled.div`

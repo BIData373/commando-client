@@ -1,17 +1,14 @@
-import { xor } from "lodash"
+import { map, xor } from "lodash"
 import type {
 	DiscussionGroupKey,
-	SourceDto,
+	SourceWithTaskCountsDto,
 	TagDto,
 	UserViewDiscussionsDto,
 } from "src/api/model"
 import { useUserView } from "src/providers/UserViewProvider"
 import { DiscussionsCardsView } from "./DiscussionsCardsView"
 import { DiscussionsToolbar } from "./DiscussionsToolbar"
-import {
-	type DiscussionTagFilter,
-	getDiscussionTags,
-} from "./filter-discussions"
+import type { DiscussionTagFilter } from "./filter-discussions"
 import {
 	type DiscussionsSort,
 	sortAndGroupDiscussions,
@@ -20,7 +17,7 @@ import {
 interface DiscussionCardsPageProps {
 	tags: TagDto[]
 	selectedTags: DiscussionTagFilter[]
-	visibleDiscussions: SourceDto[]
+	visibleDiscussions: SourceWithTaskCountsDto[]
 	search: string
 	onSearch(search: string): void
 	discussionsView: UserViewDiscussionsDto
@@ -52,8 +49,8 @@ export function DiscussionCardsPage({
 		updateDiscussionsView({ sort })
 	}
 
-	function handleSelectedTagsChange(tags: typeof selectedTags) {
-		updateDiscussionsView({ tags: tags.map((tag) => String(tag)) })
+	function handleSelectedTagsChange(tags: DiscussionTagFilter[]) {
+		updateDiscussionsView({ tags: map(tags, String) })
 	}
 
 	function handleToggleGroup(key: DiscussionGroupKey) {
