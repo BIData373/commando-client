@@ -101,6 +101,39 @@ export function DiscussionsLayout({
 
 	function handleCreate() {}
 
+	function renderContent() {
+		if (isLoading) {
+			return (
+				<LoadingContainer>
+					<Spinner />
+				</LoadingContainer>
+			)
+		}
+
+		if (view === DiscussionsView.CALENDAR) return <CalendarView />
+
+		if (visibleDiscussions.length === 0) {
+			return (
+				<DisucssionEmptyState
+					onCreate={handleCreate}
+					onClearFilters={handleClearFilters}
+				/>
+			)
+		}
+
+		return (
+			<DiscussionCardsPage
+				tags={tags}
+				selectedTags={selectedTags}
+				visibleDiscussions={visibleDiscussions}
+				discussionsView={discussionsView}
+				onCardOpen={handleOpen}
+				search={search}
+				onSearch={setSearch}
+			/>
+		)
+	}
+
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>
 			<Header>
@@ -118,28 +151,7 @@ export function DiscussionsLayout({
 				)}
 			</Header>
 
-			{isLoading ? (
-				<LoadingContainer>
-					<Spinner />
-				</LoadingContainer>
-			) : view === DiscussionsView.CALENDAR ? (
-				<CalendarView />
-			) : visibleDiscussions.length === 0 ? (
-				<DisucssionEmptyState
-					onCreate={handleCreate}
-					onClearFilters={handleClearFilters}
-				/>
-			) : (
-				<DiscussionCardsPage
-					tags={tags}
-					selectedTags={selectedTags}
-					visibleDiscussions={visibleDiscussions}
-					discussionsView={discussionsView}
-					onCardOpen={handleOpen}
-					search={search}
-					onSearch={setSearch}
-				/>
-			)}
+			{renderContent()}
 
 			{isCreateOpen && (
 				<DiscussionDetailsModal
