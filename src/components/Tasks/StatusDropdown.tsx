@@ -4,6 +4,7 @@ import { memo } from "react"
 import type { WorkspaceStatusDto } from "src/api/model"
 import { useListWorkspaceStatuses } from "src/api/workspace-status/workspace-status"
 import { TEST_IDS } from "src/consts/test-ids"
+import { getStatusTimeLabel } from "src/functions/status-time"
 import { useIsMobile } from "src/hooks/use-mobile"
 import { MobileDrawer } from "../Mobile/MobileDrawer"
 import { MobileStatusSelect } from "../Mobile/task/MobileStatusSelect"
@@ -17,6 +18,7 @@ import {
 
 interface StatusDropdownProps {
 	status: WorkspaceStatusDto
+	statusUpdatedAt?: Date | null
 	statuses?: WorkspaceStatusDto[]
 	taskId: number
 	assigneeId?: number
@@ -34,6 +36,7 @@ interface StatusDropdownProps {
 export const StatusDropdown = memo(
 	({
 		status,
+		statusUpdatedAt,
 		statuses: providedStatuses,
 		taskId,
 		assigneeId,
@@ -59,6 +62,7 @@ export const StatusDropdown = memo(
 			: isWorkspaceArchived
 				? "ההנחיה נמצאת בארכיון סביבת המפקד - לא ניתן לערוך סטטוס"
 				: undefined
+		const timeTooltip = getStatusTimeLabel(status, statusUpdatedAt)
 
 		function handleSelectStatus(newStatus: WorkspaceStatusDto) {
 			if (newStatus.id !== status.id) {
@@ -80,6 +84,7 @@ export const StatusDropdown = memo(
 				editable={editable}
 				withArrow={editable}
 				tooltip={tooltip}
+				timeTooltip={timeTooltip}
 			/>
 		)
 
@@ -158,6 +163,7 @@ export const StatusDropdown = memo(
 						status={status}
 						editable={editable}
 						tooltip={tooltip}
+						timeTooltip={timeTooltip}
 						fullWidth={fullWidth}
 					/>
 				)}

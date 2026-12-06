@@ -6,10 +6,19 @@
  * OpenAPI spec version: 1.0
  */
 import { faker } from "@faker-js/faker"
-import type { RequestHandlerOptions } from "msw"
+import type {
+	HttpResponseResolver,
+	PathParams,
+	RequestHandlerOptions,
+} from "msw"
 import { HttpResponse, http } from "msw"
-import type { UserViewDto } from "../model"
-import { DistributionTab, QuickFilter } from "../model"
+import type { UpsertUserViewDto, UserViewDto } from "../model"
+import {
+	DiscussionGroupKey,
+	DiscussionsSort,
+	DistributionTab,
+	QuickFilter,
+} from "../model"
 
 export const getGetUserViewResponseMock = (
 	overrideResponse: Partial<Extract<UserViewDto, object>> = {},
@@ -49,7 +58,27 @@ export const getGetUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
+		assigneeFilter: Array.from(
+			{ length: faker.number.int({ min: 1, max: 10 }) },
+			(_, i) => i + 1,
+		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
+	discussions: faker.helpers.arrayElement([
+		{
+			sort: faker.helpers.arrayElement(Object.values(DiscussionsSort)),
+			tags: faker.helpers.arrayElement([
+				Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+				undefined,
+			]),
+			collapsedGroups: faker.helpers.arrayElements(
+				Object.values(DiscussionGroupKey),
+			),
+		},
+		undefined,
+	]),
 	...overrideResponse,
 })
 
@@ -91,7 +120,27 @@ export const getUpsertUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
+		assigneeFilter: Array.from(
+			{ length: faker.number.int({ min: 1, max: 10 }) },
+			(_, i) => i + 1,
+		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
+	discussions: faker.helpers.arrayElement([
+		{
+			sort: faker.helpers.arrayElement(Object.values(DiscussionsSort)),
+			tags: faker.helpers.arrayElement([
+				Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+				undefined,
+			]),
+			collapsedGroups: faker.helpers.arrayElements(
+				Object.values(DiscussionGroupKey),
+			),
+		},
+		undefined,
+	]),
 	...overrideResponse,
 })
 
@@ -99,13 +148,13 @@ export const getGetUserViewMockHandler = (
 	overrideResponse?:
 		| UserViewDto
 		| ((
-				info: Parameters<Parameters<typeof http.get>[1]>[0],
+				info: Parameters<HttpResponseResolver>[0],
 		  ) => Promise<UserViewDto> | UserViewDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
 		"*/user-views",
-		async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+		async (info: Parameters<HttpResponseResolver>[0]) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"
@@ -123,13 +172,17 @@ export const getUpsertUserViewMockHandler = (
 	overrideResponse?:
 		| UserViewDto
 		| ((
-				info: Parameters<Parameters<typeof http.put>[1]>[0],
+				info: Parameters<
+					HttpResponseResolver<PathParams, UpsertUserViewDto>
+				>[0],
 		  ) => Promise<UserViewDto> | UserViewDto),
 	options?: RequestHandlerOptions,
 ) => {
-	return http.put(
+	return http.put<PathParams, UpsertUserViewDto>(
 		"*/user-views",
-		async (info: Parameters<Parameters<typeof http.put>[1]>[0]) => {
+		async (
+			info: Parameters<HttpResponseResolver<PathParams, UpsertUserViewDto>>[0],
+		) => {
 			return HttpResponse.json(
 				overrideResponse !== undefined
 					? typeof overrideResponse === "function"

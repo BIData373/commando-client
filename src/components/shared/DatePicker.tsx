@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import type React from "react"
+import type { CustomComponents } from "react-day-picker"
 import { he as heDayPicker } from "react-day-picker/locale"
 import type { DatePickerValue } from "src/utils/date-utils"
 import { Calendar } from "../ui/calendar"
@@ -16,6 +17,14 @@ interface DatePickerProps {
 	selected?: DatePickerValue
 	onSelect?: (val: DatePickerValue | undefined) => void
 	showWeekNumber?: boolean
+	/** Replaces the default year/month arrows header */
+	nav?: CustomComponents["Nav"]
+	/** Always 6 week rows, so the height doesn't change between months */
+	fixedWeeks?: boolean
+	/** Earliest month the user can navigate to */
+	startMonth?: Date
+	/** Latest month the user can navigate to */
+	endMonth?: Date
 }
 
 function DatePicker({
@@ -23,6 +32,10 @@ function DatePicker({
 	selected,
 	onSelect,
 	showWeekNumber = true,
+	nav = CalendarNav,
+	fixedWeeks = true,
+	startMonth,
+	endMonth,
 }: DatePickerProps) {
 	const defaultMonth =
 		mode === CalendarMode.Range
@@ -36,8 +49,10 @@ function DatePicker({
 	return (
 		<StyledCalendar
 			showWeekNumber={showWeekNumber}
-			fixedWeeks
+			fixedWeeks={fixedWeeks}
 			defaultMonth={defaultMonth}
+			startMonth={startMonth}
+			endMonth={endMonth}
 			{...({ mode, selected, onSelect } as React.ComponentProps<
 				typeof Calendar
 			>)}
@@ -46,7 +61,7 @@ function DatePicker({
 				WeekNumber: (props) => (
 					<WeekNumberCell {...props} date={selected} onClickBadge={onSelect} />
 				),
-				Nav: CalendarNav,
+				Nav: nav,
 			}}
 		/>
 	)

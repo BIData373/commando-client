@@ -4,6 +4,7 @@ import { ChevronLeft } from "lucide-react"
 import type { DeadlineType, WorkspaceStatusType } from "src/api/model"
 import type { QuickFilter } from "src/api/model/quick-filter"
 import { TEST_IDS } from "src/consts/test-ids"
+import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 
 interface IViewInstruction {
@@ -20,6 +21,7 @@ export const ViewMoreInstructions = ({
 	const {
 		workspace: { urlName },
 	} = useWorkspace()
+	const { view } = useUserView()
 
 	const navigate = useNavigate()
 
@@ -31,6 +33,7 @@ export const ViewMoreInstructions = ({
 				quickFilter: quickFilter ? [quickFilter] : [],
 				statusFilter,
 				deadlineTypeFilter,
+				assigneeFilter: view.dashboard.assigneeFilter,
 			},
 			state: { fromViewMore: true },
 		})

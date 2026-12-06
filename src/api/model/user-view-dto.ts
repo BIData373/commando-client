@@ -6,9 +6,11 @@
  * OpenAPI spec version: 1.0
  */
 import type { UserViewDashboardDto } from "./user-view-dashboard-dto"
+import type { UserViewDiscussionsDto } from "./user-view-discussions-dto"
 import type { UserViewTableDto } from "./user-view-table-dto"
 
 export interface UserViewDto {
 	table: UserViewTableDto
 	dashboard: UserViewDashboardDto
+	discussions?: UserViewDiscussionsDto
 }

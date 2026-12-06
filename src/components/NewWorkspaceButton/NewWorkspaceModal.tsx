@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useForm, useStore } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import { Check } from "lucide-react"
 import React, { type ReactNode, useEffect, useState } from "react"
 import type { CreateWorkspaceRequestDto, MirageUserDto } from "src/api/model"
@@ -84,7 +84,7 @@ export function NewWorkspaceModal({ onClose }: NewWorkspaceModalProps) {
 			icon: null,
 		} as CreateWorkspaceRequestDto,
 	})
-	const values = useStore(form.store, (s) => s.values)
+	const values = useSelector(form.store, (s) => s.values)
 
 	function setFormValues(
 		values: CreateWorkspaceRequestDto,
