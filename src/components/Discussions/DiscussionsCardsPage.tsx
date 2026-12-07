@@ -1,4 +1,5 @@
 import { map, xor } from "lodash"
+import { type PropsWithChildren, useDeferredValue } from "react"
 import type {
 	DiscussionGroupKey,
 	SourceWithTaskCountsDto,
@@ -14,7 +15,7 @@ import {
 	sortAndGroupDiscussions,
 } from "./group-discussions"
 
-interface DiscussionCardsPageProps {
+interface DiscussionCardsPageProps extends PropsWithChildren {
 	tags: TagDto[]
 	selectedTags: DiscussionTagFilter[]
 	visibleDiscussions: SourceWithTaskCountsDto[]
@@ -32,6 +33,7 @@ export function DiscussionCardsPage({
 	onSearch,
 	discussionsView,
 	onCardOpen,
+	children,
 }: DiscussionCardsPageProps) {
 	const { view: userView, updateView } = useUserView()
 	const { sort, collapsedGroups } = discussionsView
@@ -43,7 +45,8 @@ export function DiscussionCardsPage({
 		})
 	}
 
-	const groups = sortAndGroupDiscussions(visibleDiscussions, sort)
+	const deferredDiscussions = useDeferredValue(visibleDiscussions)
+	const groups = sortAndGroupDiscussions(deferredDiscussions, sort)
 
 	function handleSortChange(sort: DiscussionsSort) {
 		updateDiscussionsView({ sort })
@@ -69,13 +72,17 @@ export function DiscussionCardsPage({
 				selectedTags={selectedTags}
 				onSelectedTagsChange={handleSelectedTagsChange}
 			/>
-			<DiscussionsCardsView
-				groups={groups}
-				collapsedGroups={collapsedGroups}
-				onToggleGroup={handleToggleGroup}
-				search={search}
-				onOpen={onCardOpen}
-			/>
+			{deferredDiscussions.length === 0 ? (
+				children
+			) : (
+				<DiscussionsCardsView
+					groups={groups}
+					collapsedGroups={collapsedGroups}
+					onToggleGroup={handleToggleGroup}
+					search={search}
+					onOpen={onCardOpen}
+				/>
+			)}
 		</>
 	)
 }

@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import type { KeyboardEvent } from "react"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { layerFill } from "../../../functions/color-utils"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
@@ -7,18 +8,31 @@ interface CalendarDiscussionChipProps {
 	discussionId: string
 	title: string
 	isToday: boolean
+	onOpen(): void
 }
 
 export function CalendarDiscussionChip({
 	discussionId,
 	title,
 	isToday,
+	onOpen,
 }: CalendarDiscussionChipProps) {
+	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+		if (e.key === "Enter" || e.key === " ") {
+			e.preventDefault()
+			onOpen()
+		}
+	}
+
 	return (
 		<Root
+			role="button"
+			tabIndex={0}
 			data-testid={TEST_IDS.discussions.calendarChip}
 			data-entity-id={discussionId}
 			$isToday={isToday}
+			onClick={onOpen}
+			onKeyDown={handleKeyDown}
 		>
 			<EllipsisTooltip tooltip={title}>{title}</EllipsisTooltip>
 		</Root>
