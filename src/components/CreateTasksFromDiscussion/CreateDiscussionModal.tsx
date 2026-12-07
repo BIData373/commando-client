@@ -88,7 +88,7 @@ function CreateDiscussionModal({
 				},
 			},
 		})
-	const { mutateAsync: extractSource, isPending: isExtractSource } =
+	const { mutateAsync: extractSource, isPending: isExtractingSource } =
 		useExtractSource({
 			mutation: { meta: { toast: { error: true } } },
 		})
@@ -154,7 +154,7 @@ function CreateDiscussionModal({
 		alreadyExtracted ||
 		isCreateSource ||
 		isUpdateSource ||
-		isExtractSource
+		isExtractingSource
 
 	// ─── Handlers ─────────────────────────────────────────────────────────────
 
@@ -440,7 +440,7 @@ function CreateDiscussionModal({
 								isCreateTasks ||
 								isCreateSource ||
 								isUpdateSource ||
-								isExtractSource
+								isExtractingSource
 							}
 							sourceId={sourceId}
 							sourceTags={values.tags ?? []}
