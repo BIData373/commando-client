@@ -45,14 +45,6 @@ export function DiscussionsLayout({
 		})
 	}
 
-	function handleOpen(discussionId: number) {
-		navigate({
-			to: "/workspace/$urlName/discussions/$discussionId",
-			params: { urlName, discussionId: String(discussionId) },
-			search: (prev) => prev,
-		})
-	}
-
 	return (
 		<Root data-testid={TEST_IDS.discussions.page}>
 			<Header>
@@ -71,9 +63,9 @@ export function DiscussionsLayout({
 			</Header>
 
 			{view === DiscussionsView.CALENDAR ? (
-				<CalendarView onDiscussionOpen={handleOpen} />
+				<CalendarView />
 			) : (
-				<DiscussionsCardsContent onCreate={handleCreate} onOpen={handleOpen} />
+				<DiscussionsCardsContent onCreate={handleCreate} />
 			)}
 		</Root>
 	)

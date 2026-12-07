@@ -29,6 +29,7 @@ import {
 	CalendarEventKind,
 	type CalendarEventProps,
 } from "../../../functions/discussion-calendar-events"
+import { useOpenDiscussion } from "../../../hooks/useOpenDiscussion"
 import { CalendarDayCellTop } from "./CalendarDayCellTop"
 import { CalendarDayHeader } from "./CalendarDayHeader"
 import { CalendarDiscussionChip } from "./CalendarDiscussionChip"
@@ -52,7 +53,6 @@ interface DiscussionsCalendarProps {
 	discussions: SourceDto[]
 	onDaySelect(date: Date): void
 	onWeekSelect(weekStart: Date): void
-	onDiscussionOpen(id: number): void
 }
 
 export function DiscussionsCalendar({
@@ -61,8 +61,8 @@ export function DiscussionsCalendar({
 	discussions,
 	onDaySelect,
 	onWeekSelect,
-	onDiscussionOpen,
 }: DiscussionsCalendarProps) {
+	const { openDiscussion } = useOpenDiscussion()
 	const calendarRef = useRef<CalendarRef>(null)
 	const [expandedWeeks, setExpandedWeeks] = useState<number[]>([])
 	const events = buildDiscussionCalendarEvents(
@@ -154,7 +154,7 @@ export function DiscussionsCalendar({
 				discussionId={event.id}
 				title={event.title}
 				isToday={isToday && !showDateInHeader}
-				onOpen={() => onDiscussionOpen(Number(event.id))}
+				onOpen={() => openDiscussion(Number(event.id))}
 			/>
 		) : (
 			<CalendarMoreLink

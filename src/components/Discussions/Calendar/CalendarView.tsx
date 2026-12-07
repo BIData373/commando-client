@@ -7,11 +7,7 @@ import { useWorkspace } from "../../../providers/WorkspaceProvider"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { DiscussionsCalendar } from "./DiscussionsCalendar"
 
-interface CalendarViewProps {
-	onDiscussionOpen(id: number): void
-}
-
-export function CalendarView({ onDiscussionOpen }: CalendarViewProps) {
+export function CalendarView() {
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -44,7 +40,6 @@ export function CalendarView({ onDiscussionOpen }: CalendarViewProps) {
 				discussions={discussions}
 				onDaySelect={handleDateChange(CalendarRange.THREE_DAYS)}
 				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
-				onDiscussionOpen={onDiscussionOpen}
 			/>
 		</Root>
 	)

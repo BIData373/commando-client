@@ -22,7 +22,6 @@ interface DiscussionCardsPageProps extends PropsWithChildren {
 	search: string
 	onSearch(search: string): void
 	discussionsView: UserViewDiscussionsDto
-	onCardOpen(id: number): void
 }
 
 export function DiscussionCardsPage({
@@ -32,7 +31,6 @@ export function DiscussionCardsPage({
 	search,
 	onSearch,
 	discussionsView,
-	onCardOpen,
 	children,
 }: DiscussionCardsPageProps) {
 	const { view: userView, updateView } = useUserView()
@@ -80,7 +78,6 @@ export function DiscussionCardsPage({
 					collapsedGroups={collapsedGroups}
 					onToggleGroup={handleToggleGroup}
 					search={search}
-					onOpen={onCardOpen}
 				/>
 			)}
 		</>
