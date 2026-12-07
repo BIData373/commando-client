@@ -21,7 +21,13 @@ const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
 	collapsedGroups: [],
 }
 
-export function DiscussionsCardsContent() {
+interface DiscussionsCardsContentProps {
+	onCreate(): void
+}
+
+export function DiscussionsCardsContent({
+	onCreate,
+}: DiscussionsCardsContentProps) {
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -65,8 +71,6 @@ export function DiscussionsCardsContent() {
 	// TODO: navigate to the discussion screen
 	function handleOpen(_id: number) {}
 
-	function handleCreate() {}
-
 	if (isLoading) {
 		return (
 			<LoadingContainer>
@@ -75,13 +79,15 @@ export function DiscussionsCardsContent() {
 		)
 	}
 
-	if (visibleDiscussions.length === 0) {
-		return (
-			<DisucssionEmptyState
-				onCreate={handleCreate}
-				onClearFilters={handleClearFilters}
-			/>
-		)
+	const emptyState = (
+		<DisucssionEmptyState
+			onCreate={onCreate}
+			onClearFilters={handleClearFilters}
+		/>
+	)
+
+	if (discussions.length === 0) {
+		return emptyState
 	}
 
 	return (
@@ -93,7 +99,9 @@ export function DiscussionsCardsContent() {
 			onCardOpen={handleOpen}
 			search={search}
 			onSearch={setSearch}
-		/>
+		>
+			{emptyState}
+		</DiscussionCardsPage>
 	)
 }
 

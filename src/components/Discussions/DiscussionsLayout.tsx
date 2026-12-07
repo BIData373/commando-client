@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
+import { useState } from "react"
 import { PermissionType } from "src/api/model"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
@@ -36,7 +37,20 @@ export function DiscussionsLayout({
 		workspace: { permissionType },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
-	const [isCreateOpen, modalHandlers] = useDisclosure(false)
+	const [isModalOpen, modalHandlers] = useDisclosure(false)
+	// Set when editing an existing discussion, undefined when creating
+	const [editSourceId, setEditSourceId] = useState<number>()
+
+	function handleCreate() {
+		setEditSourceId(undefined)
+		modalHandlers.open()
+	}
+
+	function handleEdit(sourceId: number) {
+		if (!isManager) return
+		setEditSourceId(sourceId)
+		modalHandlers.open()
+	}
 
 	function handleCreated(_sourceId: number) {
 		// TODO: navigate to the discussion screen once its route exists.
@@ -54,19 +68,20 @@ export function DiscussionsLayout({
 					<CreateButton
 						data-testid={TEST_IDS.discussions.createButton}
 						label="צור דיון"
-						onClick={modalHandlers.open}
+						onClick={handleCreate}
 					/>
 				)}
 			</Header>
 
 			{view === DiscussionsView.CALENDAR ? (
-				<CalendarView />
+				<CalendarView onDiscussionOpen={handleEdit} />
 			) : (
-				<DiscussionsCardsContent />
+				<DiscussionsCardsContent onCreate={handleCreate} />
 			)}
 
-			{isCreateOpen && (
+			{isModalOpen && (
 				<DiscussionDetailsModal
+					sourceId={editSourceId}
 					onClose={modalHandlers.close}
 					onCreated={handleCreated}
 				/>

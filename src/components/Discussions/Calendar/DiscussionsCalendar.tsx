@@ -52,6 +52,7 @@ interface DiscussionsCalendarProps {
 	discussions: SourceDto[]
 	onDaySelect(date: Date): void
 	onWeekSelect(weekStart: Date): void
+	onDiscussionOpen(id: number): void
 }
 
 export function DiscussionsCalendar({
@@ -60,6 +61,7 @@ export function DiscussionsCalendar({
 	discussions,
 	onDaySelect,
 	onWeekSelect,
+	onDiscussionOpen,
 }: DiscussionsCalendarProps) {
 	const calendarRef = useRef<CalendarRef>(null)
 	const [expandedWeeks, setExpandedWeeks] = useState<number[]>([])
@@ -78,9 +80,11 @@ export function DiscussionsCalendar({
 			? eachDayOfInterval(period).map(formatIsoDate)
 			: []
 
+	const periodStart = period.start.getTime()
+
 	useEffect(() => {
-		calendarRef.current?.getApi().changeView(range, period.start)
-	}, [range, period.start])
+		calendarRef.current?.getApi().changeView(range, new Date(periodStart))
+	}, [range, periodStart])
 
 	function getWeekNumber(date: Date) {
 		return getWeek(date)
@@ -150,6 +154,7 @@ export function DiscussionsCalendar({
 				discussionId={event.id}
 				title={event.title}
 				isToday={isToday && !showDateInHeader}
+				onOpen={() => onDiscussionOpen(Number(event.id))}
 			/>
 		) : (
 			<CalendarMoreLink
