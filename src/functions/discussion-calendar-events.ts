@@ -16,6 +16,7 @@ export enum CalendarEventKind {
 interface DiscussionEventProps {
 	kind: CalendarEventKind.DISCUSSION
 	order: number
+	discussionId: number
 }
 
 interface ToggleEventProps {
@@ -78,6 +79,7 @@ export function buildDiscussionCalendarEvents(
 					extendedProps: {
 						kind: CalendarEventKind.DISCUSSION,
 						order: index,
+						discussionId: id,
 					} satisfies DiscussionEventProps,
 				}),
 			)

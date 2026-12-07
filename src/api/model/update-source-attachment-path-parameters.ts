@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface SignedUrlDto {
-	/** @nullable */
-	url: string | null
+export type UpdateSourceAttachmentPathParameters = {
+	id: number
 }

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { z } from "zod"
 import { DiscussionsLayout } from "../../../components/Discussions/DiscussionsLayout"
 import { WorkspaceTabs } from "../../../components/WorkspaceTabs"
@@ -29,6 +29,7 @@ function DiscussionsPage() {
 		<>
 			<WorkspaceTabs />
 			<DiscussionsLayout view={view} onViewChange={handleViewChange} />
+			<Outlet />
 		</>
 	)
 }

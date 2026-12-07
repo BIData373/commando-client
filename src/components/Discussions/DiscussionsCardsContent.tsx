@@ -68,9 +68,6 @@ export function DiscussionsCardsContent({
 		handleSelectedTagsChange([])
 	}
 
-	// TODO: navigate to the discussion screen
-	function handleOpen(_id: number) {}
-
 	if (isLoading) {
 		return (
 			<LoadingContainer>
@@ -96,7 +93,6 @@ export function DiscussionsCardsContent({
 			selectedTags={selectedTags}
 			visibleDiscussions={visibleDiscussions}
 			discussionsView={discussionsView}
-			onCardOpen={handleOpen}
 			search={search}
 			onSearch={setSearch}
 		>

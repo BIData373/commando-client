@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
-import { useDisclosure } from "@mantine/hooks"
-import { useState } from "react"
+import { useNavigate } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
@@ -8,7 +7,6 @@ import { DiscussionsView } from "../../routes/workspace/$urlName/discussions"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { CalendarView } from "./Calendar/CalendarView"
-import { DiscussionDetailsModal } from "./DiscussionDetailsModal"
 import { DiscussionsCardsContent } from "./DiscussionsCardsContent"
 
 const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
@@ -34,26 +32,17 @@ export function DiscussionsLayout({
 	onViewChange,
 }: DiscussionsLayoutProps) {
 	const {
-		workspace: { permissionType },
+		workspace: { permissionType, urlName },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
-	const [isModalOpen, modalHandlers] = useDisclosure(false)
-	// Set when editing an existing discussion, undefined when creating
-	const [editSourceId, setEditSourceId] = useState<number>()
+	const navigate = useNavigate()
 
 	function handleCreate() {
-		setEditSourceId(undefined)
-		modalHandlers.open()
-	}
-
-	function handleEdit(sourceId: number) {
-		if (!isManager) return
-		setEditSourceId(sourceId)
-		modalHandlers.open()
-	}
-
-	function handleCreated(_sourceId: number) {
-		// TODO: navigate to the discussion screen once its route exists.
+		navigate({
+			to: "/workspace/$urlName/discussions/new",
+			params: { urlName },
+			search: (prev) => prev,
+		})
 	}
 
 	return (
@@ -74,17 +63,9 @@ export function DiscussionsLayout({
 			</Header>
 
 			{view === DiscussionsView.CALENDAR ? (
-				<CalendarView onDiscussionOpen={handleEdit} />
+				<CalendarView />
 			) : (
 				<DiscussionsCardsContent onCreate={handleCreate} />
-			)}
-
-			{isModalOpen && (
-				<DiscussionDetailsModal
-					sourceId={editSourceId}
-					onClose={modalHandlers.close}
-					onCreated={handleCreated}
-				/>
 			)}
 		</Root>
 	)

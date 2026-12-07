@@ -6,6 +6,7 @@ import type { SourceWithTaskCountsDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import { formatFilesCount, getFilesCount } from "src/functions/source-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
+import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import HighlightMatch from "../shared/HighlightMatch"
 import { formatDiscussionDate } from "./filter-discussions"
@@ -13,14 +14,10 @@ import { formatDiscussionDate } from "./filter-discussions"
 interface DiscussionCardProps {
 	discussion: SourceWithTaskCountsDto
 	search: string
-	onOpen(id: number): void
 }
 
-export function DiscussionCard({
-	discussion,
-	search,
-	onOpen,
-}: DiscussionCardProps) {
+export function DiscussionCard({ discussion, search }: DiscussionCardProps) {
+	const { openDiscussion } = useOpenDiscussion()
 	const { id, name, taskCounts } = discussion
 	const date = formatDiscussionDate(discussion)
 	const filesCount = getFilesCount(discussion)
@@ -30,7 +27,7 @@ export function DiscussionCard({
 	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
 		if (e.key === "Enter" || e.key === " ") {
 			e.preventDefault()
-			onOpen(id)
+			openDiscussion(id)
 		}
 	}
 
@@ -40,7 +37,7 @@ export function DiscussionCard({
 			tabIndex={0}
 			data-testid={TEST_IDS.discussions.card}
 			data-entity-id={id}
-			onClick={() => onOpen(id)}
+			onClick={() => openDiscussion(id)}
 			onKeyDown={handleKeyDown}
 		>
 			<Details>

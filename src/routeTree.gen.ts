@@ -36,6 +36,8 @@ import { Route as PersonalTasksTaskIdEditRouteImport } from './routes/personal/t
 import { Route as WorkspaceUrlNameArchiveTaskIdRouteImport } from './routes/workspace/$urlName/archive/$taskId'
 import { Route as WorkspaceUrlNameDashboardTaskIdRouteImport } from './routes/workspace/$urlName/dashboard/$taskId'
 import { Route as WorkspaceUrlNameDashboardNewRouteImport } from './routes/workspace/$urlName/dashboard/new'
+import { Route as WorkspaceUrlNameDiscussionsDiscussionIdRouteImport } from './routes/workspace/$urlName/discussions/$discussionId'
+import { Route as WorkspaceUrlNameDiscussionsNewRouteImport } from './routes/workspace/$urlName/discussions/new'
 import { Route as WorkspaceUrlNameSettingsIndexRouteImport } from './routes/workspace/$urlName/settings/index'
 import { Route as WorkspaceUrlNameSettingsAssigneesRouteImport } from './routes/workspace/$urlName/settings/assignees'
 import { Route as WorkspaceUrlNameSettingsGeneralRouteImport } from './routes/workspace/$urlName/settings/general'
@@ -46,6 +48,8 @@ import { Route as WorkspaceUrlNameTasksNewRouteImport } from './routes/workspace
 import { Route as WorkspaceUrlNameArchiveTaskIdIndexRouteImport } from './routes/workspace/$urlName/archive/$taskId/index'
 import { Route as WorkspaceUrlNameDashboardTaskIdIndexRouteImport } from './routes/workspace/$urlName/dashboard/$taskId/index'
 import { Route as WorkspaceUrlNameDashboardTaskIdEditRouteImport } from './routes/workspace/$urlName/dashboard/$taskId/edit'
+import { Route as WorkspaceUrlNameDiscussionsDiscussionIdIndexRouteImport } from './routes/workspace/$urlName/discussions/$discussionId/index'
+import { Route as WorkspaceUrlNameDiscussionsDiscussionIdEditRouteImport } from './routes/workspace/$urlName/discussions/$discussionId/edit'
 import { Route as WorkspaceUrlNameSettingsAssigneesAssigneeIdRouteImport } from './routes/workspace/$urlName/settings/assignees/$assigneeId'
 import { Route as WorkspaceUrlNameSettingsAssigneesHelpRouteImport } from './routes/workspace/$urlName/settings/assignees/help'
 import { Route as WorkspaceUrlNameSettingsAssigneesNewRouteImport } from './routes/workspace/$urlName/settings/assignees/new'
@@ -195,6 +199,18 @@ const WorkspaceUrlNameDashboardNewRoute =
     path: '/new',
     getParentRoute: () => WorkspaceUrlNameDashboardRoute,
   } as any)
+const WorkspaceUrlNameDiscussionsDiscussionIdRoute =
+  WorkspaceUrlNameDiscussionsDiscussionIdRouteImport.update({
+    id: '/$discussionId',
+    path: '/$discussionId',
+    getParentRoute: () => WorkspaceUrlNameDiscussionsRoute,
+  } as any)
+const WorkspaceUrlNameDiscussionsNewRoute =
+  WorkspaceUrlNameDiscussionsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => WorkspaceUrlNameDiscussionsRoute,
+  } as any)
 const WorkspaceUrlNameSettingsIndexRoute =
   WorkspaceUrlNameSettingsIndexRouteImport.update({
     id: '/',
@@ -255,6 +271,18 @@ const WorkspaceUrlNameDashboardTaskIdEditRoute =
     path: '/edit',
     getParentRoute: () => WorkspaceUrlNameDashboardTaskIdRoute,
   } as any)
+const WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute =
+  WorkspaceUrlNameDiscussionsDiscussionIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => WorkspaceUrlNameDiscussionsDiscussionIdRoute,
+  } as any)
+const WorkspaceUrlNameDiscussionsDiscussionIdEditRoute =
+  WorkspaceUrlNameDiscussionsDiscussionIdEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => WorkspaceUrlNameDiscussionsDiscussionIdRoute,
+  } as any)
 const WorkspaceUrlNameSettingsAssigneesAssigneeIdRoute =
   WorkspaceUrlNameSettingsAssigneesAssigneeIdRouteImport.update({
     id: '/$assigneeId',
@@ -306,7 +334,7 @@ export interface FileRoutesByFullPath {
   '/personal/tasks/$taskId': typeof PersonalTasksTaskIdRouteWithChildren
   '/workspace/$urlName/archive': typeof WorkspaceUrlNameArchiveRouteWithChildren
   '/workspace/$urlName/dashboard': typeof WorkspaceUrlNameDashboardRouteWithChildren
-  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRoute
+  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRouteWithChildren
   '/workspace/$urlName/settings': typeof WorkspaceUrlNameSettingsRouteWithChildren
   '/workspace/$urlName/tasks': typeof WorkspaceUrlNameTasksRouteWithChildren
   '/personal/tasks/': typeof PersonalTasksIndexRoute
@@ -316,6 +344,8 @@ export interface FileRoutesByFullPath {
   '/workspace/$urlName/archive/$taskId': typeof WorkspaceUrlNameArchiveTaskIdRouteWithChildren
   '/workspace/$urlName/dashboard/$taskId': typeof WorkspaceUrlNameDashboardTaskIdRouteWithChildren
   '/workspace/$urlName/dashboard/new': typeof WorkspaceUrlNameDashboardNewRoute
+  '/workspace/$urlName/discussions/$discussionId': typeof WorkspaceUrlNameDiscussionsDiscussionIdRouteWithChildren
+  '/workspace/$urlName/discussions/new': typeof WorkspaceUrlNameDiscussionsNewRoute
   '/workspace/$urlName/settings/assignees': typeof WorkspaceUrlNameSettingsAssigneesRouteWithChildren
   '/workspace/$urlName/settings/general': typeof WorkspaceUrlNameSettingsGeneralRoute
   '/workspace/$urlName/settings/permissions': typeof WorkspaceUrlNameSettingsPermissionsRoute
@@ -327,12 +357,14 @@ export interface FileRoutesByFullPath {
   '/workspace/$urlName/settings/': typeof WorkspaceUrlNameSettingsIndexRoute
   '/workspace/$urlName/tasks/': typeof WorkspaceUrlNameTasksIndexRoute
   '/workspace/$urlName/dashboard/$taskId/edit': typeof WorkspaceUrlNameDashboardTaskIdEditRoute
+  '/workspace/$urlName/discussions/$discussionId/edit': typeof WorkspaceUrlNameDiscussionsDiscussionIdEditRoute
   '/workspace/$urlName/settings/assignees/$assigneeId': typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdRouteWithChildren
   '/workspace/$urlName/settings/assignees/help': typeof WorkspaceUrlNameSettingsAssigneesHelpRoute
   '/workspace/$urlName/settings/assignees/new': typeof WorkspaceUrlNameSettingsAssigneesNewRoute
   '/workspace/$urlName/tasks/$taskId/edit': typeof WorkspaceUrlNameTasksTaskIdEditRoute
   '/workspace/$urlName/archive/$taskId/': typeof WorkspaceUrlNameArchiveTaskIdIndexRoute
   '/workspace/$urlName/dashboard/$taskId/': typeof WorkspaceUrlNameDashboardTaskIdIndexRoute
+  '/workspace/$urlName/discussions/$discussionId/': typeof WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute
   '/workspace/$urlName/tasks/$taskId/': typeof WorkspaceUrlNameTasksTaskIdIndexRoute
   '/workspace/$urlName/settings/assignees/$assigneeId/': typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdIndexRoute
 }
@@ -345,12 +377,13 @@ export interface FileRoutesByTo {
   '/personal': typeof PersonalIndexRoute
   '/workspace/$urlName/archive': typeof WorkspaceUrlNameArchiveRouteWithChildren
   '/workspace/$urlName/dashboard': typeof WorkspaceUrlNameDashboardRouteWithChildren
-  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRoute
+  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRouteWithChildren
   '/personal/tasks': typeof PersonalTasksIndexRoute
   '/workspace/$urlName': typeof WorkspaceUrlNameIndexRoute
   '/personal/task/$taskId/edit': typeof PersonalTaskTaskIdEditRoute
   '/personal/tasks/$taskId/edit': typeof PersonalTasksTaskIdEditRoute
   '/workspace/$urlName/dashboard/new': typeof WorkspaceUrlNameDashboardNewRoute
+  '/workspace/$urlName/discussions/new': typeof WorkspaceUrlNameDiscussionsNewRoute
   '/workspace/$urlName/settings/assignees': typeof WorkspaceUrlNameSettingsAssigneesRouteWithChildren
   '/workspace/$urlName/settings/general': typeof WorkspaceUrlNameSettingsGeneralRoute
   '/workspace/$urlName/settings/permissions': typeof WorkspaceUrlNameSettingsPermissionsRoute
@@ -361,11 +394,13 @@ export interface FileRoutesByTo {
   '/workspace/$urlName/settings': typeof WorkspaceUrlNameSettingsIndexRoute
   '/workspace/$urlName/tasks': typeof WorkspaceUrlNameTasksIndexRoute
   '/workspace/$urlName/dashboard/$taskId/edit': typeof WorkspaceUrlNameDashboardTaskIdEditRoute
+  '/workspace/$urlName/discussions/$discussionId/edit': typeof WorkspaceUrlNameDiscussionsDiscussionIdEditRoute
   '/workspace/$urlName/settings/assignees/help': typeof WorkspaceUrlNameSettingsAssigneesHelpRoute
   '/workspace/$urlName/settings/assignees/new': typeof WorkspaceUrlNameSettingsAssigneesNewRoute
   '/workspace/$urlName/tasks/$taskId/edit': typeof WorkspaceUrlNameTasksTaskIdEditRoute
   '/workspace/$urlName/archive/$taskId': typeof WorkspaceUrlNameArchiveTaskIdIndexRoute
   '/workspace/$urlName/dashboard/$taskId': typeof WorkspaceUrlNameDashboardTaskIdIndexRoute
+  '/workspace/$urlName/discussions/$discussionId': typeof WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute
   '/workspace/$urlName/tasks/$taskId': typeof WorkspaceUrlNameTasksTaskIdIndexRoute
   '/workspace/$urlName/settings/assignees/$assigneeId': typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdIndexRoute
 }
@@ -385,7 +420,7 @@ export interface FileRoutesById {
   '/personal/tasks/$taskId': typeof PersonalTasksTaskIdRouteWithChildren
   '/workspace/$urlName/archive': typeof WorkspaceUrlNameArchiveRouteWithChildren
   '/workspace/$urlName/dashboard': typeof WorkspaceUrlNameDashboardRouteWithChildren
-  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRoute
+  '/workspace/$urlName/discussions': typeof WorkspaceUrlNameDiscussionsRouteWithChildren
   '/workspace/$urlName/settings': typeof WorkspaceUrlNameSettingsRouteWithChildren
   '/workspace/$urlName/tasks': typeof WorkspaceUrlNameTasksRouteWithChildren
   '/personal/tasks/': typeof PersonalTasksIndexRoute
@@ -395,6 +430,8 @@ export interface FileRoutesById {
   '/workspace/$urlName/archive/$taskId': typeof WorkspaceUrlNameArchiveTaskIdRouteWithChildren
   '/workspace/$urlName/dashboard/$taskId': typeof WorkspaceUrlNameDashboardTaskIdRouteWithChildren
   '/workspace/$urlName/dashboard/new': typeof WorkspaceUrlNameDashboardNewRoute
+  '/workspace/$urlName/discussions/$discussionId': typeof WorkspaceUrlNameDiscussionsDiscussionIdRouteWithChildren
+  '/workspace/$urlName/discussions/new': typeof WorkspaceUrlNameDiscussionsNewRoute
   '/workspace/$urlName/settings/assignees': typeof WorkspaceUrlNameSettingsAssigneesRouteWithChildren
   '/workspace/$urlName/settings/general': typeof WorkspaceUrlNameSettingsGeneralRoute
   '/workspace/$urlName/settings/permissions': typeof WorkspaceUrlNameSettingsPermissionsRoute
@@ -406,12 +443,14 @@ export interface FileRoutesById {
   '/workspace/$urlName/settings/': typeof WorkspaceUrlNameSettingsIndexRoute
   '/workspace/$urlName/tasks/': typeof WorkspaceUrlNameTasksIndexRoute
   '/workspace/$urlName/dashboard/$taskId/edit': typeof WorkspaceUrlNameDashboardTaskIdEditRoute
+  '/workspace/$urlName/discussions/$discussionId/edit': typeof WorkspaceUrlNameDiscussionsDiscussionIdEditRoute
   '/workspace/$urlName/settings/assignees/$assigneeId': typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdRouteWithChildren
   '/workspace/$urlName/settings/assignees/help': typeof WorkspaceUrlNameSettingsAssigneesHelpRoute
   '/workspace/$urlName/settings/assignees/new': typeof WorkspaceUrlNameSettingsAssigneesNewRoute
   '/workspace/$urlName/tasks/$taskId/edit': typeof WorkspaceUrlNameTasksTaskIdEditRoute
   '/workspace/$urlName/archive/$taskId/': typeof WorkspaceUrlNameArchiveTaskIdIndexRoute
   '/workspace/$urlName/dashboard/$taskId/': typeof WorkspaceUrlNameDashboardTaskIdIndexRoute
+  '/workspace/$urlName/discussions/$discussionId/': typeof WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute
   '/workspace/$urlName/tasks/$taskId/': typeof WorkspaceUrlNameTasksTaskIdIndexRoute
   '/workspace/$urlName/settings/assignees/$assigneeId/': typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdIndexRoute
 }
@@ -441,6 +480,8 @@ export interface FileRouteTypes {
     | '/workspace/$urlName/archive/$taskId'
     | '/workspace/$urlName/dashboard/$taskId'
     | '/workspace/$urlName/dashboard/new'
+    | '/workspace/$urlName/discussions/$discussionId'
+    | '/workspace/$urlName/discussions/new'
     | '/workspace/$urlName/settings/assignees'
     | '/workspace/$urlName/settings/general'
     | '/workspace/$urlName/settings/permissions'
@@ -452,12 +493,14 @@ export interface FileRouteTypes {
     | '/workspace/$urlName/settings/'
     | '/workspace/$urlName/tasks/'
     | '/workspace/$urlName/dashboard/$taskId/edit'
+    | '/workspace/$urlName/discussions/$discussionId/edit'
     | '/workspace/$urlName/settings/assignees/$assigneeId'
     | '/workspace/$urlName/settings/assignees/help'
     | '/workspace/$urlName/settings/assignees/new'
     | '/workspace/$urlName/tasks/$taskId/edit'
     | '/workspace/$urlName/archive/$taskId/'
     | '/workspace/$urlName/dashboard/$taskId/'
+    | '/workspace/$urlName/discussions/$discussionId/'
     | '/workspace/$urlName/tasks/$taskId/'
     | '/workspace/$urlName/settings/assignees/$assigneeId/'
   fileRoutesByTo: FileRoutesByTo
@@ -476,6 +519,7 @@ export interface FileRouteTypes {
     | '/personal/task/$taskId/edit'
     | '/personal/tasks/$taskId/edit'
     | '/workspace/$urlName/dashboard/new'
+    | '/workspace/$urlName/discussions/new'
     | '/workspace/$urlName/settings/assignees'
     | '/workspace/$urlName/settings/general'
     | '/workspace/$urlName/settings/permissions'
@@ -486,11 +530,13 @@ export interface FileRouteTypes {
     | '/workspace/$urlName/settings'
     | '/workspace/$urlName/tasks'
     | '/workspace/$urlName/dashboard/$taskId/edit'
+    | '/workspace/$urlName/discussions/$discussionId/edit'
     | '/workspace/$urlName/settings/assignees/help'
     | '/workspace/$urlName/settings/assignees/new'
     | '/workspace/$urlName/tasks/$taskId/edit'
     | '/workspace/$urlName/archive/$taskId'
     | '/workspace/$urlName/dashboard/$taskId'
+    | '/workspace/$urlName/discussions/$discussionId'
     | '/workspace/$urlName/tasks/$taskId'
     | '/workspace/$urlName/settings/assignees/$assigneeId'
   id:
@@ -519,6 +565,8 @@ export interface FileRouteTypes {
     | '/workspace/$urlName/archive/$taskId'
     | '/workspace/$urlName/dashboard/$taskId'
     | '/workspace/$urlName/dashboard/new'
+    | '/workspace/$urlName/discussions/$discussionId'
+    | '/workspace/$urlName/discussions/new'
     | '/workspace/$urlName/settings/assignees'
     | '/workspace/$urlName/settings/general'
     | '/workspace/$urlName/settings/permissions'
@@ -530,12 +578,14 @@ export interface FileRouteTypes {
     | '/workspace/$urlName/settings/'
     | '/workspace/$urlName/tasks/'
     | '/workspace/$urlName/dashboard/$taskId/edit'
+    | '/workspace/$urlName/discussions/$discussionId/edit'
     | '/workspace/$urlName/settings/assignees/$assigneeId'
     | '/workspace/$urlName/settings/assignees/help'
     | '/workspace/$urlName/settings/assignees/new'
     | '/workspace/$urlName/tasks/$taskId/edit'
     | '/workspace/$urlName/archive/$taskId/'
     | '/workspace/$urlName/dashboard/$taskId/'
+    | '/workspace/$urlName/discussions/$discussionId/'
     | '/workspace/$urlName/tasks/$taskId/'
     | '/workspace/$urlName/settings/assignees/$assigneeId/'
   fileRoutesById: FileRoutesById
@@ -738,6 +788,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceUrlNameDashboardNewRouteImport
       parentRoute: typeof WorkspaceUrlNameDashboardRoute
     }
+    '/workspace/$urlName/discussions/$discussionId': {
+      id: '/workspace/$urlName/discussions/$discussionId'
+      path: '/$discussionId'
+      fullPath: '/workspace/$urlName/discussions/$discussionId'
+      preLoaderRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdRouteImport
+      parentRoute: typeof WorkspaceUrlNameDiscussionsRoute
+    }
+    '/workspace/$urlName/discussions/new': {
+      id: '/workspace/$urlName/discussions/new'
+      path: '/new'
+      fullPath: '/workspace/$urlName/discussions/new'
+      preLoaderRoute: typeof WorkspaceUrlNameDiscussionsNewRouteImport
+      parentRoute: typeof WorkspaceUrlNameDiscussionsRoute
+    }
     '/workspace/$urlName/settings/': {
       id: '/workspace/$urlName/settings/'
       path: '/'
@@ -807,6 +871,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspace/$urlName/dashboard/$taskId/edit'
       preLoaderRoute: typeof WorkspaceUrlNameDashboardTaskIdEditRouteImport
       parentRoute: typeof WorkspaceUrlNameDashboardTaskIdRoute
+    }
+    '/workspace/$urlName/discussions/$discussionId/': {
+      id: '/workspace/$urlName/discussions/$discussionId/'
+      path: '/'
+      fullPath: '/workspace/$urlName/discussions/$discussionId/'
+      preLoaderRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdIndexRouteImport
+      parentRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdRoute
+    }
+    '/workspace/$urlName/discussions/$discussionId/edit': {
+      id: '/workspace/$urlName/discussions/$discussionId/edit'
+      path: '/edit'
+      fullPath: '/workspace/$urlName/discussions/$discussionId/edit'
+      preLoaderRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdEditRouteImport
+      parentRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdRoute
     }
     '/workspace/$urlName/settings/assignees/$assigneeId': {
       id: '/workspace/$urlName/settings/assignees/$assigneeId'
@@ -1004,6 +1082,41 @@ const WorkspaceUrlNameDashboardRouteWithChildren =
     WorkspaceUrlNameDashboardRouteChildren,
   )
 
+interface WorkspaceUrlNameDiscussionsDiscussionIdRouteChildren {
+  WorkspaceUrlNameDiscussionsDiscussionIdEditRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdEditRoute
+  WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute
+}
+
+const WorkspaceUrlNameDiscussionsDiscussionIdRouteChildren: WorkspaceUrlNameDiscussionsDiscussionIdRouteChildren =
+  {
+    WorkspaceUrlNameDiscussionsDiscussionIdEditRoute:
+      WorkspaceUrlNameDiscussionsDiscussionIdEditRoute,
+    WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute:
+      WorkspaceUrlNameDiscussionsDiscussionIdIndexRoute,
+  }
+
+const WorkspaceUrlNameDiscussionsDiscussionIdRouteWithChildren =
+  WorkspaceUrlNameDiscussionsDiscussionIdRoute._addFileChildren(
+    WorkspaceUrlNameDiscussionsDiscussionIdRouteChildren,
+  )
+
+interface WorkspaceUrlNameDiscussionsRouteChildren {
+  WorkspaceUrlNameDiscussionsDiscussionIdRoute: typeof WorkspaceUrlNameDiscussionsDiscussionIdRouteWithChildren
+  WorkspaceUrlNameDiscussionsNewRoute: typeof WorkspaceUrlNameDiscussionsNewRoute
+}
+
+const WorkspaceUrlNameDiscussionsRouteChildren: WorkspaceUrlNameDiscussionsRouteChildren =
+  {
+    WorkspaceUrlNameDiscussionsDiscussionIdRoute:
+      WorkspaceUrlNameDiscussionsDiscussionIdRouteWithChildren,
+    WorkspaceUrlNameDiscussionsNewRoute: WorkspaceUrlNameDiscussionsNewRoute,
+  }
+
+const WorkspaceUrlNameDiscussionsRouteWithChildren =
+  WorkspaceUrlNameDiscussionsRoute._addFileChildren(
+    WorkspaceUrlNameDiscussionsRouteChildren,
+  )
+
 interface WorkspaceUrlNameSettingsAssigneesAssigneeIdRouteChildren {
   WorkspaceUrlNameSettingsAssigneesAssigneeIdIndexRoute: typeof WorkspaceUrlNameSettingsAssigneesAssigneeIdIndexRoute
 }
@@ -1100,7 +1213,7 @@ const WorkspaceUrlNameTasksRouteWithChildren =
 interface WorkspaceUrlNameRouteRouteChildren {
   WorkspaceUrlNameArchiveRoute: typeof WorkspaceUrlNameArchiveRouteWithChildren
   WorkspaceUrlNameDashboardRoute: typeof WorkspaceUrlNameDashboardRouteWithChildren
-  WorkspaceUrlNameDiscussionsRoute: typeof WorkspaceUrlNameDiscussionsRoute
+  WorkspaceUrlNameDiscussionsRoute: typeof WorkspaceUrlNameDiscussionsRouteWithChildren
   WorkspaceUrlNameSettingsRoute: typeof WorkspaceUrlNameSettingsRouteWithChildren
   WorkspaceUrlNameTasksRoute: typeof WorkspaceUrlNameTasksRouteWithChildren
   WorkspaceUrlNameIndexRoute: typeof WorkspaceUrlNameIndexRoute
@@ -1109,7 +1222,8 @@ interface WorkspaceUrlNameRouteRouteChildren {
 const WorkspaceUrlNameRouteRouteChildren: WorkspaceUrlNameRouteRouteChildren = {
   WorkspaceUrlNameArchiveRoute: WorkspaceUrlNameArchiveRouteWithChildren,
   WorkspaceUrlNameDashboardRoute: WorkspaceUrlNameDashboardRouteWithChildren,
-  WorkspaceUrlNameDiscussionsRoute: WorkspaceUrlNameDiscussionsRoute,
+  WorkspaceUrlNameDiscussionsRoute:
+    WorkspaceUrlNameDiscussionsRouteWithChildren,
   WorkspaceUrlNameSettingsRoute: WorkspaceUrlNameSettingsRouteWithChildren,
   WorkspaceUrlNameTasksRoute: WorkspaceUrlNameTasksRouteWithChildren,
   WorkspaceUrlNameIndexRoute: WorkspaceUrlNameIndexRoute,
