@@ -39,6 +39,7 @@ export interface TaskDto {
 	workspaceArchivedAt: Date | null
 	workspaceId: number
 	status: WorkspaceStatusDto
+	statusUpdatedAt: Date
 	/** @nullable */
 	source: SourceDto | null
 	tags: TagDto[]

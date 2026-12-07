@@ -13,7 +13,12 @@ import type {
 } from "msw"
 import { HttpResponse, http } from "msw"
 import type { UpsertUserViewDto, UserViewDto } from "../model"
-import { DistributionTab, QuickFilter } from "../model"
+import {
+	DiscussionGroupKey,
+	DiscussionsSort,
+	DistributionTab,
+	QuickFilter,
+} from "../model"
 
 export const getGetUserViewResponseMock = (
 	overrideResponse: Partial<Extract<UserViewDto, object>> = {},
@@ -53,7 +58,27 @@ export const getGetUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
+		assigneeFilter: Array.from(
+			{ length: faker.number.int({ min: 1, max: 10 }) },
+			(_, i) => i + 1,
+		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
+	discussions: faker.helpers.arrayElement([
+		{
+			sort: faker.helpers.arrayElement(Object.values(DiscussionsSort)),
+			tags: faker.helpers.arrayElement([
+				Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+				undefined,
+			]),
+			collapsedGroups: faker.helpers.arrayElements(
+				Object.values(DiscussionGroupKey),
+			),
+		},
+		undefined,
+	]),
 	...overrideResponse,
 })
 
@@ -95,7 +120,27 @@ export const getUpsertUserViewResponseMock = (
 		focusedInstructionsTab: faker.helpers.arrayElement(
 			Object.values(QuickFilter),
 		),
+		assigneeFilter: Array.from(
+			{ length: faker.number.int({ min: 1, max: 10 }) },
+			(_, i) => i + 1,
+		).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
 	},
+	discussions: faker.helpers.arrayElement([
+		{
+			sort: faker.helpers.arrayElement(Object.values(DiscussionsSort)),
+			tags: faker.helpers.arrayElement([
+				Array.from(
+					{ length: faker.number.int({ min: 1, max: 10 }) },
+					(_, i) => i + 1,
+				).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+				undefined,
+			]),
+			collapsedGroups: faker.helpers.arrayElements(
+				Object.values(DiscussionGroupKey),
+			),
+		},
+		undefined,
+	]),
 	...overrideResponse,
 })
 

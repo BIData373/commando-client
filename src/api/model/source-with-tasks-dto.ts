@@ -7,6 +7,7 @@
  */
 import type { SourceAttachmentDto } from "./source-attachment-dto"
 import type { TagDto } from "./tag-dto"
+import type { TaskCountsDto } from "./task-counts-dto"
 import type { TaskDto } from "./task-dto"
 import type { UserDto } from "./user-dto"
 
@@ -27,5 +28,6 @@ export interface SourceWithTasksDto {
 	attachments: SourceAttachmentDto[]
 	draft: boolean
 	tags: TagDto[]
+	taskCounts: TaskCountsDto
 	tasks: TaskDto[]
 }

@@ -33,7 +33,7 @@ import type {
 	GetAIExtractionCallbackDto,
 	GetSourcePathParameters,
 	ListSourcesParams,
-	SourceDto,
+	SourceWithTaskCountsDto,
 	SourceWithTasksDto,
 	UpdateSourceDto,
 	UpdateSourcePathParameters,
@@ -65,7 +65,7 @@ export const createSource = (
 	signal?: AbortSignal,
 ) => {
 	const formData = serializeFormData(createSourceDto)
-	return sendRequest<SourceDto>(
+	return sendRequest<SourceWithTaskCountsDto>(
 		{
 			url: `/source`,
 			method: "POST",
@@ -151,7 +151,7 @@ export const listSources = (
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<SourceDto[]>(
+	return sendRequest<SourceWithTaskCountsDto[]>(
 		{ url: `/source`, method: "GET", params, signal },
 		options,
 	)
@@ -423,7 +423,7 @@ export const updateSource = (
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<SourceDto>(
+	return sendRequest<SourceWithTaskCountsDto>(
 		{
 			url: `/source/${id}`,
 			method: "PUT",
@@ -512,7 +512,7 @@ export const deleteSource = (
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<SourceDto>(
+	return sendRequest<SourceWithTaskCountsDto>(
 		{ url: `/source/${id}`, method: "DELETE", signal },
 		options,
 	)
@@ -594,7 +594,7 @@ export const extractSource = (
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<SourceDto>(
+	return sendRequest<SourceWithTaskCountsDto>(
 		{ url: `/source/${id}/extract/${attachmentId}`, method: "POST", signal },
 		options,
 	)

@@ -15,7 +15,7 @@ import { HttpResponse, http } from "msw"
 import type {
 	CreateSourceDto,
 	GetAIExtractionCallbackDto,
-	SourceDto,
+	SourceWithTaskCountsDto,
 	SourceWithTasksDto,
 	UpdateSourceDto,
 } from "../model"
@@ -27,8 +27,8 @@ import {
 } from "../model"
 
 export const getCreateSourceResponseMock = (
-	overrideResponse: Partial<Extract<SourceDto, object>> = {},
-): SourceDto => ({
+	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
+): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	createdBy: {
 		id: faker.number.float({ fractionDigits: 2 }),
@@ -211,10 +211,15 @@ export const getCreateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
-export const getListSourcesResponseMock = (): SourceDto[] =>
+export const getListSourcesResponseMock = (): SourceWithTaskCountsDto[] =>
 	Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -407,6 +412,11 @@ export const getListSourcesResponseMock = (): SourceDto[] =>
 			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		})),
+		taskCounts: {
+			NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+			IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+			COMPLETED: faker.number.float({ fractionDigits: 2 }),
+		},
 	}))
 
 export const getGetSourceResponseMock = (
@@ -594,6 +604,11 @@ export const getGetSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	tasks: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -699,6 +714,9 @@ export const getGetSourceResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -1177,6 +1195,9 @@ export const getGetSourceResponseMock = (
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -1193,8 +1214,8 @@ export const getGetSourceResponseMock = (
 })
 
 export const getUpdateSourceResponseMock = (
-	overrideResponse: Partial<Extract<SourceDto, object>> = {},
-): SourceDto => ({
+	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
+): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	createdBy: {
 		id: faker.number.float({ fractionDigits: 2 }),
@@ -1377,12 +1398,17 @@ export const getUpdateSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
 export const getDeleteSourceResponseMock = (
-	overrideResponse: Partial<Extract<SourceDto, object>> = {},
-): SourceDto => ({
+	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
+): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	createdBy: {
 		id: faker.number.float({ fractionDigits: 2 }),
@@ -1565,12 +1591,17 @@ export const getDeleteSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
 export const getExtractSourceResponseMock = (
-	overrideResponse: Partial<Extract<SourceDto, object>> = {},
-): SourceDto => ({
+	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
+): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
 	createdBy: {
 		id: faker.number.float({ fractionDigits: 2 }),
@@ -1753,6 +1784,11 @@ export const getExtractSourceResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	...overrideResponse,
 })
 
@@ -1941,6 +1977,11 @@ export const getAiExtractionCallbackResponseMock = (
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
 		workspaceId: faker.number.float({ fractionDigits: 2 }),
 	})),
+	taskCounts: {
+		NOT_STARTED: faker.number.float({ fractionDigits: 2 }),
+		IN_PROGRESS: faker.number.float({ fractionDigits: 2 }),
+		COMPLETED: faker.number.float({ fractionDigits: 2 }),
+	},
 	tasks: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -2046,6 +2087,9 @@ export const getAiExtractionCallbackResponseMock = (
 			type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 			workspaceId: faker.number.float({ fractionDigits: 2 }),
 		},
+		statusUpdatedAt: new Date(
+			faker.date.past().toISOString().slice(0, 19) + "Z",
+		),
 		source: {
 			...{
 				createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2524,6 +2568,9 @@ export const getAiExtractionCallbackResponseMock = (
 				type: faker.helpers.arrayElement(Object.values(WorkspaceStatusType)),
 				workspaceId: faker.number.float({ fractionDigits: 2 }),
 			},
+			statusUpdatedAt: new Date(
+				faker.date.past().toISOString().slice(0, 19) + "Z",
+			),
 			description: faker.string.alpha({ length: { min: 10, max: 20 } }),
 			personalArchivedAt: faker.helpers.arrayElement([
 				new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2541,10 +2588,10 @@ export const getAiExtractionCallbackResponseMock = (
 
 export const getCreateSourceMockHandler = (
 	overrideResponse?:
-		| SourceDto
+		| SourceWithTaskCountsDto
 		| ((
 				info: Parameters<HttpResponseResolver<PathParams, CreateSourceDto>>[0],
-		  ) => Promise<SourceDto> | SourceDto),
+		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post<PathParams, CreateSourceDto>(
@@ -2567,10 +2614,10 @@ export const getCreateSourceMockHandler = (
 
 export const getListSourcesMockHandler = (
 	overrideResponse?:
-		| SourceDto[]
+		| SourceWithTaskCountsDto[]
 		| ((
 				info: Parameters<HttpResponseResolver>[0],
-		  ) => Promise<SourceDto[]> | SourceDto[]),
+		  ) => Promise<SourceWithTaskCountsDto[]> | SourceWithTaskCountsDto[]),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
@@ -2615,12 +2662,12 @@ export const getGetSourceMockHandler = (
 
 export const getUpdateSourceMockHandler = (
 	overrideResponse?:
-		| SourceDto
+		| SourceWithTaskCountsDto
 		| ((
 				info: Parameters<
 					HttpResponseResolver<{ id: string }, UpdateSourceDto>
 				>[0],
-		  ) => Promise<SourceDto> | SourceDto),
+		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.put<{ id: string }, UpdateSourceDto>(
@@ -2645,10 +2692,10 @@ export const getUpdateSourceMockHandler = (
 
 export const getDeleteSourceMockHandler = (
 	overrideResponse?:
-		| SourceDto
+		| SourceWithTaskCountsDto
 		| ((
 				info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-		  ) => Promise<SourceDto> | SourceDto),
+		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.delete<{ id: string }>(
@@ -2669,12 +2716,12 @@ export const getDeleteSourceMockHandler = (
 
 export const getExtractSourceMockHandler = (
 	overrideResponse?:
-		| SourceDto
+		| SourceWithTaskCountsDto
 		| ((
 				info: Parameters<
 					HttpResponseResolver<{ id: string; attachmentId: string }>
 				>[0],
-		  ) => Promise<SourceDto> | SourceDto),
+		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post<{ id: string; attachmentId: string }>(
