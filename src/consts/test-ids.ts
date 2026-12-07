@@ -113,6 +113,7 @@ export const TEST_IDS = {
 		selectAll: "tasks-select-all",
 		columnFilterTrigger: "tasks-column-filter-trigger",
 		columnFilterDropdown: "tasks-column-filter-dropdown",
+		columnSortTrigger: "tasks-column-sort-trigger",
 	},
 	form: {
 		fieldError: "form-field-error",
