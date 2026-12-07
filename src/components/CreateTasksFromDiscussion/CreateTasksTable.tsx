@@ -77,6 +77,7 @@ function CreateTasksTable({
 	const { mutateAsync: extractSource, isPending: isRetrying } =
 		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
 
+	// TODO(multi-attachments): assumes the first attachment is the extracted one
 	const extractionAttachment = source?.attachments[0]
 	const extractionStatus = extractionAttachment?.extractionStatus ?? null
 
@@ -146,6 +147,7 @@ function CreateTasksTable({
 
 				const finishedAttachment =
 					dto.attachments.find(({ id }) => id === extractionAttachment?.id) ??
+					// TODO(multi-attachments): fallback to the first attachment
 					dto.attachments[0]
 				const finishedStatus = finishedAttachment?.extractionStatus ?? null
 

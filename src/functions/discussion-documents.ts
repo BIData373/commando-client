@@ -47,6 +47,7 @@ export function getDistributionDocuments(
 	}
 
 	// Until the server sends documents, the discussion summary file is the only one
+	// TODO(multi-attachments): takes only the first attachment
 	const [attachment] = source.attachments
 
 	if (attachment) {

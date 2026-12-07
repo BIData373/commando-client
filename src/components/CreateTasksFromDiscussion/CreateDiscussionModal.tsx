@@ -147,6 +147,7 @@ function CreateDiscussionModal({
 		values.attachment === undefined
 			? !!source?.attachments.length
 			: !!values.attachment
+	// TODO(multi-attachments): only checks the first attachment
 	const alreadyExtracted =
 		!(values.attachment instanceof File) &&
 		source?.attachments[0]?.extractionStatus != null
@@ -223,6 +224,7 @@ function CreateDiscussionModal({
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
 		const { name, date, tags, attachment } = values
+		// TODO(multi-attachments): replaces and extracts only the first attachment
 		const existingAttachment = source?.attachments[0]
 
 		await updateSource({ pathParams: { id }, data: { name, date, tags } })
@@ -391,6 +393,7 @@ function CreateDiscussionModal({
 											onTagSelect={handleTagSelect}
 											onTagRemove={handleTagRemove}
 											onFileChange={handleFileChange}
+											// TODO(multi-attachments): the form shows only the first attachment
 											existingAttachment={source?.attachments[0]}
 											fields={{ name: nameField, date: dateField }}
 										/>

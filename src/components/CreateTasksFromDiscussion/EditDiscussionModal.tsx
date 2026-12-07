@@ -51,6 +51,7 @@ function EditDiscussionModal({
 	const [showConfirmation, setShowConfirmation] = useState(false)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 
+	// TODO(multi-attachments): edits and replaces only the first attachment
 	const existingAttachment = source?.attachments[0]
 
 	const defaultValues: EditDiscussionFormValues = {
