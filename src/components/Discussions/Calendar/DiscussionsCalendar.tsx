@@ -80,9 +80,11 @@ export function DiscussionsCalendar({
 			? eachDayOfInterval(period).map(formatIsoDate)
 			: []
 
+	const periodStart = period.start.getTime()
+
 	useEffect(() => {
-		calendarRef.current?.getApi().changeView(range, period.start)
-	}, [range, period.start])
+		calendarRef.current?.getApi().changeView(range, new Date(periodStart))
+	}, [range, periodStart])
 
 	function getWeekNumber(date: Date) {
 		return getWeek(date)

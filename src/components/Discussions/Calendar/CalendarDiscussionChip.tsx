@@ -17,22 +17,13 @@ export function CalendarDiscussionChip({
 	isToday,
 	onOpen,
 }: CalendarDiscussionChipProps) {
-	function handleKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-		if (e.key === "Enter" || e.key === " ") {
-			e.preventDefault()
-			onOpen()
-		}
-	}
-
 	return (
 		<Root
 			role="button"
-			tabIndex={0}
 			data-testid={TEST_IDS.discussions.calendarChip}
 			data-entity-id={discussionId}
 			$isToday={isToday}
 			onClick={onOpen}
-			onKeyDown={handleKeyDown}
 		>
 			<EllipsisTooltip tooltip={title}>{title}</EllipsisTooltip>
 		</Root>
