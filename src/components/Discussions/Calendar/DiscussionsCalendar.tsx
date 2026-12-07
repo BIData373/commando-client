@@ -151,10 +151,10 @@ export function DiscussionsCalendar({
 
 		return eventProps.kind === CalendarEventKind.DISCUSSION ? (
 			<CalendarDiscussionChip
-				discussionId={event.id}
+				discussionId={eventProps.discussionId}
 				title={event.title}
 				isToday={isToday && !showDateInHeader}
-				onOpen={() => openDiscussion(Number(event.id))}
+				onOpen={() => openDiscussion(eventProps.discussionId)}
 			/>
 		) : (
 			<CalendarMoreLink
