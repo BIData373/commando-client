@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
-import { useStore } from "@tanstack/react-store"
+import { useSelector } from "@tanstack/react-store"
 import { Check, Paperclip, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
@@ -129,7 +129,7 @@ function CreateDiscussionModal({
 		},
 	})
 
-	const values = useStore(form.store, (state) => state.values)
+	const values = useSelector(form.store, (state) => state.values)
 
 	useEffect(() => {
 		if (!source) return

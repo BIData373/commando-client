@@ -53,7 +53,26 @@ export const unarchiveTaskMessage: ToastCopy = {
 	many: (amount) => `${amount} הנחיות הוחזרו מהארכיון בהצלחה`,
 }
 
+const documentsCountMessage: ToastCopy = {
+	one: "מסמך מצורף אחד",
+	many: (amount) => `${amount} מסמכים מצורפים`,
+}
+
+export function formatDocumentsCount(amount: number) {
+	return count(documentsCountMessage, amount)
+}
+
+export const createDiscussionMessage = "הדיון נוצר בהצלחה"
+
 export const updateDiscussionMessage = "פרטי הדיון עודכנו בהצלחה"
+
+export const deleteDiscussionMessage = "הדיון נמחק בהצלחה"
+
+export const copyDiscussionLinkMessage = "הקישור הועתק בהצלחה"
+
+export const CREATE_DISCUSSION_FAILED = "לא הצלחנו ליצור את הדיון. נסה שוב."
+export const UPDATE_DISCUSSION_FAILED = "לא הצלחנו לשמור את השינויים. נסה שוב."
+export const DELETE_DISCUSSION_FAILED = "לא הצלחנו למחוק את הדיון. נסה שוב."
 
 export const createEnvironmentMessage = "הסביבה נוצרה בהצלחה"
 
@@ -81,6 +100,7 @@ export const REQUIRED_ENVIRONMENT_NAME = "שם סביבה הוא שדה חובה
 export const ARCHIVE_FAILED = "ההעברה לארכיון נכשלה"
 export const UNDO_ARCHIVE_FAILED = "ביטול ההעברה לארכיון נכשל"
 export const TECHNICAL_FAILURE = "משהו השתבש בתקשורת"
+export const OPEN_DOCUMENT_FAILED = "לא הצלחנו לפתוח את המסמך. נסה שוב."
 export const TECHNICAL_FAILURE_SUBTITLE =
 	"כדאי לנסות שוב בעוד מספר רגעים אם הבעיה נמשכת, פנו אלינו לעזרה"
 

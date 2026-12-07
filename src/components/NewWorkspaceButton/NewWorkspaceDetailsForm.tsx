@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useForm, useStore } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import { CircleHelp, X } from "lucide-react"
 import { useState } from "react"
 import type { CreateWorkspaceRequestDto } from "src/api/model"
@@ -49,7 +49,7 @@ export function NewWorkspaceDetailsForm({
 	const form = useForm({
 		defaultValues: initialValues,
 	})
-	const values = useStore(form.store, (s) => s.values)
+	const values = useSelector(form.store, (s) => s.values)
 
 	const errors: WorkspaceDetailsErrors = {
 		title: !values.title.trim() ? REQUIRED_ERROR_MESSAGE : serverErrors.title,

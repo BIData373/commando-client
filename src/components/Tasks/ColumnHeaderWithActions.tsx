@@ -3,6 +3,7 @@ import type { Column, RowData } from "@tanstack/react-table"
 import { type ReactNode, useState } from "react"
 import { TbArrowsSort } from "react-icons/tb"
 import type { AppTableFeatures } from "src/consts/table-features"
+import { TEST_IDS } from "src/consts/test-ids"
 import type { FilterOption } from "../../utils/filter-utils"
 import { ColumnFilterDropdown } from "./ColumnFilterDropdown"
 
@@ -57,6 +58,9 @@ function ColumnHeaderWithActions<TData extends RowData, TValue>({
 				)}
 				{canSort && (
 					<SortIconButton
+						data-testid={TEST_IDS.tasks.columnSortTrigger}
+						data-active={isSortActive || undefined}
+						data-sort-direction={column.getIsSorted() || undefined}
 						$active={isSortActive}
 						onClick={() => column.toggleSorting()}
 					>

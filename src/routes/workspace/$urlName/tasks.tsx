@@ -9,11 +9,6 @@ import { z } from "zod"
 import TasksLayout from "../../../components/Tasks/TasksLayout"
 import { TasksFiltersProvider } from "../../../providers/TasksFiltersProvider"
 
-export enum TasksView {
-	CARDS = "CARDS",
-	TABLE = "TABLE",
-}
-
 const queryArray = <T extends z.ZodTypeAny>(schema: T) =>
 	z.preprocess(
 		(v) => (Array.isArray(v) ? v : v == null ? [] : [v]),
@@ -21,10 +16,10 @@ const queryArray = <T extends z.ZodTypeAny>(schema: T) =>
 	)
 
 const TasksSearchSchema = z.object({
-	view: z.enum(TasksView).default(TasksView.TABLE),
 	quickFilter: queryArray(z.enum(QuickFilter)).optional(),
 	statusFilter: queryArray(z.enum(WorkspaceStatusType)).default([]),
 	deadlineTypeFilter: queryArray(z.enum(DeadlineType)).default([]),
+	assigneeFilter: queryArray(z.string()).default([]),
 })
 
 export type TasksSearchSchemaType = z.infer<typeof TasksSearchSchema>
@@ -36,7 +31,7 @@ export const Route = createFileRoute("/workspace/$urlName/tasks")({
 
 function TasksPage() {
 	const isMobile = useIsMobile()
-	const { view, quickFilter, statusFilter, deadlineTypeFilter } =
+	const { quickFilter, statusFilter, deadlineTypeFilter, assigneeFilter } =
 		Route.useSearch()
 	const { urlName } = Route.useParams()
 	const {
@@ -69,6 +64,9 @@ function TasksPage() {
 					...(deadlineTypeFilter.length
 						? [{ id: "deadlineType", value: deadlineTypeFilter }]
 						: []),
+					...(assigneeFilter.length
+						? [{ id: "assignee", value: assigneeFilter }]
+						: []),
 				],
 			}
 		: undefined
@@ -81,10 +79,10 @@ function TasksPage() {
 		<TasksFiltersProvider initialPageFilters={viewMoreFilters}>
 			<WorkspaceTabs />
 			<TasksLayout
-				view={view}
 				urlName={urlName}
 				statusFilter={fromViewMore ? statusFilter : []}
 				deadlineTypeFilter={fromViewMore ? deadlineTypeFilter : []}
+				assigneeFilter={fromViewMore ? assigneeFilter : []}
 			/>
 		</TasksFiltersProvider>
 	)
