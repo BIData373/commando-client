@@ -33,7 +33,7 @@ export function formatSourceLabel(source: SourceDto, short = true): string {
 
 // TODO: include internal + distribution documents once the API exposes them
 export function getFilesCount(discussion: SourceWithTaskCountsDto): number {
-	return discussion.attachmentKey ? 1 : 0
+	return discussion.attachments.length
 }
 
 export function formatFilesCount(count: number): string {

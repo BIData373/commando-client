@@ -23,10 +23,12 @@ const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
 
 interface DiscussionsCardsContentProps {
 	onCreate(): void
+	onOpen(id: number): void
 }
 
 export function DiscussionsCardsContent({
 	onCreate,
+	onOpen,
 }: DiscussionsCardsContentProps) {
 	const {
 		workspace: { id: workspaceId },
@@ -68,9 +70,6 @@ export function DiscussionsCardsContent({
 		handleSelectedTagsChange([])
 	}
 
-	// TODO: navigate to the discussion screen
-	function handleOpen(_id: number) {}
-
 	if (isLoading) {
 		return (
 			<LoadingContainer>
@@ -96,7 +95,7 @@ export function DiscussionsCardsContent({
 			selectedTags={selectedTags}
 			visibleDiscussions={visibleDiscussions}
 			discussionsView={discussionsView}
-			onCardOpen={handleOpen}
+			onCardOpen={onOpen}
 			search={search}
 			onSearch={setSearch}
 		>

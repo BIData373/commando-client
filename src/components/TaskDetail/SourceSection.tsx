@@ -51,7 +51,7 @@ export function SourceSection({
 							<DocumentLink
 								key={document.id}
 								data-testid={TEST_IDS.taskDetail.documentLink}
-								onClick={() => open(document.key, document.name)}
+								onClick={() => open(document)}
 							>
 								<Paperclip size={14} />
 								<EllipsisTooltip tooltip={document.name} dir="auto">

@@ -1,5 +1,4 @@
 import styled from "@emotion/styled"
-import type { KeyboardEvent } from "react"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { layerFill } from "../../../functions/color-utils"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"

@@ -13,7 +13,6 @@ export type DiscussionDocumentType =
 
 export interface DiscussionDocument {
 	id: number
-	key: string
 	name: string
 	type: DiscussionDocumentType
 	order: number
@@ -48,12 +47,13 @@ export function getDistributionDocuments(
 	}
 
 	// Until the server sends documents, the discussion summary file is the only one
-	if (source.attachmentKey && source.attachmentName) {
+	const [attachment] = source.attachments
+
+	if (attachment) {
 		return [
 			{
-				id: source.id,
-				key: source.attachmentKey,
-				name: source.attachmentName,
+				id: attachment.id,
+				name: attachment.name,
 				type: DiscussionDocumentType.DISTRIBUTION,
 				order: 0,
 			},

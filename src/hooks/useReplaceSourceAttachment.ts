@@ -4,7 +4,9 @@ import {
 	useDeleteSourceAttachment,
 } from "../api/source-attachment/source-attachment"
 
-const errorToastOptions = { mutation: { meta: { toast: { error: true } } } }
+const errorToastOptions = {
+	mutation: { meta: { toast: { error: true } } },
+} as const
 
 export function useReplaceSourceAttachment() {
 	const { mutateAsync: createSourceAttachment } =

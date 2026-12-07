@@ -158,9 +158,11 @@ function TaskDetailPanel({
 	const handleUpdateTaskStatus = useUpdateTaskStatus({ notify: true })
 
 	function handleNavigateToDiscussion() {
+		if (!source) return
+
 		navigate({
-			to: "/workspace/$urlName/discussions",
-			params: { urlName },
+			to: "/workspace/$urlName/discussions/$discussionId",
+			params: { urlName, discussionId: String(source.id) },
 		})
 	}
 
