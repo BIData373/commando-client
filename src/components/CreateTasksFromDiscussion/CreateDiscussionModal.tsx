@@ -147,7 +147,9 @@ function CreateDiscussionModal({
 		values.attachment === undefined
 			? !!source?.attachments.length
 			: !!values.attachment
-	const alreadyExtracted = source?.attachments[0]?.extractionStatus != null
+	const alreadyExtracted =
+		!(values.attachment instanceof File) &&
+		source?.attachments[0]?.extractionStatus != null
 	const isAiExtractDisabled =
 		isDiscussionIncomplete ||
 		!hasAttachment ||
