@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
+import { useRouter } from "@tanstack/react-router"
 import { EllipsisVertical, Link, Trash2 } from "lucide-react"
-import { useState } from "react"
 import { PermissionType } from "src/api/model"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
@@ -27,12 +28,20 @@ export function DiscussionActionsMenu({
 	onDeleted,
 }: DiscussionActionsMenuProps) {
 	const {
-		workspace: { permissionType },
+		workspace: { permissionType, urlName },
 	} = useWorkspace()
-	const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+	const router = useRouter()
+	const [isDeleteOpen, deleteHandlers] = useDisclosure(false)
 
+	// The discussion's own URL, not the current one, which may include an open task panel
 	async function handleCopyLink() {
-		await navigator.clipboard.writeText(window.location.href)
+		const { href } = router.buildLocation({
+			to: "/workspace/$urlName/discussions/$discussionId",
+			params: { urlName, discussionId: String(sourceId) },
+		})
+		await navigator.clipboard.writeText(
+			new URL(href, window.location.origin).href,
+		)
 		toast.success(copyDiscussionLinkMessage)
 	}
 
@@ -59,7 +68,7 @@ export function DiscussionActionsMenu({
 						<DropdownMenuSeparator />
 						<DestructiveMenuItem
 							data-testid={TEST_IDS.discussion.deleteItem}
-							onSelect={() => setIsDeleteOpen(true)}
+							onSelect={deleteHandlers.open}
 						>
 							<Trash2 size={16} />
 							מחיקת דיון
@@ -71,7 +80,7 @@ export function DiscussionActionsMenu({
 					<DeleteDiscussionDialog
 						sourceId={sourceId}
 						hasDocuments={hasDocuments}
-						onClose={() => setIsDeleteOpen(false)}
+						onClose={deleteHandlers.close}
 						onDeleted={onDeleted}
 					/>
 				)}

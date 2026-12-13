@@ -12,12 +12,21 @@ enum AlertType {
 	Success = "success",
 }
 
+/** Copy that replaces the PROD wording, for flows where it doesn't fit. */
+export interface AIExtractionAlertCopy {
+	warningTitle?: string
+	warningText?: string
+	errorText?: string
+	retryLabel?: string
+}
+
 interface AIExtractionAlertProps {
 	status: ExtractionStatus
 	count: number
 	onRetry: () => void
 	onDismiss: () => void
 	isRetrying?: boolean
+	copy?: AIExtractionAlertCopy
 }
 
 // ─── Alert Helpers ───────────────────────────────────────────────────────────
@@ -53,8 +62,17 @@ function AIExtractionAlert({
 	onRetry,
 	onDismiss,
 	isRetrying,
+	copy = {},
 }: AIExtractionAlertProps) {
 	const type = alertTypeByStatus[status]
+	const title =
+		type === AlertType.Warning && copy.warningTitle
+			? copy.warningTitle
+			: alertTitleByType[type](count)
+	const text =
+		(type === AlertType.Warning && copy.warningText) ||
+		(type === AlertType.Error && copy.errorText) ||
+		alertTextByType[type]
 	return (
 		<ExtractionAlert
 			data-testid={TEST_IDS.discussion.aiAlert}
@@ -62,8 +80,8 @@ function AIExtractionAlert({
 			$type={type}
 		>
 			<AlertBody>
-				<AlertTitle>{alertTitleByType[type](count)}</AlertTitle>
-				<AlertText>{alertTextByType[type]}</AlertText>
+				<AlertTitle>{title}</AlertTitle>
+				<AlertText>{text}</AlertText>
 			</AlertBody>
 			<AlertActions>
 				{type === AlertType.Error && (
@@ -72,7 +90,7 @@ function AIExtractionAlert({
 						onClick={onRetry}
 						disabled={isRetrying}
 					>
-						נסה שנית
+						{copy.retryLabel ?? "נסה שנית"}
 					</RetryButton>
 				)}
 				<AlertDismiss

@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useState } from "react"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import type { UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
@@ -39,7 +39,15 @@ export function DiscussionsCardsContent({
 	const { view: userView, updateView } = useUserView()
 	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
 
-	const [search, setSearch] = useState("")
+	const { search = "" } = useSearch({ from: "/workspace/$urlName/discussions" })
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions" })
+
+	function setSearch(nextSearch: string) {
+		navigate({
+			search: (prev) => ({ ...prev, search: nextSearch || undefined }),
+			replace: true,
+		})
+	}
 
 	const tags = getDiscussionTags(discussions)
 	const storedTags = (discussionsView.tags ?? []).map(decodeTagFilter)

@@ -1,7 +1,13 @@
-import { keyframes } from "@emotion/react"
 import styled from "@emotion/styled"
 import { map } from "lodash"
-import { useCallback, useEffect, useRef, useState } from "react"
+import {
+	type ReactElement,
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react"
 import {
 	DeadlineType,
 	ExtractionStatus,
@@ -14,7 +20,6 @@ import {
 	useExtractSource,
 	useGetSource,
 } from "src/api/source/source"
-import aiLoadingSvg from "src/assets/icons/ai-loading.svg"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useSocketHandler } from "src/hooks/useSocketHandler"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
@@ -23,8 +28,10 @@ import { PrimaryButton } from "../shared/PrimaryButton"
 import { DataTable } from "../ui/data-table"
 import AIExtractionAlert from "./AIExtractionAlert"
 import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
+import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
 import columns, { type NewTaskRow, type TaskTableMeta } from "./TasksColumns"
+import { TasksTableBackButton, TasksTableFooter } from "./TasksTableFooter"
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -47,6 +54,20 @@ interface CreateTasksTableProps {
 	isLoading?: boolean
 	sourceId?: number
 	sourceTags?: string[]
+	/** Rows to start from, such as tasks extracted outside this table. */
+	initialRows?: NewTaskRow[]
+	backLabel?: string
+	/** Rendered above the table, such as an extraction alert. */
+	topSlot?: ReactNode
+	/** Wraps the back button, such as in a confirm popover anchored to it. */
+	renderBack?: (button: ReactElement) => ReactNode
+	onFilledCountChange?: (count: number) => void
+}
+
+const DEFAULT_BACK_LABEL = "חזור"
+
+function renderAsIs(button: ReactElement) {
+	return button
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -58,6 +79,11 @@ function CreateTasksTable({
 	isLoading,
 	sourceId,
 	sourceTags = [],
+	initialRows,
+	backLabel = DEFAULT_BACK_LABEL,
+	topSlot,
+	renderBack = renderAsIs,
+	onFilledCountChange,
 }: CreateTasksTableProps) {
 	const {
 		workspace: { id: workspaceId },
@@ -179,7 +205,10 @@ function CreateTasksTable({
 		}
 	}, [source, extractionStatus, createEmptyRow, mapTaskDtoToRow])
 
-	const [rows, setRows] = useState<NewTaskRow[]>([createEmptyRow()])
+	const [rows, setRows] = useState<NewTaskRow[]>(() => [
+		...(initialRows ?? []),
+		createEmptyRow(),
+	])
 	const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
 
 	function removeExpandedRow(id: number) {
@@ -248,6 +277,10 @@ function CreateTasksTable({
 	}
 
 	const filledCount = rows.filter((r) => r.title.trim()).length
+
+	useEffect(() => {
+		onFilledCountChange?.(filledCount)
+	}, [filledCount, onFilledCountChange])
 	const hasAnyTask = filledCount > 0 || isLoading
 
 	const meta: TaskTableMeta = {
@@ -261,18 +294,9 @@ function CreateTasksTable({
 
 	return isExtracting ? (
 		<ExtractionWrapper data-testid={TEST_IDS.discussion.extracting}>
-			<LoaderContainer>
-				<LoaderImage src={aiLoadingSvg} alt="" />
-				<SpinnerRing />
-				<LoaderTitle>אנחנו מחלצים את ההנחיות</LoaderTitle>
-				<LoaderSubtext>
-					התהליך עשוי לקחת כמה דקות,
-					<br />
-					נא לא לסגור את החלונית
-				</LoaderSubtext>
-			</LoaderContainer>
+			<ExtractionLoader />
 
-			<FooterRow>
+			<TasksTableFooter>
 				<PrimaryButton
 					data-testid={TEST_IDS.discussion.save}
 					onClick={handleSave}
@@ -280,10 +304,11 @@ function CreateTasksTable({
 					title="שמור"
 					width={123}
 				/>
-			</FooterRow>
+			</TasksTableFooter>
 		</ExtractionWrapper>
 	) : (
 		<TableWrapper data-testid={TEST_IDS.discussion.tasksTable}>
+			{topSlot}
 			{finalStatus !== null && !alertDismissed && (
 				<AIExtractionAlert
 					status={finalStatus}
@@ -316,7 +341,7 @@ function CreateTasksTable({
 				/>
 			</TableOuterContainer>
 
-			<FooterRow>
+			<TasksTableFooter>
 				<PrimaryButton
 					data-testid={TEST_IDS.discussion.save}
 					onClick={handleSave}
@@ -325,22 +350,22 @@ function CreateTasksTable({
 					width={123}
 					loading={isLoading}
 				/>
-				<BackButton data-testid={TEST_IDS.discussion.back} onClick={onBack}>
-					חזור
-				</BackButton>
-			</FooterRow>
+				{renderBack(
+					<TasksTableBackButton
+						data-testid={TEST_IDS.discussion.back}
+						onClick={onBack}
+					>
+						{backLabel}
+					</TasksTableBackButton>,
+				)}
+			</TasksTableFooter>
 		</TableWrapper>
 	)
 }
 
 export default CreateTasksTable
 
-// ─── Loader Styled Components ────────────────────────────────────────────────
-
-const spin = keyframes`
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-`
+// ─── Extraction Styled Components ────────────────────────────────────────────
 
 const ExtractionWrapper = styled.div`
   display: flex;
@@ -349,61 +374,6 @@ const ExtractionWrapper = styled.div`
   flex: 1;
   min-height: 0;
   justify-content: space-between;
-`
-
-const LoaderContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  gap: 16px;
-`
-
-const LoaderImage = styled.img`
-  width: 88px;
-  height: 100px;
-`
-
-const SpinnerRing = styled.div`
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(var(--purple-accent-rgb), 0) 0deg,
-    rgba(var(--purple-accent-rgb), 0.15) 60deg,
-    #6866ff 200deg,
-    #7604c8 310deg,
-    rgba(118, 4, 200, 0) 360deg
-  );
-  animation: ${spin} 1.1s linear infinite;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border-radius: 50%;
-    background: var(--background);
-  }
-`
-
-const LoaderTitle = styled.p`
-  font-size: var(--fs-lg);
-  font-weight: 500;
-  color: var(--foreground);
-  margin: 0;
-  text-align: center;
-`
-
-const LoaderSubtext = styled.p`
-  font-size: var(--fs-base);
-  font-weight: 400;
-  color: var(--text-color-2);
-  margin: 0;
-  text-align: center;
-  line-height: 24px;
 `
 
 // ─── Table Styled Components ────────────────────────────────────────────────
@@ -517,47 +487,4 @@ const TableOuterContainer = styled.div`
     }
   }
 }
-`
-
-// ─── Footer ─────────────────────────────────────────────────────────────────
-
-const FooterRow = styled.div`
-  direction: ltr;
-  display: flex;
-  margin-top: 16px;
-  align-items: center;
-  justify-content: space-between;
-  flex-shrink: 0;
-`
-
-const BackButton = styled.button`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 133px;
-  height: 40px;
-  border: 1px solid var(--Background-color-bg-text-active);
-  border-radius: 8px;
-  background: white;
-  color: var(--text-color-2);
-  font-size: var(--fs-base);
-  font-weight: 400;
-  line-height: 24px;
-  cursor: pointer;
-  white-space: nowrap;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: var(--shadow-inset);
-    pointer-events: none;
-  }
-
-  &:hover {
-    border-color: var(--button-color-hover);
-    color: var(--button-color-hover);
-  }
 `

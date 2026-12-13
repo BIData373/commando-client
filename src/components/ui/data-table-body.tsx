@@ -112,6 +112,11 @@ export function DataTableBody<TData extends RowData>({
     last: lastVirtualRow?.index ?? -1,
   }
 
+  // Nothing to show while empty: no placeholder row, so a header-only table stays compact
+  if (!rows.length && !isLoading && emptyState === null) {
+    return <TableBody />
+  }
+
   if (!rows.length) {
     return (
       <TableBody>
