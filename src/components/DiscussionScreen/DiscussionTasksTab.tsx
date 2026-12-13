@@ -2,7 +2,7 @@ import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { Outlet } from "@tanstack/react-router"
 import { values } from "lodash"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { PermissionType, type TaskRowDto } from "src/api/model"
 import {
 	getGetSourceQueryKey,
@@ -14,6 +14,7 @@ import {
 	DISCUSSION_COLUMN_ORDER,
 	NO_HIDDEN_COLUMNS,
 } from "src/functions/discussion-screen-utils"
+import { findExtractionAttachment } from "src/hooks/useDiscussionTaskExtraction"
 import { useDiscussionTasks } from "src/hooks/useDiscussionTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"
 import { useTaskArchive } from "src/hooks/useTaskArchive"
@@ -84,6 +85,14 @@ function DiscussionTasksContent({ sourceId }: DiscussionTasksContentProps) {
 	const statusList = values(statuses)
 	const hasActive = active.length > 0
 	const hasArchived = archived.length > 0
+
+	// An extraction left the discussion as a draft, such as after a refresh mid-extraction: pick it up
+	// biome-ignore lint/correctness/useExhaustiveDependencies: checked once per discussion, when it loads
+	useEffect(() => {
+		if (canManage && source && findExtractionAttachment(source)) {
+			setCreateTasksRequest({})
+		}
+	}, [source?.id])
 
 	function getPermissionType() {
 		return permissionType

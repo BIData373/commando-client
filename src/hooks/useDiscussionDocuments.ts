@@ -5,7 +5,6 @@ import {
 	MAX_DISCUSSION_DOCUMENTS,
 	sortDocumentsNewestFirst,
 } from "../functions/discussion-document-utils"
-import { useMockDocuments } from "../store/discussion-documents-mock"
 import {
 	type DocumentUpload,
 	useDiscussionDocumentsStore,
@@ -20,11 +19,9 @@ export interface DocumentGroupData {
 export function useDiscussionDocuments(sourceId: number) {
 	const { data: source, isLoading } = useGetSource({ id: sourceId })
 	const { uploads, pendingDeletionIds } = useDiscussionDocumentsStore()
-	// TEMPORARY: see discussion-documents-mock.ts
-	const mockDocuments = useMockDocuments(sourceId)
 
 	// TODO(product): files uploaded only for AI extraction are attachments too and are not filtered out yet
-	const documents = [...(source?.attachments ?? []), ...mockDocuments].filter(
+	const documents = (source?.attachments ?? []).filter(
 		({ id }) => !pendingDeletionIds.includes(id),
 	)
 	const sourceUploads = uploads.filter((upload) => upload.sourceId === sourceId)

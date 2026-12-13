@@ -2,11 +2,16 @@ import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { map } from "lodash"
 import { type ReactElement, useEffect, useState } from "react"
-import { type SourceWithTasksDto, TaskCreationType } from "src/api/model"
+import {
+	ExtractionStatus,
+	type SourceWithTasksDto,
+	TaskCreationType,
+} from "src/api/model"
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
 } from "src/api/source/source"
+import { useDeleteTask } from "src/api/task/task"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	CANCEL_LABEL,
@@ -16,7 +21,7 @@ import {
 	SAVE_LABEL,
 	TASKS_CREATED_MESSAGE,
 } from "src/functions/discussion-screen-utils"
-import { useMockTaskExtraction } from "src/hooks/useMockTaskExtraction"
+import { useDiscussionTaskExtraction } from "src/hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "src/hooks/useSaveTasks"
 import { invalidateQueries } from "src/query-client"
 import AIExtractionAlert from "../CreateTasksFromDiscussion/AIExtractionAlert"
@@ -35,36 +40,45 @@ import { Dialog } from "../ui/dialog"
 
 interface CreateDiscussionTasksModalProps {
 	source: SourceWithTasksDto
-	/** Given, the modal opens extracting tasks from it; the file itself is never kept. */
+	/** Given, the modal opens extracting tasks from it into the discussion. */
 	extractionFile?: File
 	onClose(): void
 }
 
-function resolveCreationType({ creationType, touched }: NewTaskRow) {
-	if (creationType !== TaskCreationType.AI) {
+function resolveCreationType({ taskId, touched }: NewTaskRow) {
+	if (taskId === undefined) {
 		return TaskCreationType.HUMAN
 	}
 
 	return touched ? TaskCreationType.AI_HUMAN : TaskCreationType.AI
 }
 
-/** Step 2 of "create tasks from a discussion", for a discussion that already exists. */
+/**
+ * Step 2 of "create tasks from a discussion", for a discussion that already exists.
+ * Opened for a discussion an earlier extraction left as a draft, it picks that extraction up.
+ */
 export function CreateDiscussionTasksModal({
 	source,
 	extractionFile,
 	onClose,
 }: CreateDiscussionTasksModalProps) {
 	const { id: sourceId, workspaceId } = source
-	const extraction = useMockTaskExtraction(workspaceId)
+	const extraction = useDiscussionTaskExtraction(source)
 	const [filledCount, setFilledCount] = useState(0)
 	const [isAlertDismissed, alertHandlers] = useDisclosure(false)
 	const [isLeaveConfirmOpen, leaveConfirmHandlers] = useDisclosure(false)
+	const [isClosing, closingHandlers] = useDisclosure(false)
 
 	const { saveTasks, isPending } = useSaveTasks(
 		workspaceId,
 		handleSaved,
 		TASKS_CREATED_MESSAGE,
 	)
+	const { mutate: deleteTask } = useDeleteTask({
+		mutation: { meta: { toast: { error: true } } },
+	})
+
+	const isExtractionFlow = extraction.attachmentId !== undefined
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: extraction starts once, for the file the modal opened with
 	useEffect(() => {
@@ -81,9 +95,12 @@ export function CreateDiscussionTasksModal({
 		onClose()
 	}
 
-	function handleSave(rows: NewTaskRow[]) {
+	async function handleSave(rows: NewTaskRow[]) {
+		await extraction.publish()
+
 		saveTasks(
 			rows.map((row) => ({
+				taskId: row.taskId,
 				title: row.title,
 				deadlineType: row.deadlineType,
 				dueDate: row.dueDate,
@@ -102,11 +119,23 @@ export function CreateDiscussionTasksModal({
 		)
 	}
 
+	// Removed rows the AI already created are deleted on the spot
+	function handleDeleteRow({ taskId }: NewTaskRow) {
+		if (taskId !== undefined) {
+			deleteTask({ pathParams: { id: taskId } })
+		}
+	}
+
+	async function closeAndDiscard() {
+		closingHandlers.open()
+		await extraction.discard()
+		onClose()
+	}
+
 	// Nothing to lose while extracting or with an empty table, so no question is asked
 	function handleCancel() {
-		if (extraction.isExtracting || filledCount === 0) {
-			extraction.cancel()
-			onClose()
+		if (extraction.isStarting || filledCount === 0) {
+			closeAndDiscard()
 			return
 		}
 
@@ -114,14 +143,14 @@ export function CreateDiscussionTasksModal({
 	}
 
 	function handleOpenChange(open: boolean) {
-		if (!open) {
+		if (!open && !isClosing) {
 			handleCancel()
 		}
 	}
 
-	function handleRetry() {
+	function handleRetryStart() {
 		alertHandlers.close()
-		extraction.retry()
+		extraction.retryStart()
 	}
 
 	function renderBackWithConfirm(button: ReactElement) {
@@ -131,7 +160,7 @@ export function CreateDiscussionTasksModal({
 				trigger={button}
 				open={isLeaveConfirmOpen}
 				onOpenChange={leaveConfirmHandlers.set}
-				onConfirm={onClose}
+				onConfirm={closeAndDiscard}
 				openManually
 				title={LEAVE_WITHOUT_SAVING.title}
 				description={LEAVE_WITHOUT_SAVING.text}
@@ -142,9 +171,6 @@ export function CreateDiscussionTasksModal({
 			/>
 		)
 	}
-
-	const showAlert =
-		extraction.status !== null && !extraction.isExtracting && !isAlertDismissed
 
 	return (
 		<Dialog open onOpenChange={handleOpenChange}>
@@ -158,7 +184,7 @@ export function CreateDiscussionTasksModal({
 						</DiscussionInfo>
 					</Header>
 
-					{extraction.isExtracting ? (
+					{extraction.isStarting || isClosing ? (
 						<ExtractingPane>
 							<ExtractionLoader />
 							<TasksTableFooter>
@@ -166,6 +192,7 @@ export function CreateDiscussionTasksModal({
 								<TasksTableBackButton
 									data-testid={TEST_IDS.discussionScreen.createTasksCancel}
 									onClick={handleCancel}
+									disabled={isClosing}
 								>
 									{CANCEL_LABEL}
 								</TasksTableBackButton>
@@ -173,23 +200,27 @@ export function CreateDiscussionTasksModal({
 						</ExtractingPane>
 					) : (
 						<CreateTasksTable
-							// Remounts with the extracted rows once an extraction ends
-							key={extraction.status ?? "manual"}
-							initialRows={extraction.rows}
+							// Remounts to follow the extraction once one has started
+							key={extraction.attachmentId ?? "manual"}
+							sourceId={isExtractionFlow ? sourceId : undefined}
+							extractionAttachmentId={extraction.attachmentId}
+							alertCopy={EXTRACTION_ALERT_COPY}
+							canGoBackWhileExtracting
 							sourceTags={map(source.tags, "name")}
 							isLoading={isPending}
 							backLabel={CANCEL_LABEL}
 							onBack={handleCancel}
 							onSave={handleSave}
+							onDeleteRow={handleDeleteRow}
 							onFilledCountChange={setFilledCount}
 							renderBack={renderBackWithConfirm}
 							topSlot={
-								showAlert &&
-								extraction.status && (
+								extraction.hasStartFailed &&
+								!isAlertDismissed && (
 									<AIExtractionAlert
-										status={extraction.status}
-										count={extraction.rows.length}
-										onRetry={handleRetry}
+										status={ExtractionStatus.BACKEND_ERROR}
+										count={0}
+										onRetry={handleRetryStart}
 										onDismiss={alertHandlers.open}
 										copy={EXTRACTION_ALERT_COPY}
 									/>

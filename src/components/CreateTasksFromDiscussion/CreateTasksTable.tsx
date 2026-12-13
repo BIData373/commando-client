@@ -26,7 +26,9 @@ import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { invalidateQueries } from "src/query-client"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { DataTable } from "../ui/data-table"
-import AIExtractionAlert from "./AIExtractionAlert"
+import AIExtractionAlert, {
+	type AIExtractionAlertCopy,
+} from "./AIExtractionAlert"
 import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
 import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
@@ -53,6 +55,11 @@ interface CreateTasksTableProps {
 	onBack: () => void
 	isLoading?: boolean
 	sourceId?: number
+	/** The attachment being extracted; without it, the source's first attachment. */
+	extractionAttachmentId?: number
+	alertCopy?: AIExtractionAlertCopy
+	/** Shows the back button under the extraction loader too. */
+	canGoBackWhileExtracting?: boolean
 	sourceTags?: string[]
 	/** Rows to start from, such as tasks extracted outside this table. */
 	initialRows?: NewTaskRow[]
@@ -78,6 +85,9 @@ function CreateTasksTable({
 	onBack,
 	isLoading,
 	sourceId,
+	extractionAttachmentId,
+	alertCopy,
+	canGoBackWhileExtracting,
 	sourceTags = [],
 	initialRows,
 	backLabel = DEFAULT_BACK_LABEL,
@@ -103,8 +113,10 @@ function CreateTasksTable({
 	const { mutateAsync: extractSource, isPending: isRetrying } =
 		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
 
-	// TODO(multi-attachments): assumes the first attachment is the extracted one
-	const extractionAttachment = source?.attachments[0]
+	// TODO(multi-attachments): without an id, assumes the first attachment is the extracted one
+	const extractionAttachment =
+		source?.attachments.find(({ id }) => id === extractionAttachmentId) ??
+		source?.attachments[0]
 	const extractionStatus = extractionAttachment?.extractionStatus ?? null
 
 	const isExtracting =
@@ -283,6 +295,15 @@ function CreateTasksTable({
 	}, [filledCount, onFilledCountChange])
 	const hasAnyTask = filledCount > 0 || isLoading
 
+	const backButton = renderBack(
+		<TasksTableBackButton
+			data-testid={TEST_IDS.discussion.back}
+			onClick={onBack}
+		>
+			{backLabel}
+		</TasksTableBackButton>,
+	)
+
 	const meta: TaskTableMeta = {
 		updateRow,
 		expandedRows,
@@ -304,6 +325,7 @@ function CreateTasksTable({
 					title="שמור"
 					width={123}
 				/>
+				{canGoBackWhileExtracting && backButton}
 			</TasksTableFooter>
 		</ExtractionWrapper>
 	) : (
@@ -316,6 +338,7 @@ function CreateTasksTable({
 					onRetry={handleRetry}
 					isRetrying={isRetrying}
 					onDismiss={dismissAlert}
+					copy={alertCopy}
 				/>
 			)}
 
@@ -350,14 +373,7 @@ function CreateTasksTable({
 					width={123}
 					loading={isLoading}
 				/>
-				{renderBack(
-					<TasksTableBackButton
-						data-testid={TEST_IDS.discussion.back}
-						onClick={onBack}
-					>
-						{backLabel}
-					</TasksTableBackButton>,
-				)}
+				{backButton}
 			</TasksTableFooter>
 		</TableWrapper>
 	)

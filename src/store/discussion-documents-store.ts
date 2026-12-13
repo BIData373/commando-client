@@ -12,13 +12,6 @@ import { DOCUMENT_DELETED_MESSAGE } from "../functions/discussion-document-utils
 import { UNDO_LABEL } from "../functions/toast-messages"
 import { queryClient } from "../query-client"
 import { generateUuid } from "../utils/uuid-utils"
-import {
-	isMockDocument,
-	MOCK_DISCUSSION_DOCUMENTS,
-	mockDeleteDocument,
-	mockMoveDocument,
-	mockUpload,
-} from "./discussion-documents-mock"
 
 // Module-level on purpose: uploads and pending deletions must outlive the screen,
 // so leaving the documents tab does not stop an upload or cancel a deletion.
@@ -135,19 +128,6 @@ async function runUpload({
 	uploadControllers.set(id, controller)
 
 	try {
-		// TEMPORARY: see discussion-documents-mock.ts
-		if (MOCK_DISCUSSION_DOCUMENTS) {
-			await mockUpload({
-				sourceId,
-				file,
-				visibleToAssignees,
-				onProgress: (progress) => updateUpload(id, { progress }),
-				signal: controller.signal,
-			})
-			removeUpload(id)
-			return
-		}
-
 		const created = await createSourceAttachment(
 			{ sourceId, attachment: file, visibleToAssignees },
 			{
@@ -235,12 +215,6 @@ export async function moveDocument({
 	sourceId,
 	visibleToAssignees,
 }: SourceAttachmentDto) {
-	// TEMPORARY: see discussion-documents-mock.ts
-	if (isMockDocument(id)) {
-		mockMoveDocument(id)
-		return
-	}
-
 	setVisibility(sourceId, id, !visibleToAssignees)
 
 	try {
@@ -258,13 +232,6 @@ export async function moveDocument({
 
 // FIX: the failure toast is specced (8ו) but not designed yet; a failure brings the file back silently
 async function commitDeletion({ id, sourceId }: SourceAttachmentDto) {
-	// TEMPORARY: see discussion-documents-mock.ts
-	if (isMockDocument(id)) {
-		mockDeleteDocument(id)
-		setPendingDeletion(id, false)
-		return
-	}
-
 	try {
 		await deleteSourceAttachment({ id })
 		updateCachedAttachments(sourceId, (attachments) =>
