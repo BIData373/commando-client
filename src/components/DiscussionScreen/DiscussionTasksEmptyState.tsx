@@ -47,21 +47,27 @@ export function DiscussionTasksEmptyState({
 
 			{canManage && (
 				<Actions>
-					<CreateButton
-						data-testid={TEST_IDS.discussionScreen.createTasks}
-						label={CREATE_TASKS_LABEL}
-						onClick={onCreate}
-					/>
+					<ButtonCell>
+						<CreateButton
+							data-testid={TEST_IDS.discussionScreen.createTasks}
+							label={CREATE_TASKS_LABEL}
+							onClick={onCreate}
+						/>
+					</ButtonCell>
 					<OrLabel>{OR_LABEL}</OrLabel>
-					<GradientGhostButton
-						testId={TEST_IDS.discussionScreen.extractTasks}
-						onClick={handleExtractClick}
-					>
-						<ExtractLabel>
-							<Sparkles size={16} />
-							{EXTRACT_TASKS_LABEL}
-						</ExtractLabel>
-					</GradientGhostButton>
+					<ButtonCell>
+						<GradientGhostButton
+							testId={TEST_IDS.discussionScreen.extractTasks}
+							onClick={handleExtractClick}
+						>
+							<ExtractLabel>
+								<IconColor>
+									<Sparkles size={16} />
+								</IconColor>
+								{EXTRACT_TASKS_LABEL}
+							</ExtractLabel>
+						</GradientGhostButton>
+					</ButtonCell>
 					<HiddenInput
 						ref={fileInputRef}
 						type="file"
@@ -93,10 +99,22 @@ const Title = styled.span`
   color: var(--text-color-2);
 `
 
+// Equal side columns keep both buttons the same width and "or" centered under the title
 const Actions = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
+`
+
+const ButtonCell = styled.div`
+  display: flex;
+
+  & > button {
+    flex: 1;
+    height: 40px;
+    padding-block: 0;
+  }
 `
 
 const OrLabel = styled.span`
@@ -108,6 +126,12 @@ const ExtractLabel = styled.span`
   display: inline-flex;
   align-items: center;
   gap: 8px;
+`
+
+// GradientText paints its content with a transparent color, so the icon gets a real one
+const IconColor = styled.span`
+  display: inline-flex;
+  color: rgb(var(--purple-accent-rgb));
 `
 
 const HiddenInput = styled.input`
