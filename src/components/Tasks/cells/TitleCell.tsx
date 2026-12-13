@@ -43,6 +43,7 @@ export function TitleCell<TTask extends TaskRowDto, TValue>({
 			ref={cellRef}
 			$expanded={titleExpanded}
 			data-cell-wrapped={isWrapped ? "" : undefined}
+			data-flagged={String(flagged)}
 		>
 			{flagged && <FlagIcon />}
 			<TitleText
