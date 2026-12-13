@@ -1,6 +1,9 @@
 export const IS_DEV = import.meta.env.VITE_ENVIRONMENT === "development"
 
 export const USE_MOCK_API = import.meta.env.VITE_USE_MOCK_API === "true"
+// TEMPORARY: see src/store/discussion-documents-mock.ts
+export const MOCK_DISCUSSION_DOCUMENTS =
+	import.meta.env.VITE_MOCK_DISCUSSION_DOCUMENTS === "true"
 export const USE_SSO = import.meta.env.VITE_USE_SSO === "true"
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL

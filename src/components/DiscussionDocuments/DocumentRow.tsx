@@ -4,6 +4,10 @@ import { TEST_IDS } from "../../consts/test-ids"
 import { DOWNLOAD_LABEL } from "../../functions/discussion-document-utils"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { useOpenDocument } from "../../hooks/useOpenDocument"
+import {
+	isMockDocument,
+	mockDownloadDocument,
+} from "../../store/discussion-documents-mock"
 import { DocumentActionsMenu } from "./DocumentActionsMenu"
 import { DocumentDetails } from "./DocumentDetails"
 import { DocumentIconButton } from "./DocumentIconButton"
@@ -24,6 +28,12 @@ export function DocumentRow({ document, canManage }: DocumentRowProps) {
 
 	// FIX: the download failure toast is specced (8ה) but not designed yet
 	function handleDownload() {
+		// TEMPORARY: see discussion-documents-mock.ts
+		if (isMockDocument(document.id)) {
+			mockDownloadDocument(document.id)
+			return
+		}
+
 		download(document)
 	}
 
