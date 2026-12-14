@@ -1,38 +1,25 @@
 import styled from "@emotion/styled"
-import {
-	formatFileSize,
-	formatUploadDate,
-} from "../../functions/discussion-document-format"
-import { getDocumentTypeLabel } from "../../functions/document-kind-utils"
-import { useAttachmentSize } from "../../hooks/useAttachmentSize"
+import type { SourceAttachmentDto } from "../../api/model"
+import { formatUploadDate } from "../../functions/discussion-document-copy"
+import { getDocumentTypeLabel } from "../../functions/file-utils"
 
 interface DocumentDetailsProps {
-	attachmentId: number
-	fileName: string
-	createdAt: Date | string
+	document: Pick<SourceAttachmentDto, "name" | "createdAt">
 	className?: string
 }
 
-/** "Type • size • upload date", one span each so mixed Hebrew/English never reorders. */
+/** "Type • upload date", one span each so mixed Hebrew/English never reorders. */
 export function DocumentDetails({
-	attachmentId,
-	fileName,
-	createdAt,
+	document: { name, createdAt },
 	className,
 }: DocumentDetailsProps) {
-	const size = useAttachmentSize(attachmentId)
-
-	// The size joins once read, so no placeholder flashes while it loads
-	const parts = [
-		getDocumentTypeLabel(fileName),
-		...(size === undefined ? [] : [formatFileSize(size)]),
-		formatUploadDate(createdAt),
-	]
+	// FIX Show the size (formatFileSize) once the server stores it on upload and returns it in SourceAttachmentDto
+	const parts = [getDocumentTypeLabel(name), formatUploadDate(createdAt)]
 
 	return (
 		<Details className={className}>
 			{parts.map((part, index) => (
-				<Part key={`${index}-${part}`}>
+				<Part key={part}>
 					{index > 0 && <Separator>•</Separator>}
 					<bdi>{part}</bdi>
 				</Part>

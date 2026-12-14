@@ -2,7 +2,7 @@ import { orderBy } from "lodash"
 import type { SourceAttachmentDto } from "../api/model"
 import { useGetSource } from "../api/source/source"
 import { MAX_DISCUSSION_DOCUMENTS } from "../functions/discussion-document-copy"
-import { sortDocumentsNewestFirst } from "../functions/discussion-document-format"
+import { sortDocumentsNewestFirst } from "../functions/discussion-documents"
 import {
 	type DocumentUpload,
 	useDiscussionDocumentsStore,

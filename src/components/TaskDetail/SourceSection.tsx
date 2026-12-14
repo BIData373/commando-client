@@ -1,18 +1,15 @@
 import styled from "@emotion/styled"
 import { ArrowLeft, Paperclip } from "lucide-react"
+import type { SourceAttachmentDto, SourceDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
-import {
-	type DiscussionDocument,
-	formatDocumentsCount,
-	type SourceWithDocuments,
-} from "src/functions/discussion-documents"
+import { formatDocumentsCount } from "src/functions/discussion-documents"
 import { useOpenDocument } from "src/hooks/useOpenDocument"
 import { formatDateMonthYear } from "src/utils/time-format"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 
 interface SourceSectionProps {
-	source: SourceWithDocuments
-	documents: DiscussionDocument[]
+	source: Pick<SourceDto, "name" | "date">
+	documents: SourceAttachmentDto[]
 	onNavigateToDiscussion?(): void
 }
 

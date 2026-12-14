@@ -29,20 +29,7 @@ const EXTENSIONS_BY_KIND: Record<Exclude<DocumentKind, "OTHER">, string[]> = {
 	CODE: ["js", "html", "css"],
 }
 
-export const DOCUMENT_KIND_LABEL: Record<DocumentKind, string> = {
-	PDF: "מסמך PDF",
-	WORD: "מסמך Word",
-	SPREADSHEET: "גיליון אלקטרוני",
-	PRESENTATION: "מצגת",
-	TEXT: "קובץ טקסט",
-	IMAGE: "תמונה",
-	VIDEO: "וידאו",
-	AUDIO: "שמע",
-	ARCHIVE: "קובץ דחוס",
-	EMAIL: "הודעת דוא״ל",
-	CODE: "קובץ קוד",
-	OTHER: "קובץ אחר",
-}
+const NO_EXTENSION_LABEL = "קובץ אחר"
 
 /**
  * The files the browser renders by itself, with the type to render them as. The type comes from
@@ -62,6 +49,11 @@ const PREVIEW_MIME_TYPE_BY_EXTENSION: Record<string, string> = {
 	wav: "audio/wav",
 }
 
+const BYTES_IN_KB = 1024
+const SIZE_PRECISION = 10
+const SIZE_UNITS = ["B", "KB", "MB", "GB"]
+
+/** Lower case, without the dot; empty when the name has none. */
 export function getFileExtension(fileName: string): string {
 	const dotIndex = fileName.lastIndexOf(".")
 
@@ -87,11 +79,24 @@ export function isBrowserPreviewable(fileName: string): boolean {
 	return getPreviewMimeType(fileName) !== undefined
 }
 
-/** The short type shown in the file row, e.g. "PDF" or "DOCX". */
+/** The short type shown next to a file, e.g. "PDF" or "DOCX". */
 export function getDocumentTypeLabel(fileName: string): string {
-	const extension = getFileExtension(fileName)
+	return getFileExtension(fileName).toUpperCase() || NO_EXTENSION_LABEL
+}
 
-	return extension
-		? extension.toUpperCase()
-		: DOCUMENT_KIND_LABEL[DocumentKind.OTHER]
+export function formatFileSize(bytes: number): string {
+	let value = bytes
+	let unitIndex = 0
+
+	while (value >= BYTES_IN_KB && unitIndex < SIZE_UNITS.length - 1) {
+		value /= BYTES_IN_KB
+		unitIndex++
+	}
+
+	const rounded =
+		unitIndex === 0
+			? value
+			: Math.round(value * SIZE_PRECISION) / SIZE_PRECISION
+
+	return `${rounded} ${SIZE_UNITS[unitIndex]}`
 }

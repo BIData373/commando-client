@@ -2,7 +2,7 @@ import styled from "@emotion/styled"
 import { useEffect, useState } from "react"
 import type { SourceAttachmentDto } from "../../api/model"
 import { useDownloadSourceAttachment } from "../../api/source-attachment/source-attachment"
-import { getPreviewMimeType } from "../../functions/document-kind-utils"
+import { getPreviewMimeType } from "../../functions/file-utils"
 import { LoadingSpinner } from "../shared/LoadingSpinner"
 import { NoPreviewDocument } from "./NoPreviewDocument"
 
@@ -37,7 +37,7 @@ export function DocumentViewer({ document }: DocumentViewerProps) {
 	}, [file, document.name])
 
 	if (isError) {
-		return <NoPreviewDocument documentId={document.id} />
+		return <NoPreviewDocument document={document} />
 	}
 
 	if (!fileUrl) {

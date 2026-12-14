@@ -9,6 +9,7 @@ import {
 import type { SourceAttachmentDto } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
+	DELETE_DOCUMENT_DIALOG,
 	DELETE_DOCUMENT_LABEL,
 	DOCUMENT_ACTIONS_LABEL,
 	DOCUMENT_GROUP_COPY,
@@ -19,6 +20,7 @@ import {
 	deleteDocumentWithUndo,
 	moveDocument,
 } from "../../store/discussion-documents-store"
+import { ConfirmDeleteDialog } from "../shared/ConfirmDeleteDialog"
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,7 +28,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "../ui/dropdown-menu"
-import { DeleteDocumentDialog } from "./DeleteDocumentDialog"
 import { DocumentIconButton } from "./DocumentIconButton"
 
 interface DocumentActionsMenuProps {
@@ -46,7 +47,9 @@ export function DocumentActionsMenu({
 		moveDocument(document)
 	}
 
+	// Closes first: the deletion itself runs later, behind the undo toast
 	function handleDelete() {
+		deleteHandlers.close()
 		deleteDocumentWithUndo(document)
 	}
 
@@ -89,7 +92,16 @@ export function DocumentActionsMenu({
 			</DropdownMenu>
 
 			{isDeleteOpen && (
-				<DeleteDocumentDialog
+				<ConfirmDeleteDialog
+					title={DELETE_DOCUMENT_DIALOG.title}
+					text={DELETE_DOCUMENT_DIALOG.text}
+					confirmLabel={DELETE_DOCUMENT_DIALOG.confirm}
+					cancelLabel={DELETE_DOCUMENT_DIALOG.cancel}
+					testIds={{
+						dialog: TEST_IDS.discussionDocuments.deleteDialog,
+						confirm: TEST_IDS.discussionDocuments.deleteConfirm,
+						cancel: TEST_IDS.discussionDocuments.deleteCancel,
+					}}
 					onConfirm={handleDelete}
 					onClose={deleteHandlers.close}
 				/>

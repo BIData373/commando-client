@@ -3,9 +3,9 @@ import { AlertCircle, X } from "lucide-react"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
 	CLOSE_LABEL,
+	formatLimitExceededMessage,
 	LIMIT_EXCEEDED_TITLE,
 } from "../../functions/discussion-document-copy"
-import { formatLimitExceededMessage } from "../../functions/discussion-document-format"
 
 interface LimitExceededAlertProps {
 	existingCount: number

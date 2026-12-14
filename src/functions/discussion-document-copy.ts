@@ -1,6 +1,7 @@
+import { formatDateMonthYear } from "../utils/time-format"
+
 export const MAX_DISCUSSION_DOCUMENTS = 15
 
-export const DOCUMENTS_TAB_TITLE = "מסמכים מהדיון"
 export const UPLOAD_DOCUMENT_LABEL = "העלה מסמך"
 export const DROP_FILES_HINT = "אפשר לגרור קבצים לכאן"
 export const UPLOADING_LABEL = "מעלה…"
@@ -54,4 +55,17 @@ export const DOCUMENT_GROUP_COPY: Record<
 
 export function getGroupKey(visibleToAssignees: boolean) {
 	return visibleToAssignees ? "distribution" : "internal"
+}
+
+export function formatUploadDate(createdAt: Date | string): string {
+	return `הועלה ב־${formatDateMonthYear(new Date(createdAt))}`
+}
+
+export function formatLimitExceededMessage(
+	existingCount: number,
+	selectedCount: number,
+): string {
+	const remaining = Math.max(0, MAX_DISCUSSION_DOCUMENTS - existingCount)
+
+	return `בדיון יש כבר ${existingCount} קבצים, ובחרתם ${selectedCount}, ולכן לא הועלה אף קובץ. אפשר להוסיף עוד ${remaining}. בחרו עד ${remaining} קבצים ונסו שוב.`
 }

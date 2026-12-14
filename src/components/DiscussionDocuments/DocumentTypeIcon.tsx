@@ -13,10 +13,7 @@ import {
 	Mail,
 	Presentation,
 } from "lucide-react"
-import {
-	type DocumentKind,
-	getDocumentKind,
-} from "../../functions/document-kind-utils"
+import { type DocumentKind, getDocumentKind } from "../../functions/file-utils"
 
 interface DocumentKindStyle {
 	icon: LucideIcon

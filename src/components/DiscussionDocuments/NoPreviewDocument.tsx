@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import { Download } from "lucide-react"
-import { useGetSourceAttachment } from "../../api/source-attachment/source-attachment"
+import type { SourceAttachmentDto } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
 	DOWNLOAD_LABEL,
@@ -12,31 +12,22 @@ import { DocumentDetails } from "./DocumentDetails"
 import { DocumentTypeIcon } from "./DocumentTypeIcon"
 
 interface NoPreviewDocumentProps {
-	documentId: number
+	document: SourceAttachmentDto
 }
 
 /** Same page for every role: manager, viewer and assignee. Download is its only action. */
-export function NoPreviewDocument({ documentId }: NoPreviewDocumentProps) {
-	const { data: document } = useGetSourceAttachment({ id: documentId })
+export function NoPreviewDocument({ document }: NoPreviewDocumentProps) {
 	const { download, isDownloading } = useAttachmentDownload()
 
 	function handleDownload() {
 		download(document)
 	}
 
-	if (!document) {
-		return null
-	}
-
 	return (
 		<Page data-testid={TEST_IDS.discussionDocuments.noPreviewPage}>
 			<DocumentTypeIcon fileName={document.name} size={48} />
 			<Name dir="auto">{document.name}</Name>
-			<CenteredDetails
-				attachmentId={document.id}
-				fileName={document.name}
-				createdAt={document.createdAt}
-			/>
+			<CenteredDetails document={document} />
 			<Message>{NO_PREVIEW_MESSAGE}</Message>
 			<PrimaryButton
 				data-testid={TEST_IDS.discussionDocuments.noPreviewDownload}

@@ -8,6 +8,7 @@ import {
 	EXTRACTION_FILE_EXTENSIONS,
 	EXTRACTION_FILE_MIME_TYPES,
 } from "src/functions/extraction-file-utils"
+import { getFileExtension } from "src/functions/file-utils"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { SpinIcon } from "../shared/SpinIcon"
 
@@ -42,7 +43,7 @@ function FileUploadField({
 	}
 
 	function validateFile(f: File): string | null {
-		const ext = "." + f.name.split(".").pop()?.toLowerCase()
+		const ext = `.${getFileExtension(f.name)}`
 		if (
 			!EXTRACTION_FILE_EXTENSIONS.includes(ext) &&
 			!EXTRACTION_FILE_MIME_TYPES.includes(f.type)
