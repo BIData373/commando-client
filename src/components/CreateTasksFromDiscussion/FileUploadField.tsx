@@ -3,6 +3,11 @@ import { FileText, Inbox, Trash2 } from "lucide-react"
 import { useRef, useState } from "react"
 import type { SourceAttachmentDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
+import {
+	EXTRACTION_FILE_ACCEPT,
+	EXTRACTION_FILE_EXTENSIONS,
+	EXTRACTION_FILE_MIME_TYPES,
+} from "src/functions/extraction-file-utils"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { SpinIcon } from "../shared/SpinIcon"
 
@@ -16,12 +21,6 @@ interface FileUploadFieldProps {
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
-const ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx"]
-const ALLOWED_MIME_TYPES = [
-	"application/pdf",
-	"application/msword",
-	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-]
 const MAX_FILE_SIZE = 30 * 1024 * 1024
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -45,8 +44,8 @@ function FileUploadField({
 	function validateFile(f: File): string | null {
 		const ext = "." + f.name.split(".").pop()?.toLowerCase()
 		if (
-			!ALLOWED_EXTENSIONS.includes(ext) &&
-			!ALLOWED_MIME_TYPES.includes(f.type)
+			!EXTRACTION_FILE_EXTENSIONS.includes(ext) &&
+			!EXTRACTION_FILE_MIME_TYPES.includes(f.type)
 		) {
 			return "ניתן להעלות קבצי Word או PDF בלבד"
 		}
@@ -168,7 +167,7 @@ function FileUploadField({
 				data-testid={TEST_IDS.discussion.fileInput}
 				ref={fileInputRef}
 				type="file"
-				accept=".pdf,.doc,.docx"
+				accept={EXTRACTION_FILE_ACCEPT}
 				onChange={handleFileInputChange}
 			/>
 		</FileUploadSection>

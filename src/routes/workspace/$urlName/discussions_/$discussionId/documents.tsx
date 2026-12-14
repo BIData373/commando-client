@@ -1,10 +1,6 @@
-import styled from "@emotion/styled"
 import { createFileRoute } from "@tanstack/react-router"
-import { DiscussionDocumentsTab } from "../../../../../components/DiscussionDocuments/DiscussionDocumentsTab"
-import { WorkspaceTabs } from "../../../../../components/WorkspaceTabs"
+import { DiscussionDocumentsTab } from "src/components/DiscussionDocuments/DiscussionDocumentsTab"
 
-// TEMPORARY: a standalone page until the discussion screen (header + tabs) exists.
-// `discussions_` keeps it out of the discussions list layout.
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions_/$discussionId/documents",
 )({
@@ -14,16 +10,5 @@ export const Route = createFileRoute(
 function DiscussionDocumentsPage() {
 	const { discussionId } = Route.useParams()
 
-	return (
-		<>
-			<WorkspaceTabs />
-			<Page>
-				<DiscussionDocumentsTab sourceId={Number(discussionId)} />
-			</Page>
-		</>
-	)
+	return <DiscussionDocumentsTab sourceId={Number(discussionId)} />
 }
-
-const Page = styled.div`
-  padding-block: 24px;
-`

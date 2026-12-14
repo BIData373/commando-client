@@ -11,7 +11,6 @@ export function useOpenDiscussion() {
 		navigate({
 			to: "/workspace/$urlName/discussions/$discussionId",
 			params: { urlName, discussionId: String(discussionId) },
-			search: (prev) => prev,
 		})
 	}
 

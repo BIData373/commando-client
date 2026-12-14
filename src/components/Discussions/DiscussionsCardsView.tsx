@@ -17,7 +17,10 @@ export function DiscussionsCardsView({
 	search,
 }: DiscussionsCardsViewProps) {
 	return (
-		<ScrollArea data-testid={TEST_IDS.discussions.cardsView}>
+		<ScrollArea
+			data-scroll-restoration-id="discussions-cards"
+			data-testid={TEST_IDS.discussions.cardsView}
+		>
 			<Groups>
 				{groups.map((group) => (
 					<DiscussionsCardsGroup

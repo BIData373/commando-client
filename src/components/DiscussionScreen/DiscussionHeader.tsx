@@ -1,0 +1,180 @@
+import styled from "@emotion/styled"
+import { map, sum } from "lodash"
+import { Pencil } from "lucide-react"
+import type { SourceWithTasksDto } from "src/api/model"
+import { TEST_IDS } from "src/consts/test-ids"
+import {
+	EDIT_DISCUSSION_DETAILS_LABEL,
+	formatTasksTotal,
+} from "src/functions/discussion-screen-utils"
+import { mapTasksCounts } from "src/functions/status-counts"
+import { DiscussionActionsMenu } from "../Discussions/DiscussionActionsMenu"
+import { formatDiscussionDate } from "../Discussions/filter-discussions"
+import { TagsRow } from "../shared/TagsRow"
+import { TaskStatusSummary } from "../shared/TaskStatusSummary"
+import { DiscussionBackButton } from "./DiscussionBackButton"
+
+interface DiscussionHeaderProps {
+	source: SourceWithTasksDto
+	canManage: boolean
+	onBack(): void
+	onEdit(): void
+	onDeleted(): void
+}
+
+export function DiscussionHeader({
+	source,
+	canManage,
+	onBack,
+	onEdit,
+	onDeleted,
+}: DiscussionHeaderProps) {
+	// Counted per task, archived included, the same numbers as the discussion card
+	const statusCounts = mapTasksCounts(source.taskCounts)
+	const totalTasks = sum(map(statusCounts, "count"))
+	const hasTags = source.tags.length > 0
+	const date = formatDiscussionDate(source)
+
+	return (
+		<Root>
+			<DiscussionBackButton onClick={onBack} />
+
+			<TitleRow>
+				<Title>
+					<Name data-testid={TEST_IDS.discussionScreen.name} dir="auto">
+						{source.name}
+					</Name>
+					{date && (
+						<DateLabel data-testid={TEST_IDS.discussionScreen.date}>
+							{date}
+						</DateLabel>
+					)}
+				</Title>
+
+				{canManage && (
+					<Actions>
+						<EditButton
+							type="button"
+							data-testid={TEST_IDS.discussionScreen.editDetails}
+							onClick={onEdit}
+						>
+							<Pencil size={16} />
+							{EDIT_DISCUSSION_DETAILS_LABEL}
+						</EditButton>
+						<DiscussionActionsMenu
+							sourceId={source.id}
+							hasDocuments={source.attachments.length > 0}
+							onDeleted={onDeleted}
+						/>
+					</Actions>
+				)}
+			</TitleRow>
+
+			{(hasTags || totalTasks > 0) && (
+				<MetaRow>
+					{hasTags && (
+						<div data-testid={TEST_IDS.discussionScreen.tags}>
+							<TagsRow allTags={source.tags} />
+						</div>
+					)}
+					{hasTags && totalTasks > 0 && <Separator />}
+					{totalTasks > 0 && (
+						<Kpi>
+							<KpiTotal>{formatTasksTotal(totalTasks)}</KpiTotal>
+							<TaskStatusSummary
+								data-testid={TEST_IDS.discussionScreen.statusSummary}
+								statusCounts={statusCounts}
+							/>
+						</Kpi>
+					)}
+				</MetaRow>
+			)}
+		</Root>
+	)
+}
+
+const Root = styled.header`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`
+
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+`
+
+const Title = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+`
+
+const Name = styled.h1`
+  margin: 0;
+  font-size: var(--fs-heading-2);
+  font-weight: 600;
+  color: var(--text-color-2);
+  overflow-wrap: anywhere;
+`
+
+const DateLabel = styled.span`
+  font-size: var(--fs-lg);
+  color: var(--text-color);
+  white-space: nowrap;
+`
+
+const Actions = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+`
+
+const EditButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-inline: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text-color-2);
+  font-size: var(--fs-btn);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--button-hover);
+  }
+`
+
+const MetaRow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+`
+
+const Separator = styled.span`
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+`
+
+const Kpi = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 16px;
+`
+
+const KpiTotal = styled.span`
+  font-size: var(--fs-btn);
+  font-weight: 600;
+  color: var(--text-color-2);
+  white-space: nowrap;
+`
