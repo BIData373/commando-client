@@ -16,13 +16,9 @@ import { DiscussionScreenTabs } from "./DiscussionScreenTabs"
 
 interface DiscussionScreenProps {
 	discussionId: string
-	onEdit(): void
 }
 
-export function DiscussionScreen({
-	discussionId,
-	onEdit,
-}: DiscussionScreenProps) {
+export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 	const sourceId = Number(discussionId)
 	const navigate = useNavigate()
 	const {
@@ -56,7 +52,6 @@ export function DiscussionScreen({
 						source={source}
 						canManage={canManage}
 						onBack={goBack}
-						onEdit={onEdit}
 						onDeleted={handleDeleted}
 					/>
 					<DiscussionScreenTabs

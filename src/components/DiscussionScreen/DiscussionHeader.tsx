@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { createLink, useMatch } from "@tanstack/react-router"
 import { map, sum } from "lodash"
 import { Pencil } from "lucide-react"
 import type { SourceWithTasksDto } from "src/api/model"
@@ -8,6 +9,7 @@ import {
 	formatTasksTotal,
 } from "src/functions/discussion-screen-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
+import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { DiscussionActionsMenu } from "../Discussions/DiscussionActionsMenu"
 import { formatDiscussionDate } from "../Discussions/filter-discussions"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
@@ -19,7 +21,6 @@ interface DiscussionHeaderProps {
 	source: SourceWithTasksDto
 	canManage: boolean
 	onBack(): void
-	onEdit(): void
 	onDeleted(): void
 }
 
@@ -27,9 +28,16 @@ export function DiscussionHeader({
 	source,
 	canManage,
 	onBack,
-	onEdit,
 	onDeleted,
 }: DiscussionHeaderProps) {
+	const {
+		workspace: { urlName },
+	} = useWorkspace()
+	// The edit modal is a child route of each tab, so it opens over whichever tab is showing
+	const isDocumentsTab = !!useMatch({
+		from: "/workspace/$urlName/discussions/$discussionId/documents",
+		shouldThrow: false,
+	})
 	// Counted per task, archived included, the same numbers as the discussion card
 	const statusCounts = mapTasksCounts(source.taskCounts)
 	const totalTasks = sum(map(statusCounts, "count"))
@@ -56,14 +64,18 @@ export function DiscussionHeader({
 
 				{canManage && (
 					<Actions>
-						<EditButton
-							type="button"
+						<EditLink
 							data-testid={TEST_IDS.discussionScreen.editDetails}
-							onClick={onEdit}
+							to={
+								isDocumentsTab
+									? "/workspace/$urlName/discussions/$discussionId/documents/edit"
+									: "/workspace/$urlName/discussions/$discussionId/tasks/edit"
+							}
+							params={{ urlName, discussionId: String(source.id) }}
 						>
 							<Pencil size={16} />
 							{EDIT_DISCUSSION_DETAILS_LABEL}
-						</EditButton>
+						</EditLink>
 						<DiscussionActionsMenu
 							sourceId={source.id}
 							hasDocuments={source.attachments.length > 0}
@@ -137,7 +149,7 @@ const Actions = styled.div`
   flex-shrink: 0;
 `
 
-const EditButton = styled.button`
+const EditAnchor = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -149,12 +161,15 @@ const EditButton = styled.button`
   color: var(--text-color-2);
   font-size: var(--fs-btn);
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 
   &:hover {
     background: var(--button-hover);
   }
 `
+
+const EditLink = createLink(EditAnchor)
 
 const MetaRow = styled.div`
   display: flex;
