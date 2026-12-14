@@ -168,6 +168,12 @@ Boolean UI state is exposed as `data-*` attributes that are present only when tr
 | `data-archived` | Personal archive view is shown | `personal.page` |
 | `data-unread` | Comment not yet viewed | `comments.comment` |
 | `data-step` | Current wizard step (value) | `discussion.modal`, `newWorkspace.modal`, `onboarding.modal` |
+| `data-loading` | Data is being fetched | `table.root` |
+| `data-pending` | A filter input changed and the table has not re-rendered yet (deferred search) | `table.root` |
+| `data-filtered` | Column filters are active or rows were filtered out | `table.root` |
+| `data-sorted` | A sort is active | `table.root` |
+| `data-empty` | No rows to show | `table.root` |
+| `data-row-count` / `data-total-count` | Rows shown after filtering / rows before filtering (values) | `table.root` |
 | `data-column-id` | Column id (value) | `table.headerCell` and table cells |
 
 ## Deployment
