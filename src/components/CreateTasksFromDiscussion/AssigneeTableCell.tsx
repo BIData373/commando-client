@@ -82,9 +82,11 @@ function AssigneeTableCell({ row, meta }: AssigneeTableCellProps) {
 				onToggle={handleToggleAssignee}
 				onGroupSelect={handleGroupSelect}
 				showGroupAvatars={false}
-				trigger={({ search, onSearchChange, open }) => (
+				trigger={({ search, onSearchChange, open, onToggleOpen }) => (
 					<CompactTriggerButton>
-						<CompactChevron size={16} />
+						<ChevronButton type="button" onClick={onToggleOpen}>
+							<CompactChevron size={16} />
+						</ChevronButton>
 
 						{open || assigneeIds.length === 0 ? (
 							<CompactSearchInput
@@ -153,6 +155,16 @@ const CompactTriggerButton = styled.div`
   padding-inline: 12px;
   border: none;
   outline: none;
+  background: transparent;
+  cursor: pointer;
+`
+
+const ChevronButton = styled.button`
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
   background: transparent;
   cursor: pointer;
 `
