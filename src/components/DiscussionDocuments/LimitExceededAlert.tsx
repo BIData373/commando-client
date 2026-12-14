@@ -2,9 +2,10 @@ import styled from "@emotion/styled"
 import { AlertCircle, X } from "lucide-react"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
-	formatLimitExceededMessage,
+	CLOSE_LABEL,
 	LIMIT_EXCEEDED_TITLE,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
+import { formatLimitExceededMessage } from "../../functions/discussion-document-format"
 
 interface LimitExceededAlertProps {
 	existingCount: number
@@ -28,7 +29,7 @@ export function LimitExceededAlert({
 			</Texts>
 			<CloseButton
 				data-testid={TEST_IDS.discussionDocuments.limitAlertClose}
-				aria-label="סגירה"
+				aria-label={CLOSE_LABEL}
 				onClick={onClose}
 			>
 				<X size={16} />

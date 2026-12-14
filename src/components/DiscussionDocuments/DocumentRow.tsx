@@ -1,7 +1,7 @@
 import { Download } from "lucide-react"
 import type { SourceAttachmentDto } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
-import { DOWNLOAD_LABEL } from "../../functions/discussion-document-utils"
+import { DOWNLOAD_LABEL } from "../../functions/discussion-document-copy"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { useOpenDocument } from "../../hooks/useOpenDocument"
 import { DocumentActionsMenu } from "./DocumentActionsMenu"
@@ -22,7 +22,6 @@ export function DocumentRow({ document, canManage }: DocumentRowProps) {
 		open(document)
 	}
 
-	// FIX: the download failure toast is specced (8ה) but not designed yet
 	function handleDownload() {
 		download(document)
 	}

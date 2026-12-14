@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { useGetSourceAttachment } from "../../api/source-attachment/source-attachment"
-import { isBrowserPreviewable } from "../../functions/discussion-document-utils"
+import { isBrowserPreviewable } from "../../functions/document-kind-utils"
 import { DocumentViewer } from "./DocumentViewer"
 import { NoPreviewDocument } from "./NoPreviewDocument"
 

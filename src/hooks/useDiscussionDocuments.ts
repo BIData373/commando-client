@@ -1,10 +1,8 @@
 import { orderBy } from "lodash"
 import type { SourceAttachmentDto } from "../api/model"
 import { useGetSource } from "../api/source/source"
-import {
-	MAX_DISCUSSION_DOCUMENTS,
-	sortDocumentsNewestFirst,
-} from "../functions/discussion-document-utils"
+import { MAX_DISCUSSION_DOCUMENTS } from "../functions/discussion-document-copy"
+import { sortDocumentsNewestFirst } from "../functions/discussion-document-format"
 import {
 	type DocumentUpload,
 	useDiscussionDocumentsStore,
@@ -17,10 +15,9 @@ export interface DocumentGroupData {
 }
 
 export function useDiscussionDocuments(sourceId: number) {
-	const { data: source, isLoading } = useGetSource({ id: sourceId })
+	const { data: source } = useGetSource({ id: sourceId })
 	const { uploads, pendingDeletionIds } = useDiscussionDocumentsStore()
 
-	// TODO(product): files uploaded only for AI extraction are attachments too and are not filtered out yet
 	const documents = (source?.attachments ?? []).filter(
 		({ id }) => !pendingDeletionIds.includes(id),
 	)
@@ -49,7 +46,6 @@ export function useDiscussionDocuments(sourceId: number) {
 	}
 
 	return {
-		isLoading,
 		isFound: !!source,
 		internal: getGroup(false),
 		distribution: getGroup(true),

@@ -2,10 +2,11 @@ import styled from "@emotion/styled"
 import { AlertCircle, RotateCw, X } from "lucide-react"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
+	REMOVE_UPLOAD_LABEL,
 	RETRY_UPLOAD_LABEL,
 	UPLOAD_FAILED_MESSAGE,
 	UPLOADING_LABEL,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
 import {
 	cancelUpload,
 	type DocumentUpload,
@@ -84,7 +85,7 @@ export function DocumentUploadRow({ upload }: DocumentUploadRowProps) {
 					)}
 					<DocumentIconButton
 						data-testid={TEST_IDS.discussionDocuments.uploadCancel}
-						aria-label="הסרה"
+						aria-label={REMOVE_UPLOAD_LABEL}
 						onClick={handleCancel}
 					>
 						<X size={16} />

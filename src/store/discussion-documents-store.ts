@@ -1,5 +1,5 @@
 import type { AxiosProgressEvent } from "axios"
-import { useSyncExternalStore } from "react"
+import { create } from "zustand"
 import type { SourceAttachmentDto, SourceWithTasksDto } from "../api/model"
 import { getGetSourceQueryKey } from "../api/source/source"
 import {
@@ -8,7 +8,7 @@ import {
 	updateSourceAttachment,
 } from "../api/source-attachment/source-attachment"
 import { toast } from "../components/Toast/toast-api"
-import { DOCUMENT_DELETED_MESSAGE } from "../functions/discussion-document-utils"
+import { DOCUMENT_DELETED_MESSAGE } from "../functions/discussion-document-copy"
 import { UNDO_LABEL } from "../functions/toast-messages"
 import { queryClient } from "../query-client"
 import { generateUuid } from "../utils/uuid-utils"
@@ -40,53 +40,33 @@ interface DiscussionDocumentsState {
 	pendingDeletionIds: number[]
 }
 
-let state: DiscussionDocumentsState = { uploads: [], pendingDeletionIds: [] }
-const listeners = new Set<() => void>()
+export const useDiscussionDocumentsStore = create<DiscussionDocumentsState>(
+	() => ({ uploads: [], pendingDeletionIds: [] }),
+)
+
 const uploadControllers = new Map<string, AbortController>()
 
-function setState(patch: Partial<DiscussionDocumentsState>) {
-	state = { ...state, ...patch }
-	listeners.forEach((listener) => {
-		listener()
-	})
-}
-
-function subscribe(listener: () => void) {
-	listeners.add(listener)
-
-	return () => {
-		listeners.delete(listener)
-	}
-}
-
-function getSnapshot() {
-	return state
-}
-
-export function useDiscussionDocumentsStore() {
-	return useSyncExternalStore(subscribe, getSnapshot)
-}
-
 function updateUpload(id: string, patch: Partial<DocumentUpload>) {
-	setState({
-		uploads: state.uploads.map((upload) =>
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: uploads.map((upload) =>
 			upload.id === id ? { ...upload, ...patch } : upload,
 		),
-	})
+	}))
 }
 
 function removeUpload(id: string) {
-	setState({ uploads: state.uploads.filter((upload) => upload.id !== id) })
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: uploads.filter((upload) => upload.id !== id),
+	}))
 }
 
 function setPendingDeletion(id: number, isPending: boolean) {
-	const others = state.pendingDeletionIds.filter(
-		(pendingId) => pendingId !== id,
-	)
-	setState({ pendingDeletionIds: isPending ? [...others, id] : others })
-}
+	useDiscussionDocumentsStore.setState(({ pendingDeletionIds }) => {
+		const others = pendingDeletionIds.filter((pendingId) => pendingId !== id)
 
-// ─── Query cache ────────────────────────────────────────────────────────────
+		return { pendingDeletionIds: isPending ? [...others, id] : others }
+	})
+}
 
 function updateCachedAttachments(
 	sourceId: number,
@@ -106,8 +86,6 @@ function invalidateSourceQueries() {
 			typeof key === "string" && key.startsWith("/source"),
 	})
 }
-
-// ─── Uploads ────────────────────────────────────────────────────────────────
 
 /** Past 100% the server is still storing the file, so the bar gives way to the spinner. */
 function toProgressPercent({ progress }: AxiosProgressEvent): number | null {
@@ -143,9 +121,8 @@ async function runUpload({
 		])
 		removeUpload(id)
 		invalidateSourceQueries()
-	} catch (error) {
+	} catch {
 		if (!controller.signal.aborted) {
-			console.error("Failed to upload document", error)
 			updateUpload(id, { status: UploadStatus.FAILED, progress: null })
 		}
 	} finally {
@@ -167,12 +144,13 @@ export function startUploads(
 			visibleToAssignees,
 			status: UploadStatus.UPLOADING,
 			progress: 0,
-			// Keeps the selection order stable inside one batch
 			startedAt: startedAt + index,
 		}),
 	)
 
-	setState({ uploads: [...state.uploads, ...newUploads] })
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: [...uploads, ...newUploads],
+	}))
 	newUploads.forEach(runUpload)
 }
 
@@ -182,7 +160,9 @@ export function cancelUpload(id: string) {
 }
 
 export function retryUpload(id: string) {
-	const upload = state.uploads.find((candidate) => candidate.id === id)
+	const upload = useDiscussionDocumentsStore
+		.getState()
+		.uploads.find((candidate) => candidate.id === id)
 
 	if (!upload) {
 		return
@@ -192,8 +172,6 @@ export function retryUpload(id: string) {
 	updateUpload(id, restarted)
 	runUpload(restarted)
 }
-
-// ─── Move & delete ──────────────────────────────────────────────────────────
 
 function setVisibility(
 	sourceId: number,
@@ -209,7 +187,6 @@ function setVisibility(
 	)
 }
 
-// FIX: success/failure toasts are specced (8ג) but not designed yet; a failure rolls back silently
 export async function moveDocument({
 	id,
 	sourceId,
@@ -222,23 +199,20 @@ export async function moveDocument({
 			{ id },
 			{ visibleToAssignees: !visibleToAssignees },
 		)
-	} catch (error) {
-		console.error("Failed to move document", error)
+	} catch {
 		setVisibility(sourceId, id, visibleToAssignees)
 	} finally {
 		invalidateSourceQueries()
 	}
 }
 
-// FIX: the failure toast is specced (8ו) but not designed yet; a failure brings the file back silently
 async function commitDeletion({ id, sourceId }: SourceAttachmentDto) {
 	try {
 		await deleteSourceAttachment({ id })
 		updateCachedAttachments(sourceId, (attachments) =>
 			attachments.filter((attachment) => attachment.id !== id),
 		)
-	} catch (error) {
-		console.error("Failed to delete document", error)
+	} catch {
 	} finally {
 		setPendingDeletion(id, false)
 		invalidateSourceQueries()

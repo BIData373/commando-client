@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import emptyState from "../../assets/empty-states/empty-state.svg"
 import { TEST_IDS } from "../../consts/test-ids"
-import { DROP_FILES_HINT } from "../../functions/discussion-document-utils"
+import { DROP_FILES_HINT } from "../../functions/discussion-document-copy"
 
 interface DocumentsEmptyStateProps {
 	title: string

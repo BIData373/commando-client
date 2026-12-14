@@ -2,8 +2,8 @@ import styled from "@emotion/styled"
 import {
 	formatFileSize,
 	formatUploadDate,
-	getDocumentTypeLabel,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-format"
+import { getDocumentTypeLabel } from "../../functions/document-kind-utils"
 import { useAttachmentSize } from "../../hooks/useAttachmentSize"
 
 interface DocumentDetailsProps {
@@ -32,7 +32,7 @@ export function DocumentDetails({
 	return (
 		<Details className={className}>
 			{parts.map((part, index) => (
-				<Part key={part}>
+				<Part key={`${index}-${part}`}>
 					{index > 0 && <Separator>•</Separator>}
 					<bdi>{part}</bdi>
 				</Part>

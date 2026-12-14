@@ -10,10 +10,11 @@ import type { SourceAttachmentDto } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
 import {
 	DELETE_DOCUMENT_LABEL,
+	DOCUMENT_ACTIONS_LABEL,
 	DOCUMENT_GROUP_COPY,
 	DOWNLOAD_LABEL,
 	getGroupKey,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
 import {
 	deleteDocumentWithUndo,
 	moveDocument,
@@ -56,7 +57,7 @@ export function DocumentActionsMenu({
 					<DocumentIconButton
 						data-testid={TEST_IDS.discussionDocuments.menuTrigger}
 						data-entity-id={document.id}
-						aria-label="פעולות מסמך"
+						aria-label={DOCUMENT_ACTIONS_LABEL}
 					>
 						<EllipsisVertical size={16} />
 					</DocumentIconButton>

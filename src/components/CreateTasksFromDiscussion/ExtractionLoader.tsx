@@ -74,6 +74,7 @@ const LoaderSubtext = styled.p`
   font-weight: 400;
   color: var(--text-color-2);
   margin: 0;
+  direction: rtl;
   text-align: center;
   line-height: 24px;
 `

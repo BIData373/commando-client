@@ -16,14 +16,13 @@ import {
 import {
 	type DocumentKind,
 	getDocumentKind,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/document-kind-utils"
 
 interface DocumentKindStyle {
 	icon: LucideIcon
 	color: string
 }
 
-// Icon and color per file type, from the Figma legend "מקרא אייקונים לסוגי קבצים"
 const KIND_STYLES: Record<DocumentKind, DocumentKindStyle> = {
 	PDF: { icon: FileType, color: "var(--Colors-Base-Red-6)" },
 	WORD: { icon: FileText, color: "var(--Colors-Base-Blue-6)" },

@@ -60,6 +60,10 @@ export function DiscussionDocumentsTab({
 				? limitAlert
 				: null
 
+		function handleGroupFilesSelected(files: File[]) {
+			handleFilesSelected(files, group.visibleToAssignees)
+		}
+
 		return (
 			<DocumentsGroup
 				group={group}
@@ -67,9 +71,7 @@ export function DiscussionDocumentsTab({
 				isLimitReached={isLimitReached}
 				limitAlert={groupAlert}
 				onCloseLimitAlert={handleCloseLimitAlert}
-				onFilesSelected={(files) =>
-					handleFilesSelected(files, group.visibleToAssignees)
-				}
+				onFilesSelected={handleGroupFilesSelected}
 			/>
 		)
 	}
@@ -78,7 +80,6 @@ export function DiscussionDocumentsTab({
 		return null
 	}
 
-	// RTL: the first group is the right-hand one, internal documents per the design
 	return (
 		<Root data-testid={TEST_IDS.discussionDocuments.page}>
 			{renderGroup(internal)}

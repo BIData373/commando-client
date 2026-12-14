@@ -2,7 +2,7 @@ import styled from "@emotion/styled"
 import { useEffect, useState } from "react"
 import type { SourceAttachmentDto } from "../../api/model"
 import { useDownloadSourceAttachment } from "../../api/source-attachment/source-attachment"
-import { getPreviewMimeType } from "../../functions/discussion-document-utils"
+import { getPreviewMimeType } from "../../functions/document-kind-utils"
 import { LoadingSpinner } from "../shared/LoadingSpinner"
 import { NoPreviewDocument } from "./NoPreviewDocument"
 

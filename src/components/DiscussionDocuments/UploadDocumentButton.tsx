@@ -5,7 +5,7 @@ import { TEST_IDS } from "../../consts/test-ids"
 import {
 	LIMIT_REACHED_TOOLTIP,
 	UPLOAD_DOCUMENT_LABEL,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
 import { DisabledReasonTooltip } from "../shared/DisabledReasonTooltip"
 
 interface UploadDocumentButtonProps {
@@ -25,7 +25,6 @@ export function UploadDocumentButton({
 
 	function handleChange(event: ChangeEvent<HTMLInputElement>) {
 		onFilesSelected(Array.from(event.target.files ?? []))
-		// Lets the same file be picked again right after
 		event.target.value = ""
 	}
 

@@ -5,7 +5,7 @@ import { TEST_IDS } from "../../consts/test-ids"
 import {
 	DOWNLOAD_LABEL,
 	NO_PREVIEW_MESSAGE,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { DocumentDetails } from "./DocumentDetails"

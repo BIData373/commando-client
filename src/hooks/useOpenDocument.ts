@@ -8,7 +8,7 @@ export function useOpenDocument() {
 	function open(document: Pick<SourceAttachmentDto, "id">) {
 		const { href } = router.buildLocation({
 			to: "/documents/$documentId",
-			params: { documentId: String(document.id) },
+			params: { documentId: document.id },
 		})
 		window.open(href, "_blank", "noopener")
 	}

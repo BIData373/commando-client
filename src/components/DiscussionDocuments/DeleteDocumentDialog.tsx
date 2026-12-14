@@ -1,5 +1,5 @@
 import { TEST_IDS } from "../../consts/test-ids"
-import { DELETE_DOCUMENT_DIALOG } from "../../functions/discussion-document-utils"
+import { DELETE_DOCUMENT_DIALOG } from "../../functions/discussion-document-copy"
 import { ConfirmDeleteDialog } from "../shared/ConfirmDeleteDialog"
 
 interface DeleteDocumentDialogProps {

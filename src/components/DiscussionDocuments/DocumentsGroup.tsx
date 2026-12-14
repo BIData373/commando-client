@@ -4,7 +4,7 @@ import { TEST_IDS } from "../../consts/test-ids"
 import {
 	DOCUMENT_GROUP_COPY,
 	getGroupKey,
-} from "../../functions/discussion-document-utils"
+} from "../../functions/discussion-document-copy"
 import type { DocumentGroupData } from "../../hooks/useDiscussionDocuments"
 import { DocumentRow } from "./DocumentRow"
 import { DocumentsEmptyState } from "./DocumentsEmptyState"
