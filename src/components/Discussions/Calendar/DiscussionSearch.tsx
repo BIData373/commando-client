@@ -37,7 +37,10 @@ export function DiscussionSearch({
 	}
 
 	function ignoreAnchorInteraction(event: Event) {
-		if (anchorRef.current?.contains(event.target as Node)) {
+		if (
+			event.target instanceof Node &&
+			anchorRef.current?.contains(event.target)
+		) {
 			event.preventDefault()
 		}
 	}

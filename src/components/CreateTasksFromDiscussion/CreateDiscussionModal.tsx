@@ -274,8 +274,7 @@ function CreateDiscussionModal({
 	}
 
 	async function handleSave(taskRows: NewTaskRow[]) {
-		const sourceId = existingSourceId
-		if (sourceId === undefined) {
+		if (existingSourceId === undefined) {
 			await createSource({
 				data: {
 					...values,
@@ -322,7 +321,7 @@ function CreateDiscussionModal({
 					...rest,
 					taskId,
 					workspaceId,
-					sourceId,
+					sourceId: existingSourceId,
 					groupKey: String(id),
 					creationType: resolveCreationType(taskId, touched),
 					assignees: assigneeIds.map((assigneeId) => ({
@@ -335,12 +334,12 @@ function CreateDiscussionModal({
 			await saveTasks(inputs)
 
 			await updateSource({
-				pathParams: { id: sourceId },
+				pathParams: { id: existingSourceId },
 				data: { draft: false },
 			})
 
 			await saveTasks(inputs)
-			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
+			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])
 		}
 	}
 

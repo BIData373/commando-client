@@ -1,10 +1,10 @@
-﻿import styled from "@emotion/styled"
+import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { DiscussionsView, PermissionType } from "src/api/model"
+import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { DEFAULT_DISCUSSIONS_VIEW } from "src/routes/workspace/$urlName/discussions"
 import { TEST_IDS } from "../../consts/test-ids"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
@@ -38,18 +38,18 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 	// Shared between the cards and calendar views so switching keeps the query
 	const [search, setSearch] = useState("")
 
-	function handleViewChange(newView: DiscussionsView) {
+	function handleViewChange(selectedView: DiscussionsView) {
 		updateView({
 			...userView,
 			discussions: {
 				...(userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW),
-				view: newView,
+				view: selectedView,
 			},
 		})
 		navigate({
 			to: "/workspace/$urlName/discussions",
 			params: { urlName },
-			search: { view: newView },
+			search: { view: selectedView },
 		})
 	}
 

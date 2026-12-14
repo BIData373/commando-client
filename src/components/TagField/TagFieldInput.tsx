@@ -100,7 +100,9 @@ function TagFieldInput({
 	}
 
 	function handleInputBoxClick() {
-		if (disabled) return
+		if (disabled) {
+			return
+		}
 		inputRef.current?.focus()
 		setIsDropdownOpen(true)
 	}
@@ -111,7 +113,9 @@ function TagFieldInput({
 	}
 
 	function handleFocus() {
-		if (disabled) return
+		if (disabled) {
+			return
+		}
 		setIsDropdownOpen(true)
 	}
 

@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
 import { useForm, useSelector } from "@tanstack/react-form"
-import { useState } from "react"
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
@@ -132,22 +131,6 @@ export function DiscussionDetailsForm({
 
 	function handleNameChange(name: string) {
 		form.setFieldValue("name", name)
-		// const currentTags = values.tags ?? []
-		// if (discussion) {
-		// 	form.setFieldValue("date", discussion.date)
-		// 	form.setFieldValue(
-		// 		"tags",
-		// 		discussion.tags.map((tag) => tag.name),
-		// 	)
-		// } else if (linkedSource) {
-		// 	const linkedTags = linkedSource.tags.map((tag) => tag.name)
-		// 	form.setFieldValue("date", null)
-		// 	form.setFieldValue(
-		// 		"tags",
-		// 		currentTags.filter((tag) => !linkedTags.includes(tag)),
-		// 	)
-		// }
-		// setLinkedSource(discussion ?? null)
 	}
 
 	// ─── Render ───────────────────────────────────────────────────────────────
