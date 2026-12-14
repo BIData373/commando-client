@@ -13,6 +13,8 @@ interface TagFieldProps {
 	label?: string
 	size?: TagFieldInputSize
 	placeholder?: string
+	disabled?: boolean
+	disabledTooltip?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -27,6 +29,8 @@ function TagField({
 	label,
 	size,
 	placeholder,
+	disabled,
+	disabledTooltip,
 }: TagFieldProps) {
 	return (
 		<FormItem>
@@ -41,6 +45,8 @@ function TagField({
 				onTagRemove={onTagRemove}
 				size={size}
 				placeholder={placeholder}
+				disabled={disabled}
+				disabledTooltip={disabledTooltip}
 			/>
 			{caption && <CaptionText>{caption}</CaptionText>}
 		</FormItem>

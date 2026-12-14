@@ -1,9 +1,11 @@
 import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
-import { PermissionType } from "src/api/model"
+import { DiscussionsView, PermissionType } from "src/api/model"
+import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
+import { DiscussionsSearchProvider } from "src/providers/DiscussionsSearchProvider"
+import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
-import { DiscussionsView } from "../../routes/workspace/$urlName/discussions/_list"
 import { CreateButton } from "../shared/CreateButton"
 import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { CalendarView } from "./Calendar/CalendarView"
@@ -24,18 +26,30 @@ const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 
 interface DiscussionsLayoutProps {
 	view: DiscussionsView
-	onViewChange: (view: DiscussionsView) => void
 }
 
-export function DiscussionsLayout({
-	view,
-	onViewChange,
-}: DiscussionsLayoutProps) {
+export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 	const {
 		workspace: { permissionType, urlName },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
 	const navigate = useNavigate()
+	const { view: userView, updateView } = useUserView()
+
+	function handleViewChange(selectedView: DiscussionsView) {
+		updateView({
+			...userView,
+			discussions: {
+				...(userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW),
+				view: selectedView,
+			},
+		})
+		navigate({
+			to: "/workspace/$urlName/discussions",
+			params: { urlName },
+			search: (prev) => ({ ...prev, view: selectedView }),
+		})
+	}
 
 	function handleCreate() {
 		navigate({
@@ -51,7 +65,7 @@ export function DiscussionsLayout({
 				<ViewToggle
 					options={VIEW_OPTIONS}
 					view={view}
-					onViewChange={onViewChange}
+					onViewChange={handleViewChange}
 				/>
 				{isManager && (
 					<CreateButton
@@ -62,11 +76,13 @@ export function DiscussionsLayout({
 				)}
 			</Header>
 
-			{view === DiscussionsView.CALENDAR ? (
-				<CalendarView />
-			) : (
-				<DiscussionsCardsContent onCreate={handleCreate} />
-			)}
+			<DiscussionsSearchProvider>
+				{view === DiscussionsView.CALENDAR ? (
+					<CalendarView />
+				) : (
+					<DiscussionsCardsContent onCreate={handleCreate} />
+				)}
+			</DiscussionsSearchProvider>
 		</Root>
 	)
 }

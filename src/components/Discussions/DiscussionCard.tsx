@@ -7,6 +7,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import { formatFilesCount, getFilesCount } from "src/functions/source-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
 import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
+import { useDiscussionsSearch } from "src/providers/DiscussionsSearchProvider"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import HighlightMatch from "../shared/HighlightMatch"
 import { TaskStatusSummary } from "../shared/TaskStatusSummary"
@@ -14,10 +15,10 @@ import { formatDiscussionDate } from "./filter-discussions"
 
 interface DiscussionCardProps {
 	discussion: SourceWithTaskCountsDto
-	search: string
 }
 
-export function DiscussionCard({ discussion, search }: DiscussionCardProps) {
+export function DiscussionCard({ discussion }: DiscussionCardProps) {
+	const { search } = useDiscussionsSearch()
 	const { openDiscussion } = useOpenDiscussion()
 	const { id, name, taskCounts } = discussion
 	const date = formatDiscussionDate(discussion)

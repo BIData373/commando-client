@@ -8,6 +8,7 @@ import { toast } from "src/components/Toast/toast-api"
 import { saveTaskMessage, type ToastCopy } from "src/functions/toast-messages"
 import { invalidateQueries } from "src/query-client"
 import { runBatch } from "src/utils/batch-utils"
+import { getListSourcesQueryKey } from "../api/source/source"
 import { getListTagsQueryKey } from "../api/tag/tag"
 import {
 	getListPersonalTaskRowsQueryKey,
@@ -79,6 +80,7 @@ export function useSaveTasks(
 				getListTaskRowsQueryKey({ workspaceId }),
 				getListPersonalTaskRowsQueryKey(),
 				getListTagsQueryKey(),
+				getListSourcesQueryKey({ workspaceId }),
 			])
 
 			onDone?.()

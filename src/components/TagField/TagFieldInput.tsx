@@ -5,6 +5,7 @@ import { useListTags } from "src/api/tag/tag"
 import { TEST_IDS } from "src/consts/test-ids"
 import HighlightMatch from "../shared/HighlightMatch"
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover"
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -20,6 +21,8 @@ interface TagFieldInputProps {
 	variant?: TagFieldInputVariant
 	size?: TagFieldInputSize
 	placeholder?: string
+	disabled?: boolean
+	disabledTooltip?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -33,6 +36,8 @@ function TagFieldInput({
 	variant = "boxed",
 	size = "default",
 	placeholder,
+	disabled = false,
+	disabledTooltip,
 }: TagFieldInputProps) {
 	const isFlush = variant === "flush"
 	const isLarge = size === "large"
@@ -79,22 +84,20 @@ function TagFieldInput({
 		}
 	}
 
-	function handleRemoveTag(e: React.MouseEvent, tag: string) {
-		e.preventDefault()
-		onTagRemove(tag)
+	function handleInputBoxMouseDown(e: React.MouseEvent) {
+		if (e.target !== inputRef.current) {
+			e.preventDefault()
+		}
 	}
 
-	function handleSelectMouseDown(e: React.MouseEvent, tag: string) {
+	function handleDropdownMouseDown(e: React.MouseEvent) {
 		e.preventDefault()
-		handleSelect(tag)
-	}
-
-	function handleCreateNewMouseDown(e: React.MouseEvent) {
-		e.preventDefault()
-		handleCreateNew()
 	}
 
 	function handleInputBoxClick() {
+		if (disabled) {
+			return
+		}
 		inputRef.current?.focus()
 		setIsDropdownOpen(true)
 	}
@@ -105,67 +108,86 @@ function TagFieldInput({
 	}
 
 	function handleFocus() {
+		if (disabled) {
+			return
+		}
 		setIsDropdownOpen(true)
 	}
 
 	function handleBlur() {
-		setTimeout(() => setIsDropdownOpen(false), 200)
+		setIsDropdownOpen(false)
 	}
 
 	return (
 		<Popover open={showDropdown}>
 			<TagFieldWrapper $flush={isFlush}>
-				<PopoverAnchor asChild>
-					<TagInputBox
-						$flush={isFlush}
-						$large={isLarge && tags.length > 0}
-						onClick={handleInputBoxClick}
-					>
-						{tags.length === 0 && !isFlush && <StyledTag size={16} />}
-						<InputScroll>
-							<InputContent $large={isLarge}>
-								{tags.map((tag) => (
-									<TagChip
-										key={tag}
-										$large={isLarge}
-										data-testid={TEST_IDS.tagField.chip}
-										data-entity-id={tag}
-									>
-										<TagText $large={isLarge}>{tag}</TagText>
-										{!lockedTags.includes(tag) && (
-											<TagRemoveButton
-												data-testid={TEST_IDS.tagField.chipRemove}
-												onMouseDown={(e) => handleRemoveTag(e, tag)}
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<PopoverAnchor asChild>
+							<TagInputBox
+								$flush={isFlush}
+								$large={isLarge && tags.length > 0}
+								$disabled={disabled}
+								aria-disabled={disabled}
+								onMouseDown={handleInputBoxMouseDown}
+								onClick={handleInputBoxClick}
+							>
+								{tags.length === 0 && !isFlush && !disabled && (
+									<StyledTag size={16} />
+								)}
+								<InputScroll>
+									<InputContent $large={isLarge}>
+										{tags.map((tag) => (
+											<TagChip
+												key={tag}
+												$large={isLarge}
+												$disabled={disabled}
+												data-testid={TEST_IDS.tagField.chip}
+												data-entity-id={tag}
 											>
-												<X size={12} />
-											</TagRemoveButton>
-										)}
-									</TagChip>
-								))}
+												<TagText $large={isLarge}>{tag}</TagText>
+												{!disabled && !lockedTags.includes(tag) && (
+													<TagRemoveButton
+														data-testid={TEST_IDS.tagField.chipRemove}
+														onMouseDown={() => onTagRemove(tag)}
+													>
+														<X size={12} />
+													</TagRemoveButton>
+												)}
+											</TagChip>
+										))}
 
-								<TagInputField
-									data-testid={TEST_IDS.tagField.input}
-									$flush={isFlush}
-									ref={inputRef}
-									value={tagQuery}
-									onChange={handleQueryChange}
-									onFocus={handleFocus}
-									onBlur={handleBlur}
-									onKeyDown={handleKeyDown}
-									placeholder={
-										tags.length === 0
-											? (placeholder ??
-												"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
-											: ""
-									}
-									dir="rtl"
-								/>
-							</InputContent>
-						</InputScroll>
+										<TagInputField
+											data-testid={TEST_IDS.tagField.input}
+											$flush={isFlush}
+											ref={inputRef}
+											value={tagQuery}
+											onChange={handleQueryChange}
+											onFocus={handleFocus}
+											onBlur={handleBlur}
+											onKeyDown={handleKeyDown}
+											readOnly={disabled}
+											placeholder={
+												tags.length === 0 && !disabled
+													? (placeholder ??
+														"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
+													: ""
+											}
+											dir="rtl"
+										/>
+									</InputContent>
+								</InputScroll>
 
-						<StyledChevronDown size={isLarge ? 12 : 16} />
-					</TagInputBox>
-				</PopoverAnchor>
+								{!disabled && <StyledChevronDown size={isLarge ? 12 : 16} />}
+							</TagInputBox>
+						</PopoverAnchor>
+					</TooltipTrigger>
+					{disabled && disabledTooltip && (
+						<TooltipContent side="top" sideOffset={8}>
+							{disabledTooltip}
+						</TooltipContent>
+					)}
+				</Tooltip>
 			</TagFieldWrapper>
 			<TagDropdown
 				data-testid={TEST_IDS.tagField.dropdown}
@@ -173,6 +195,7 @@ function TagFieldInput({
 				align="start"
 				onOpenAutoFocus={(e) => e.preventDefault()}
 				onWheel={(e) => e.stopPropagation()}
+				onMouseDown={handleDropdownMouseDown}
 			>
 				{filteredTags.length > 0 && (
 					<SuggestionsHeader>הצעות</SuggestionsHeader>
@@ -182,7 +205,7 @@ function TagFieldInput({
 						key={name}
 						data-testid={TEST_IDS.tagField.option}
 						data-entity-id={name}
-						onMouseDown={(e) => handleSelectMouseDown(e, name)}
+						onMouseDown={() => handleSelect(name)}
 					>
 						<TagOptionText>
 							{tagQuery ? (
@@ -198,7 +221,7 @@ function TagFieldInput({
 						{filteredTags.length > 0 && <Divider />}
 						<TagOption
 							data-testid={TEST_IDS.tagField.createNew}
-							onMouseDown={handleCreateNewMouseDown}
+							onMouseDown={handleCreateNew}
 						>
 							<HighlightedText>{tagQuery}</HighlightedText>
 							<span> (חדש)</span>
@@ -220,7 +243,11 @@ width: 100%;
 height: ${({ $flush }) => ($flush ? "100%" : "auto")};
 `
 
-const TagInputBox = styled.div<{ $flush: boolean; $large?: boolean }>`
+const TagInputBox = styled.div<{
+	$flush: boolean
+	$large?: boolean
+	$disabled?: boolean
+}>`
   direction: rtl;
   display: flex;
   align-items: center;
@@ -232,11 +259,15 @@ const TagInputBox = styled.div<{ $flush: boolean; $large?: boolean }>`
   border: ${({ $flush }) => ($flush ? "none" : "1px solid var(--card-border)")};
   border-radius: ${({ $flush }) => ($flush ? "0" : "8px")};
   gap: 4px;
-  cursor: text;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "text")};
+
+  & input {
+    cursor: inherit;
+  }
 
   &:focus-within {
-    border-color: ${({ $flush }) => ($flush ? "transparent" : "var(--active-color)")};
-    box-shadow: ${({ $flush }) => ($flush ? "none" : "var(--shadow-textarea-focus)")};
+    border-color: ${({ $flush, $disabled }) => ($flush ? "transparent" : $disabled ? "var(--card-border)" : "var(--active-color)")};
+    box-shadow: ${({ $flush, $disabled }) => ($flush || $disabled ? "none" : "var(--shadow-textarea-focus)")};
   }
 `
 
@@ -277,12 +308,13 @@ const TagInputField = styled.input<{ $flush: boolean }>`
   }
 `
 
-const TagChip = styled.span<{ $large: boolean }>`
+const TagChip = styled.span<{ $large: boolean; $disabled: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 8px;
   background: ${({ $large }) => ($large ? "var(--button-hover)" : "var(--card-background)")};
+  border: ${({ $disabled }) => ($disabled ? "1px solid var(--card-border)" : "none")};
   border-radius: ${({ $large }) => ($large ? "6px" : "4px")};
   height: ${({ $large }) => ($large ? "32px" : "auto")};
   box-sizing: border-box;

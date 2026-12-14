@@ -1,10 +1,11 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
-import { type MouseEvent, useState } from "react"
+import { type MouseEvent, useRef } from "react"
 import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { formatDateShort } from "../../../functions/date-utils"
 import { searchDiscussions } from "../../../functions/source-utils"
+import { useDiscussionsSearch } from "../../../providers/DiscussionsSearchProvider"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
 import HighlightMatch from "../../shared/HighlightMatch"
 import SearchInput from "../../shared/SearchInput"
@@ -16,13 +17,14 @@ interface DiscussionSearchProps {
 
 /** Search field with a suggestions list; it never filters the calendar itself */
 export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
-	const [query, setQuery] = useState("")
+	const { search, setSearch } = useDiscussionsSearch()
+	const anchorRef = useRef<HTMLDivElement>(null)
 	const [isListOpen, listHandlers] = useDisclosure(false)
-	const isOpen = isListOpen && query.trim() !== ""
-	const suggestions = isOpen ? searchDiscussions(discussions, query) : []
+	const isOpen = isListOpen && search.trim() !== ""
+	const suggestions = isOpen ? searchDiscussions(discussions, search) : []
 
 	function handleQueryChange(value: string) {
-		setQuery(value)
+		setSearch(value)
 		listHandlers.open()
 	}
 
@@ -30,14 +32,23 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 		event.preventDefault()
 	}
 
+	function ignoreAnchorInteraction(event: Event) {
+		if (
+			event.target instanceof Node &&
+			anchorRef.current?.contains(event.target)
+		) {
+			event.preventDefault()
+		}
+	}
+
 	return (
 		<Popover open={isOpen} onOpenChange={listHandlers.set}>
 			<PopoverAnchor asChild>
-				<Anchor>
+				<Anchor ref={anchorRef}>
 					<SearchInput
 						testId={TEST_IDS.discussions.search}
 						placeholder="חפש דיון"
-						value={query}
+						value={search}
 						onChange={handleQueryChange}
 						onFocus={listHandlers.open}
 						onBlur={listHandlers.close}
@@ -50,6 +61,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 				align="start"
 				sideOffset={4}
 				onOpenAutoFocus={keepInputFocus}
+				onInteractOutside={ignoreAnchorInteraction}
 			>
 				{suggestions.length === 0 ? (
 					<Empty data-testid={TEST_IDS.discussions.searchEmpty}>
@@ -66,11 +78,11 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 							onClick={listHandlers.close}
 						>
 							<SuggestionName tooltip={name}>
-								<HighlightMatch text={name} query={query} />
+								<HighlightMatch text={name} query={search} />
 							</SuggestionName>
 							{date && (
 								<SuggestionDate>
-									<HighlightMatch text={formatDateShort(date)} query={query} />
+									<HighlightMatch text={formatDateShort(date)} query={search} />
 								</SuggestionDate>
 							)}
 						</Suggestion>
