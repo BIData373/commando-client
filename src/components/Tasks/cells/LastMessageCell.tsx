@@ -17,12 +17,14 @@ export function LastMessageCell<TTask extends TaskRowDto, TValue>({
 		? `${userName}: ${lastMessage.content}`
 		: (lastMessage?.content ?? "")
 
+	const isUnread = !!text && !viewedMessages
+
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>
-				<CommentCell>
+				<CommentCell data-unread={isUnread}>
 					<CommentText>
-						{showUnreadDot && text && !viewedMessages && <InlineDot />}
+						{showUnreadDot && isUnread && <InlineDot />}
 						{text}
 					</CommentText>
 					{messageCount > 1 && <CommentCount>({messageCount})</CommentCount>}

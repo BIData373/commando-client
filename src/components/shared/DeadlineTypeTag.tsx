@@ -10,5 +10,9 @@ export function DeadlineTypeTag({ type }: DeadlineTypeTagProps) {
 		return null
 	}
 
-	return <DeadlineTag $type={type}>{DEADLINE_LABELS[type]}</DeadlineTag>
+	return (
+		<DeadlineTag $type={type} data-deadline-type={type}>
+			{DEADLINE_LABELS[type]}
+		</DeadlineTag>
+	)
 }

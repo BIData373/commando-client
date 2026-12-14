@@ -70,7 +70,7 @@ export function DeadlineCell<TTask extends TaskRowDto, TValue>({
 			: null
 
 	const dateText = displayDate && (
-		<DeadlineDateText $urgency={urgency}>
+		<DeadlineDateText $urgency={urgency} data-deadline-urgency={urgency}>
 			{formatDateShort(displayDate)}
 		</DeadlineDateText>
 	)

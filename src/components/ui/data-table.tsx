@@ -48,6 +48,8 @@ interface DataTableProps<TData extends RowData> {
   showHeader?: boolean
   emptyState?: ReactNode
   isLoading?: boolean
+  /** A filter input changed but the table has not caught up yet (e.g. deferred search) */
+  isPending?: boolean
 }
 
 export function DataTable<TData extends RowData>({
@@ -74,6 +76,7 @@ export function DataTable<TData extends RowData>({
   showHeader = true,
   emptyState,
   isLoading,
+  isPending,
 }: DataTableProps<TData>) {
   const table = useTable({
     features: appTableFeatures,
@@ -183,11 +186,28 @@ export function DataTable<TData extends RowData>({
     [visibleColumns, growWidths],
   )
 
+  const rows = table.getRowModel().rows
+  const totalRowCount = table.getCoreRowModel().rows.length
+  const isFiltered = (columnFilters?.length ?? 0) > 0 || rows.length !== totalRowCount
+  const isSorted = (sorting?.length ?? 0) > 0
+
   const totalSize = fixedTotal + growMinTotal
   const tableMinWidth = totalSize > 0 ? totalSize : undefined
 
   return (
-    <StyledTable containerRef={containerRef} containerClassName={containerClassName} $minWidth={tableMinWidth}>
+    <StyledTable
+      containerRef={containerRef}
+      containerClassName={containerClassName}
+      $minWidth={tableMinWidth}
+      data-testid={TEST_IDS.table.root}
+      data-row-count={rows.length}
+      data-total-count={totalRowCount}
+      data-loading={isLoading || undefined}
+      data-pending={isPending || undefined}
+      data-filtered={isFiltered || undefined}
+      data-sorted={isSorted || undefined}
+      data-empty={rows.length === 0 || undefined}
+    >
       {colgroup}
       {showHeader && (
         <TableHeader>
@@ -209,7 +229,7 @@ export function DataTable<TData extends RowData>({
         </TableHeader>
       )}
       <DataTableBody
-        rows={table.getRowModel().rows}
+        rows={rows}
         rowSpans={table.getCellSpanIndex().rowSpans}
         columnCount={visibleColumns.length}
         scrollContainerRef={containerRef}
