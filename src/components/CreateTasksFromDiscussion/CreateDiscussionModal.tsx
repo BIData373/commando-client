@@ -85,7 +85,11 @@ function CreateDiscussionModal({
 			mutation: {
 				meta: { toast: { error: true } },
 				onSuccess: () => {
-					invalidateQueries([getListSourcesQueryKey({ workspaceId })])
+					invalidateQueries([
+						getListSourcesQueryKey({ workspaceId }),
+						getListTaskRowsQueryKey({ workspaceId }),
+						getListPersonalTaskRowsQueryKey(),
+					])
 				},
 			},
 		})
@@ -327,6 +331,8 @@ function CreateDiscussionModal({
 					})),
 				}),
 			)
+
+			await saveTasks(inputs)
 
 			await updateSource({
 				pathParams: { id: sourceId },

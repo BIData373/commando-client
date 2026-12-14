@@ -74,6 +74,7 @@ function DiscussionForm({
 				required
 				placeholder="הזן את שם הדיון"
 				lockedDateTooltip="לא ניתן לשנות תאריך של דיון קיים"
+				hideChevron
 			/>
 
 			<TagField

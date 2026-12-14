@@ -43,6 +43,7 @@ interface SourceFieldProps {
 	hideDateLabel?: boolean
 	placeholder?: string
 	lockedDateTooltip?: string
+	hideChevron?: boolean
 }
 
 export default function SourceField({
@@ -59,6 +60,7 @@ export default function SourceField({
 	hideDateLabel = false,
 	placeholder,
 	lockedDateTooltip = "לא ניתן לשנות תאריך של מקור קיים",
+	hideChevron = false,
 }: SourceFieldProps) {
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -134,7 +136,7 @@ export default function SourceField({
 								onClick={openDropdown}
 								$error={!!fields?.name?.state.meta.errors.length}
 							>
-								<SourceChevron size={16} />
+								{!hideChevron && <SourceChevron size={16} />}
 								<SourceInputField
 									data-testid={TEST_IDS.sourceField.input}
 									value={sourceQuery}
