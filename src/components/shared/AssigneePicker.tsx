@@ -14,7 +14,6 @@ export interface AssigneePickerTriggerProps {
 	search: string
 	onSearchChange: (e: React.ChangeEvent<HTMLInputElement>) => void
 	open: boolean
-	onToggleOpen: (e: React.MouseEvent) => void
 }
 
 interface AssigneePickerProps {
@@ -60,12 +59,6 @@ function AssigneePicker({
 
 	function handleAnchorClick() {
 		if (!open) setOpen(true)
-	}
-
-	// Stops propagation so the anchor's click handler does not reopen the list
-	function handleToggleOpen(e: React.MouseEvent) {
-		e.stopPropagation()
-		handleOpenChange(!open)
 	}
 
 	function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -119,12 +112,7 @@ function AssigneePicker({
 			<Popover open={open} onOpenChange={handleOpenChange}>
 				<PopoverAnchor asChild ref={anchorRef} onClick={handleAnchorClick}>
 					{typeof trigger === "function"
-						? trigger({
-								search,
-								onSearchChange: handleSearchChange,
-								open,
-								onToggleOpen: handleToggleOpen,
-							})
+						? trigger({ search, onSearchChange: handleSearchChange, open })
 						: trigger}
 				</PopoverAnchor>
 
