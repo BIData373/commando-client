@@ -1,5 +1,9 @@
 import styled from "@emotion/styled"
-import type { CreateSourceDto, SourceAttachmentDto } from "src/api/model"
+import type {
+	CreateSourceDto,
+	SourceAttachmentDto,
+	SourceDto,
+} from "src/api/model"
 import SourceField, {
 	type SourceFieldValidation,
 } from "../CreateTasks/SourceField"
@@ -15,12 +19,14 @@ export type DiscussionFormValues = Partial<
 interface DiscussionFormProps {
 	workspaceId: number
 	form: DiscussionFormValues
-	onNameChange(name: string): void
+	onNameChange(name: string, discussion?: SourceDto | null): void
 	onDateChange(date: Date | undefined): void
 	onTagSelect(tag: string): void
 	onTagRemove(tag: string): void
 	onFileChange?(file: File | null): void
 	existingAttachment?: SourceAttachmentDto | null
+	linkable?: boolean
+	linkedSource?: SourceDto | null
 	fields?: SourceFieldValidation
 }
 
@@ -47,6 +53,8 @@ function DiscussionForm({
 	onTagRemove,
 	onFileChange,
 	existingAttachment,
+	linkable = false,
+	linkedSource = null,
 	fields,
 }: DiscussionFormProps) {
 	const file = getAttachmentFile(form.attachment)
@@ -57,11 +65,11 @@ function DiscussionForm({
 				workspaceId={workspaceId}
 				source={form.name ?? ""}
 				sourceDate={form.date ?? null}
-				linkedSource={null}
+				linkedSource={linkedSource}
 				onSourceSelect={onNameChange}
 				onDateSelect={onDateChange}
 				label="שם הדיון"
-				uniqueNames
+				uniqueNames={!linkable}
 				fields={fields}
 				required
 				placeholder="הזן את שם הדיון"

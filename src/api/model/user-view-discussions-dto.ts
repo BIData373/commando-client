@@ -6,10 +6,12 @@
  * OpenAPI spec version: 1.0
  */
 import type { DiscussionGroupKey } from "./discussion-group-key"
+import type { DiscussionView } from "./discussion-view"
 import type { DiscussionsSort } from "./discussions-sort"
 
 export interface UserViewDiscussionsDto {
 	sort: DiscussionsSort
 	tags?: string[]
 	collapsedGroups: DiscussionGroupKey[]
+	view: DiscussionView
 }

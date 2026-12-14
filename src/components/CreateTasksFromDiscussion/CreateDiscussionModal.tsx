@@ -12,6 +12,7 @@ import { AI_ENABLED } from "src/utils/env-utils"
 import {
 	type CreateSourceDto,
 	DeadlineType,
+	type SourceDto,
 	TaskCreationType,
 } from "../../api/model"
 import {
@@ -65,7 +66,7 @@ function CreateDiscussionModal({
 	onClose,
 	sourceId,
 }: CreateDiscussionModalProps) {
-	const navigate = useNavigate({ from: "/workspace/$urlName/tasks/new" })
+	const navigate = useNavigate()
 	const { mutateAsync: createSource, isPending: isCreateSource } =
 		useCreateSource({
 			mutation: {
@@ -104,14 +105,10 @@ function CreateDiscussionModal({
 		onClose,
 	)
 
-	const { data: source } = useGetSource(
-		{ id: sourceId ?? -1 },
-		{ query: { enabled: sourceId !== undefined } },
-	)
-
 	const [step, setStep] = useState<Steps>(
 		sourceId ? Steps.Tasks : Steps.Discussion,
 	)
+	const [linkedSource, setLinkedSource] = useState<SourceDto | null>(null)
 
 	const defaultValues: CreateSourceDto = {
 		workspaceId,
@@ -130,6 +127,13 @@ function CreateDiscussionModal({
 	})
 
 	const values = useSelector(form.store, (state) => state.values)
+
+	const existingSourceId = sourceId ?? linkedSource?.id
+
+	const { data: source } = useGetSource(
+		{ id: existingSourceId ?? -1 },
+		{ query: { enabled: existingSourceId !== undefined } },
+	)
 
 	useEffect(() => {
 		if (!source) return
@@ -161,8 +165,14 @@ function CreateDiscussionModal({
 
 	// ─── Handlers ─────────────────────────────────────────────────────────────
 
-	function handleNameChange(name: string) {
+	function handleNameChange(name: string, discussion?: SourceDto | null) {
 		form.setFieldValue("name", name)
+		if (discussion) {
+			form.setFieldValue("date", discussion.date)
+		} else if (linkedSource) {
+			form.setFieldValue("date", null)
+		}
+		setLinkedSource(discussion ?? null)
 	}
 
 	function handleDateChange(date: Date | undefined) {
@@ -206,16 +216,17 @@ function CreateDiscussionModal({
 	}
 
 	async function createAndAdvance(aiExtraction: boolean) {
-		if (!aiExtraction && sourceId === undefined) {
+		if (!aiExtraction && existingSourceId === undefined) {
 			setStep(Steps.Tasks)
 			return
 		}
 
 		try {
-			const id = sourceId
-				? await updateExistingSource(sourceId, aiExtraction)
-				: (await createSource({ data: { ...values, aiExtraction } })).id
-			navigate({ search: (prev) => ({ ...prev, sourceId: id }) })
+			const id =
+				existingSourceId !== undefined
+					? await updateExistingSource(existingSourceId, aiExtraction)
+					: (await createSource({ data: { ...values, aiExtraction } })).id
+			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
 			console.error("createSource failed:", error)
@@ -254,6 +265,7 @@ function CreateDiscussionModal({
 	}
 
 	async function handleSave(taskRows: NewTaskRow[]) {
+		const sourceId = existingSourceId
 		if (sourceId === undefined) {
 			await createSource({
 				data: {
@@ -316,7 +328,8 @@ function CreateDiscussionModal({
 				data: { draft: false },
 			})
 
-			saveTasks(inputs)
+			await saveTasks(inputs)
+			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 		}
 	}
 
@@ -393,6 +406,8 @@ function CreateDiscussionModal({
 											onTagSelect={handleTagSelect}
 											onTagRemove={handleTagRemove}
 											onFileChange={handleFileChange}
+											linkable
+											linkedSource={linkedSource}
 											// TODO(multi-attachments): the form shows only the first attachment
 											existingAttachment={source?.attachments[0]}
 											fields={{ name: nameField, date: dateField }}
@@ -447,7 +462,7 @@ function CreateDiscussionModal({
 								isUpdateSource ||
 								isExtractingSource
 							}
-							sourceId={sourceId}
+							sourceId={existingSourceId}
 							sourceTags={values.tags ?? []}
 						/>
 					</StepPane>

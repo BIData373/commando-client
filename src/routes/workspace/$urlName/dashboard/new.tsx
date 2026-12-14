@@ -11,7 +11,7 @@ export const Route = createFileRoute("/workspace/$urlName/dashboard/new")({
 
 function DashboardNewTask() {
 	const { urlName } = Route.useParams()
-	const { mode } = Route.useSearch()
+	const { mode, sourceId } = Route.useSearch()
 	const navigate = useNavigate()
 
 	function handleClose() {
@@ -21,5 +21,5 @@ function DashboardNewTask() {
 		})
 	}
 
-	return <NewTaskModal mode={mode} onClose={handleClose} />
+	return <NewTaskModal mode={mode} onClose={handleClose} sourceId={sourceId} />
 }

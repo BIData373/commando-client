@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { createContext, type PropsWithChildren, useContext } from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
 import { Device } from "src/api/model/device"
+import { DiscussionView } from "src/api/model/discussion-view"
 import { DiscussionsSort } from "src/api/model/discussions-sort"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
@@ -53,6 +54,7 @@ export function UserViewProvider({
 			sort: DiscussionsSort.DATE_DESC,
 			tags: [],
 			collapsedGroups: [],
+			view: DiscussionView.CARDS,
 		},
 	}
 

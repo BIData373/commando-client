@@ -10,6 +10,8 @@ interface CalendarToolbarProps {
 	anchorDate: Date
 	range: CalendarRange
 	discussions: SourceDto[]
+	search: string
+	onSearch(search: string): void
 	onDateSelect(date: Date): void
 	onWeekSelect(weekStart: Date): void
 	onRangeChange(range: CalendarRange): void
@@ -19,6 +21,8 @@ export function CalendarToolbar({
 	anchorDate,
 	range,
 	discussions,
+	search,
+	onSearch,
 	onDateSelect,
 	onWeekSelect,
 	onRangeChange,
@@ -33,7 +37,11 @@ export function CalendarToolbar({
 			/>
 
 			<EndGroup>
-				<DiscussionSearch discussions={discussions} />
+				<DiscussionSearch
+					discussions={discussions}
+					query={search}
+					onQueryChange={onSearch}
+				/>
 				<CalendarRangeSelector range={range} onRangeChange={onRangeChange} />
 			</EndGroup>
 		</Root>

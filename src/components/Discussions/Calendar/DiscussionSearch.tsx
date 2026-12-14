@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
-import { type MouseEvent, useState } from "react"
+import { type MouseEvent, useRef } from "react"
 import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { formatDateShort } from "../../../functions/date-utils"
@@ -12,17 +12,23 @@ import { Popover, PopoverAnchor, PopoverContent } from "../../ui/popover"
 
 interface DiscussionSearchProps {
 	discussions: SourceDto[]
+	query: string
+	onQueryChange(query: string): void
 }
 
 /** Search field with a suggestions list; it never filters the calendar itself */
-export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
-	const [query, setQuery] = useState("")
+export function DiscussionSearch({
+	discussions,
+	query,
+	onQueryChange,
+}: DiscussionSearchProps) {
+	const anchorRef = useRef<HTMLDivElement>(null)
 	const [isListOpen, listHandlers] = useDisclosure(false)
 	const isOpen = isListOpen && query.trim() !== ""
 	const suggestions = isOpen ? searchDiscussions(discussions, query) : []
 
 	function handleQueryChange(value: string) {
-		setQuery(value)
+		onQueryChange(value)
 		listHandlers.open()
 	}
 
@@ -30,10 +36,16 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 		event.preventDefault()
 	}
 
+	function ignoreAnchorInteraction(event: Event) {
+		if (anchorRef.current?.contains(event.target as Node)) {
+			event.preventDefault()
+		}
+	}
+
 	return (
 		<Popover open={isOpen} onOpenChange={listHandlers.set}>
 			<PopoverAnchor asChild>
-				<Anchor>
+				<Anchor ref={anchorRef}>
 					<SearchInput
 						testId={TEST_IDS.discussions.search}
 						placeholder="חפש דיון"
@@ -50,6 +62,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 				align="start"
 				sideOffset={4}
 				onOpenAutoFocus={keepInputFocus}
+				onInteractOutside={ignoreAnchorInteraction}
 			>
 				{suggestions.length === 0 ? (
 					<Empty data-testid={TEST_IDS.discussions.searchEmpty}>

@@ -153,24 +153,25 @@ function FilterDropdown<T extends string | number>({
 						)}
 					</OptionsList>
 				)}
-				<Footer>
-					<ApplyButton
-						data-testid={TEST_IDS.shared.filterDropdownApply}
-						onClick={handleApply}
-					>
-						החל
-						{(isEmpty || pendingValues.length > 0) &&
-							` (${pendingValues.length})`}
-					</ApplyButton>
-					<ResetButton
-						data-testid={TEST_IDS.shared.filterDropdownReset}
-						type="button"
-						disabled={pendingValues.length === 0}
-						onClick={handleReset}
-					>
-						איפוס
-					</ResetButton>
-				</Footer>
+				{!isEmpty && (
+					<Footer>
+						<ApplyButton
+							data-testid={TEST_IDS.shared.filterDropdownApply}
+							onClick={handleApply}
+						>
+							החל
+							{pendingValues.length > 0 && ` (${pendingValues.length})`}
+						</ApplyButton>
+						<ResetButton
+							data-testid={TEST_IDS.shared.filterDropdownReset}
+							type="button"
+							disabled={pendingValues.length === 0}
+							onClick={handleReset}
+						>
+							איפוס
+						</ResetButton>
+					</Footer>
+				)}
 			</StyledPopoverContent>
 		</Popover>
 	)
@@ -253,14 +254,14 @@ const EmptyMessage = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
+  height: 58px;
   margin: 8px;
   padding: 5px 12px;
   border-radius: 4px;
   text-align: center;
   font-size: var(--fs-btn);
   line-height: 22px;
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--Components-Dropdown-Global-colorTextDescription);
 `
 
 const OptionsList = styled.div`

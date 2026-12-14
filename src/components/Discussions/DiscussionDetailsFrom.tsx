@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { useForm, useSelector } from "@tanstack/react-form"
+import { useState } from "react"
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
@@ -36,6 +37,9 @@ export function DiscussionDetailsForm({
 		workspace: { id: workspaceId },
 	} = useWorkspace()
 	const isEdit = !!source
+
+	const [linkedSource, setLinkedSource] = useState<SourceDto | null>(null)
+	const targetSource = source ?? linkedSource
 
 	const { mutateAsync: createSource } = useCreateSource({
 		mutation: {
@@ -77,9 +81,9 @@ export function DiscussionDetailsForm({
 		onSubmit: async ({ value }) => {
 			const name = value.name.trim()
 			try {
-				if (source) {
+				if (targetSource) {
 					await updateSource({
-						pathParams: { id: source.id },
+						pathParams: { id: targetSource.id },
 						data: { name, date: value.date, tags: value.tags },
 					})
 				} else {
@@ -129,8 +133,24 @@ export function DiscussionDetailsForm({
 		if (!open) onClose()
 	}
 
-	function handleNameChange(name: string) {
+	function handleNameChange(name: string, discussion?: SourceDto | null) {
 		form.setFieldValue("name", name)
+		const currentTags = values.tags ?? []
+		if (discussion) {
+			form.setFieldValue("date", discussion.date)
+			form.setFieldValue(
+				"tags",
+				discussion.tags.map((tag) => tag.name),
+			)
+		} else if (linkedSource) {
+			const linkedTags = linkedSource.tags.map((tag) => tag.name)
+			form.setFieldValue("date", null)
+			form.setFieldValue(
+				"tags",
+				currentTags.filter((tag) => !linkedTags.includes(tag)),
+			)
+		}
+		setLinkedSource(discussion ?? null)
 	}
 
 	// ─── Render ───────────────────────────────────────────────────────────────
@@ -151,12 +171,14 @@ export function DiscussionDetailsForm({
 						onDateChange={handleDateChange}
 						onTagSelect={handleTagSelect}
 						onTagRemove={handleTagRemove}
+						linkable={!isEdit}
+						linkedSource={linkedSource}
 					/>
 
 					<Footer>
 						<PrimaryButton
 							data-testid={TEST_IDS.discussion.detailsSubmit}
-							title={isEdit ? "שמור שינויים" : "יצירת דיון"}
+							title={targetSource ? "שמור שינויים" : "יצירת דיון"}
 							width={133}
 							disabled={isSubmitDisabled}
 							loading={isSubmitting}

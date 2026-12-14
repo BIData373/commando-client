@@ -7,7 +7,12 @@ import { useWorkspace } from "../../../providers/WorkspaceProvider"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { DiscussionsCalendar } from "./DiscussionsCalendar"
 
-export function CalendarView() {
+interface CalendarViewProps {
+	search: string
+	onSearch(search: string): void
+}
+
+export function CalendarView({ search, onSearch }: CalendarViewProps) {
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -29,6 +34,8 @@ export function CalendarView() {
 				anchorDate={anchorDate}
 				range={range}
 				discussions={discussions}
+				search={search}
+				onSearch={onSearch}
 				onDateSelect={setAnchorDate}
 				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
 				onRangeChange={setRange}
