@@ -1,21 +1,18 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { type MouseEvent, useState } from "react"
-import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { formatDateShort } from "../../../functions/date-utils"
 import { searchDiscussions } from "../../../functions/source-utils"
+import { useWorkspaceDiscussions } from "../../../hooks/useWorkspaceDiscussions"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
 import HighlightMatch from "../../shared/HighlightMatch"
 import SearchInput from "../../shared/SearchInput"
 import { Popover, PopoverAnchor, PopoverContent } from "../../ui/popover"
 
-interface DiscussionSearchProps {
-	discussions: SourceDto[]
-}
-
 /** Search field with a suggestions list; it never filters the calendar itself */
-export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
+export function DiscussionSearch() {
+	const { discussions } = useWorkspaceDiscussions()
 	const [query, setQuery] = useState("")
 	const [isListOpen, listHandlers] = useDisclosure(false)
 	const isOpen = isListOpen && query.trim() !== ""

@@ -1,40 +1,17 @@
 import styled from "@emotion/styled"
-import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
-import type { CalendarRange } from "../../../functions/calendar-range"
 import { CalendarDateNavigation } from "./CalendarDateNavigation"
 import { CalendarRangeSelector } from "./CalendarRangeSelector"
 import { DiscussionSearch } from "./DiscussionSearch"
 
-interface CalendarToolbarProps {
-	anchorDate: Date
-	range: CalendarRange
-	discussions: SourceDto[]
-	onDateSelect(date: Date): void
-	onWeekSelect(weekStart: Date): void
-	onRangeChange(range: CalendarRange): void
-}
-
-export function CalendarToolbar({
-	anchorDate,
-	range,
-	discussions,
-	onDateSelect,
-	onWeekSelect,
-	onRangeChange,
-}: CalendarToolbarProps) {
+export function CalendarToolbar() {
 	return (
 		<Root data-testid={TEST_IDS.discussions.calendarToolbar}>
-			<CalendarDateNavigation
-				anchorDate={anchorDate}
-				range={range}
-				onDateSelect={onDateSelect}
-				onWeekSelect={onWeekSelect}
-			/>
+			<CalendarDateNavigation />
 
 			<EndGroup>
-				<DiscussionSearch discussions={discussions} />
-				<CalendarRangeSelector range={range} onRangeChange={onRangeChange} />
+				<DiscussionSearch />
+				<CalendarRangeSelector />
 			</EndGroup>
 		</Root>
 	)

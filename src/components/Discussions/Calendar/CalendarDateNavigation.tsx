@@ -2,13 +2,14 @@ import styled from "@emotion/styled"
 import { Calendar1, ChevronLeft, ChevronRight } from "lucide-react"
 import { TEST_IDS } from "../../../consts/test-ids"
 import {
-	type CalendarRange,
+	CalendarRange,
 	formatCalendarPeriodLabel,
 	getCalendarPeriod,
 	isDateInPeriod,
 	shiftAnchorDate,
 } from "../../../functions/calendar-range"
 import { formatHebrewMonthRange } from "../../../functions/hebrew-date-utils"
+import { useDiscussionsCalendar } from "../../../hooks/useDiscussionsSearch"
 import type { DatePickerValue } from "../../../utils/date-utils"
 import { CalendarMode } from "../../shared/DatePicker"
 import DatePickerPopover from "../../shared/DatePickerPopover"
@@ -18,19 +19,8 @@ import { CalendarPickerNav } from "./CalendarPickerNav"
 
 const PICKER_YEARS_AROUND_CURRENT = 3
 
-interface CalendarDateNavigationProps {
-	anchorDate: Date
-	range: CalendarRange
-	onDateSelect(date: Date): void
-	onWeekSelect(weekStart: Date): void
-}
-
-export function CalendarDateNavigation({
-	anchorDate,
-	range,
-	onDateSelect,
-	onWeekSelect,
-}: CalendarDateNavigationProps) {
+export function CalendarDateNavigation() {
+	const { anchorDate, range, showDate } = useDiscussionsCalendar()
 	const period = getCalendarPeriod(anchorDate, range)
 	const showTodayButton = !isDateInPeriod(new Date(), period)
 	const currentYear = new Date().getFullYear()
@@ -41,22 +31,22 @@ export function CalendarDateNavigation({
 	const pickerEndMonth = new Date(currentYear + PICKER_YEARS_AROUND_CURRENT, 11)
 
 	function handlePrevious() {
-		onDateSelect(shiftAnchorDate(anchorDate, range, -1))
+		showDate(shiftAnchorDate(anchorDate, range, -1))
 	}
 
 	function handleNext() {
-		onDateSelect(shiftAnchorDate(anchorDate, range, 1))
+		showDate(shiftAnchorDate(anchorDate, range, 1))
 	}
 
 	function handleToday() {
-		onDateSelect(new Date())
+		showDate(new Date())
 	}
 
 	function handleDateConfirm(value: DatePickerValue | undefined) {
 		if (value instanceof Date) {
-			onDateSelect(value)
+			showDate(value)
 		} else if (value?.from) {
-			onWeekSelect(value.from)
+			showDate(value.from, CalendarRange.WEEK)
 		}
 	}
 
