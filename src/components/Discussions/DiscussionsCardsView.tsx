@@ -7,14 +7,12 @@ interface DiscussionsCardsViewProps {
 	groups: DiscussionGroup[]
 	collapsedGroups: DiscussionGroupKey[]
 	onToggleGroup(key: DiscussionGroupKey): void
-	search: string
 }
 
 export function DiscussionsCardsView({
 	groups,
 	collapsedGroups,
 	onToggleGroup,
-	search,
 }: DiscussionsCardsViewProps) {
 	return (
 		<ScrollArea data-testid={TEST_IDS.discussions.cardsView}>
@@ -25,7 +23,6 @@ export function DiscussionsCardsView({
 						group={group}
 						collapsedGroups={collapsedGroups}
 						onToggleGroup={onToggleGroup}
-						search={search}
 					/>
 				))}
 			</Groups>

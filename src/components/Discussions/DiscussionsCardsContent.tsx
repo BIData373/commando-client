@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { useListSources } from "src/api/source/source"
 import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
+import { useDiscussionsSearch } from "src/providers/DiscussionsSearchProvider"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { Spinner } from "../ui/spinner"
@@ -14,16 +15,13 @@ import {
 } from "./filter-discussions"
 
 interface DiscussionsCardsContentProps {
-	search: string
-	onSearch(search: string): void
 	onCreate(): void
 }
 
 export function DiscussionsCardsContent({
-	search,
-	onSearch,
 	onCreate,
 }: DiscussionsCardsContentProps) {
+	const { search, setSearch } = useDiscussionsSearch()
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -58,7 +56,7 @@ export function DiscussionsCardsContent({
 	}
 
 	function handleClearFilters() {
-		onSearch("")
+		setSearch("")
 		handleSelectedTagsChange([])
 	}
 
@@ -87,8 +85,6 @@ export function DiscussionsCardsContent({
 			selectedTags={selectedTags}
 			visibleDiscussions={visibleDiscussions}
 			discussionsView={discussionsView}
-			search={search}
-			onSearch={onSearch}
 		>
 			{emptyState}
 		</DiscussionCardsPage>

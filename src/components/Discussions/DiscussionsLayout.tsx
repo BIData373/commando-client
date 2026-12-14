@@ -1,8 +1,8 @@
 import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
 import { DiscussionsView, PermissionType } from "src/api/model"
 import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
+import { DiscussionsSearchProvider } from "src/providers/DiscussionsSearchProvider"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { TEST_IDS } from "../../consts/test-ids"
@@ -35,8 +35,6 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 	const isManager = permissionType === PermissionType.MANAGER
 	const navigate = useNavigate()
 	const { view: userView, updateView } = useUserView()
-	// Shared between the cards and calendar views so switching keeps the query
-	const [search, setSearch] = useState("")
 
 	function handleViewChange(selectedView: DiscussionsView) {
 		updateView({
@@ -78,15 +76,13 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 				)}
 			</Header>
 
-			{view === DiscussionsView.CALENDAR ? (
-				<CalendarView search={search} onSearch={setSearch} />
-			) : (
-				<DiscussionsCardsContent
-					search={search}
-					onSearch={setSearch}
-					onCreate={handleCreate}
-				/>
-			)}
+			<DiscussionsSearchProvider>
+				{view === DiscussionsView.CALENDAR ? (
+					<CalendarView />
+				) : (
+					<DiscussionsCardsContent onCreate={handleCreate} />
+				)}
+			</DiscussionsSearchProvider>
 		</Root>
 	)
 }
