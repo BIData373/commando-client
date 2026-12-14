@@ -8,6 +8,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import type { DatePickerValue } from "src/utils/date-utils"
 import { formatDate, formatDateShort } from "../../functions/date-utils"
 import DatePicker, { CalendarMode } from "../shared/DatePicker"
+import EllipsisTooltip from "../shared/EllipsisTooltip"
 import { FormField } from "../shared/FormField"
 import HighlightMatch from "../shared/HighlightMatch"
 import {
@@ -41,6 +42,7 @@ interface SourceFieldProps {
 	required?: boolean
 	hideDateLabel?: boolean
 	placeholder?: string
+	lockedDateTooltip?: string
 }
 
 export default function SourceField({
@@ -56,6 +58,7 @@ export default function SourceField({
 	required = false,
 	hideDateLabel = false,
 	placeholder,
+	lockedDateTooltip = "לא ניתן לשנות תאריך של מקור קיים",
 }: SourceFieldProps) {
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -168,7 +171,7 @@ export default function SourceField({
 													{formatDateShort(d.date)}
 												</SourceOptionDate>
 											)}
-											<SourceOptionName>
+											<SourceOptionName tooltip={d.name} dir="rtl" side="top">
 												{sourceQuery ? (
 													<HighlightMatch text={d.name} query={sourceQuery} />
 												) : (
@@ -222,7 +225,7 @@ export default function SourceField({
 								</TooltipTrigger>
 								{isSourceLinked && (
 									<TooltipContent side="top" sideOffset={8}>
-										לא ניתן לשנות תאריך של מקור קיים
+										{lockedDateTooltip}
 									</TooltipContent>
 								)}
 							</Tooltip>
@@ -361,15 +364,12 @@ const SourceOption = styled.button`
   }
 `
 
-const SourceOptionName = styled.span`
+const SourceOptionName = styled(EllipsisTooltip)`
   flex: 1;
   font-size: var(--fs-btn);
   line-height: 22px;
   color: var(--text-color-2);
-  text-align: end;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: start;
 `
 
 const HighlightedText = styled.span`

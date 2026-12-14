@@ -1,8 +1,7 @@
 ﻿import styled from "@emotion/styled"
 import { useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
-import { PermissionType } from "src/api/model"
-import { DiscussionView } from "src/api/model/discussion-view"
+import { DiscussionsView, PermissionType } from "src/api/model"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { DEFAULT_DISCUSSIONS_VIEW } from "src/routes/workspace/$urlName/discussions"
@@ -12,21 +11,21 @@ import { ViewToggle, type ViewToggleOption } from "../shared/ViewToggle"
 import { CalendarView } from "./Calendar/CalendarView"
 import { DiscussionsCardsContent } from "./DiscussionsCardsContent"
 
-const VIEW_OPTIONS: ViewToggleOption<DiscussionView>[] = [
+const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	{
-		value: DiscussionView.CARDS,
+		value: DiscussionsView.CARDS,
 		label: "כרטיסיות",
 		testId: TEST_IDS.discussions.viewToggleCards,
 	},
 	{
-		value: DiscussionView.CALENDAR,
+		value: DiscussionsView.CALENDAR,
 		label: "לוח שנה",
 		testId: TEST_IDS.discussions.viewToggleCalendar,
 	},
 ]
 
 interface DiscussionsLayoutProps {
-	view: DiscussionView
+	view: DiscussionsView
 }
 
 export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
@@ -39,7 +38,7 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 	// Shared between the cards and calendar views so switching keeps the query
 	const [search, setSearch] = useState("")
 
-	function handleViewChange(newView: DiscussionView) {
+	function handleViewChange(newView: DiscussionsView) {
 		updateView({
 			...userView,
 			discussions: {
@@ -79,7 +78,7 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 				)}
 			</Header>
 
-			{view === DiscussionView.CALENDAR ? (
+			{view === DiscussionsView.CALENDAR ? (
 				<CalendarView search={search} onSearch={setSearch} />
 			) : (
 				<DiscussionsCardsContent

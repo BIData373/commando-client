@@ -1,6 +1,9 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
-import { DiscussionsSort, type UserViewDiscussionsDto } from "src/api/model"
-import { DiscussionView } from "src/api/model/discussion-view"
+import {
+	DiscussionsSort,
+	DiscussionsView,
+	type UserViewDiscussionsDto,
+} from "src/api/model"
 import { useUserView } from "src/providers/UserViewProvider"
 import { z } from "zod"
 import { DiscussionsLayout } from "../../../components/Discussions/DiscussionsLayout"
@@ -10,11 +13,11 @@ export const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
 	sort: DiscussionsSort.DATE_DESC,
 	tags: [],
 	collapsedGroups: [],
-	view: DiscussionView.CARDS,
+	view: DiscussionsView.CARDS,
 }
 
 const DiscussionsSearchSchema = z.object({
-	view: z.enum(DiscussionView).optional(),
+	view: z.enum(DiscussionsView).optional(),
 })
 
 export const Route = createFileRoute("/workspace/$urlName/discussions")({

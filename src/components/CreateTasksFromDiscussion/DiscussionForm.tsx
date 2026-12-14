@@ -73,6 +73,7 @@ function DiscussionForm({
 				fields={fields}
 				required
 				placeholder="הזן את שם הדיון"
+				lockedDateTooltip="לא ניתן לשנות תאריך של דיון קיים"
 			/>
 
 			<TagField
@@ -82,9 +83,11 @@ function DiscussionForm({
 				onTagSelect={onTagSelect}
 				onTagRemove={onTagRemove}
 				label="תגיות לדיון"
-				size="large"
+				size="default"
 				caption=".תגיות אלו ישויכו לכלל ההנחיות מתוך דיון זה"
 				placeholder="מאמץ/מבצע/תהליך (לדוג': 'שאגת הארי' , מעבר יחידה)"
+				disabled={!!linkedSource}
+				disabledTooltip="לא ניתן לשנות תגיות של דיון קיים"
 			/>
 
 			{onFileChange && (

@@ -6,10 +6,10 @@
  * OpenAPI spec version: 1.0
  */
 
-export type DiscussionView =
-	(typeof DiscussionView)[keyof typeof DiscussionView]
+export type DiscussionsView =
+	(typeof DiscussionsView)[keyof typeof DiscussionsView]
 
-export const DiscussionView = {
+export const DiscussionsView = {
 	CALENDAR: "CALENDAR",
 	CARDS: "CARDS",
 } as const

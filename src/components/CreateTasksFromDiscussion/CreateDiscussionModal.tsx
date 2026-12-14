@@ -169,8 +169,13 @@ function CreateDiscussionModal({
 		form.setFieldValue("name", name)
 		if (discussion) {
 			form.setFieldValue("date", discussion.date)
+			form.setFieldValue(
+				"tags",
+				discussion.tags.map((tag) => tag.name),
+			)
 		} else if (linkedSource) {
 			form.setFieldValue("date", null)
+			form.setFieldValue("tags", [])
 		}
 		setLinkedSource(discussion ?? null)
 	}

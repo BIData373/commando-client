@@ -16,7 +16,7 @@ import type { UpsertUserViewDto, UserViewDto } from "../model"
 import {
 	DiscussionGroupKey,
 	DiscussionsSort,
-	DiscussionView,
+	DiscussionsView,
 	DistributionTab,
 	QuickFilter,
 } from "../model"
@@ -77,7 +77,7 @@ export const getGetUserViewResponseMock = (
 			collapsedGroups: faker.helpers.arrayElements(
 				Object.values(DiscussionGroupKey),
 			),
-			view: faker.helpers.arrayElement(Object.values(DiscussionView)),
+			view: faker.helpers.arrayElement(Object.values(DiscussionsView)),
 		},
 		undefined,
 	]),
@@ -140,7 +140,7 @@ export const getUpsertUserViewResponseMock = (
 			collapsedGroups: faker.helpers.arrayElements(
 				Object.values(DiscussionGroupKey),
 			),
-			view: faker.helpers.arrayElement(Object.values(DiscussionView)),
+			view: faker.helpers.arrayElement(Object.values(DiscussionsView)),
 		},
 		undefined,
 	]),

@@ -5,6 +5,7 @@ import { useListTags } from "src/api/tag/tag"
 import { TEST_IDS } from "src/consts/test-ids"
 import HighlightMatch from "../shared/HighlightMatch"
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover"
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -20,6 +21,8 @@ interface TagFieldInputProps {
 	variant?: TagFieldInputVariant
 	size?: TagFieldInputSize
 	placeholder?: string
+	disabled?: boolean
+	disabledTooltip?: string
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -33,6 +36,8 @@ function TagFieldInput({
 	variant = "boxed",
 	size = "default",
 	placeholder,
+	disabled = false,
+	disabledTooltip,
 }: TagFieldInputProps) {
 	const isFlush = variant === "flush"
 	const isLarge = size === "large"
@@ -95,6 +100,7 @@ function TagFieldInput({
 	}
 
 	function handleInputBoxClick() {
+		if (disabled) return
 		inputRef.current?.focus()
 		setIsDropdownOpen(true)
 	}
@@ -105,6 +111,7 @@ function TagFieldInput({
 	}
 
 	function handleFocus() {
+		if (disabled) return
 		setIsDropdownOpen(true)
 	}
 
@@ -115,57 +122,72 @@ function TagFieldInput({
 	return (
 		<Popover open={showDropdown}>
 			<TagFieldWrapper $flush={isFlush}>
-				<PopoverAnchor asChild>
-					<TagInputBox
-						$flush={isFlush}
-						$large={isLarge && tags.length > 0}
-						onClick={handleInputBoxClick}
-					>
-						{tags.length === 0 && !isFlush && <StyledTag size={16} />}
-						<InputScroll>
-							<InputContent $large={isLarge}>
-								{tags.map((tag) => (
-									<TagChip
-										key={tag}
-										$large={isLarge}
-										data-testid={TEST_IDS.tagField.chip}
-										data-entity-id={tag}
-									>
-										<TagText $large={isLarge}>{tag}</TagText>
-										{!lockedTags.includes(tag) && (
-											<TagRemoveButton
-												data-testid={TEST_IDS.tagField.chipRemove}
-												onMouseDown={(e) => handleRemoveTag(e, tag)}
+				<Tooltip>
+					<TooltipTrigger asChild>
+						<PopoverAnchor asChild>
+							<TagInputBox
+								$flush={isFlush}
+								$large={isLarge && tags.length > 0}
+								$disabled={disabled}
+								aria-disabled={disabled}
+								onClick={handleInputBoxClick}
+							>
+								{tags.length === 0 && !isFlush && !disabled && (
+									<StyledTag size={16} />
+								)}
+								<InputScroll>
+									<InputContent $large={isLarge}>
+										{tags.map((tag) => (
+											<TagChip
+												key={tag}
+												$large={isLarge}
+												$disabled={disabled}
+												data-testid={TEST_IDS.tagField.chip}
+												data-entity-id={tag}
 											>
-												<X size={12} />
-											</TagRemoveButton>
-										)}
-									</TagChip>
-								))}
+												<TagText $large={isLarge}>{tag}</TagText>
+												{!disabled && !lockedTags.includes(tag) && (
+													<TagRemoveButton
+														data-testid={TEST_IDS.tagField.chipRemove}
+														onMouseDown={(e) => handleRemoveTag(e, tag)}
+													>
+														<X size={12} />
+													</TagRemoveButton>
+												)}
+											</TagChip>
+										))}
 
-								<TagInputField
-									data-testid={TEST_IDS.tagField.input}
-									$flush={isFlush}
-									ref={inputRef}
-									value={tagQuery}
-									onChange={handleQueryChange}
-									onFocus={handleFocus}
-									onBlur={handleBlur}
-									onKeyDown={handleKeyDown}
-									placeholder={
-										tags.length === 0
-											? (placeholder ??
-												"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
-											: ""
-									}
-									dir="rtl"
-								/>
-							</InputContent>
-						</InputScroll>
+										<TagInputField
+											data-testid={TEST_IDS.tagField.input}
+											$flush={isFlush}
+											ref={inputRef}
+											value={tagQuery}
+											onChange={handleQueryChange}
+											onFocus={handleFocus}
+											onBlur={handleBlur}
+											onKeyDown={handleKeyDown}
+											readOnly={disabled}
+											placeholder={
+												tags.length === 0 && !disabled
+													? (placeholder ??
+														"מאמץ/מבצע/קטגוריה (לדוג': 'שאגת הארי' , הגנה במרחב)")
+													: ""
+											}
+											dir="rtl"
+										/>
+									</InputContent>
+								</InputScroll>
 
-						<StyledChevronDown size={isLarge ? 12 : 16} />
-					</TagInputBox>
-				</PopoverAnchor>
+								{!disabled && <StyledChevronDown size={isLarge ? 12 : 16} />}
+							</TagInputBox>
+						</PopoverAnchor>
+					</TooltipTrigger>
+					{disabled && disabledTooltip && (
+						<TooltipContent side="top" sideOffset={8}>
+							{disabledTooltip}
+						</TooltipContent>
+					)}
+				</Tooltip>
 			</TagFieldWrapper>
 			<TagDropdown
 				data-testid={TEST_IDS.tagField.dropdown}
@@ -220,7 +242,11 @@ width: 100%;
 height: ${({ $flush }) => ($flush ? "100%" : "auto")};
 `
 
-const TagInputBox = styled.div<{ $flush: boolean; $large?: boolean }>`
+const TagInputBox = styled.div<{
+	$flush: boolean
+	$large?: boolean
+	$disabled?: boolean
+}>`
   direction: rtl;
   display: flex;
   align-items: center;
@@ -232,11 +258,15 @@ const TagInputBox = styled.div<{ $flush: boolean; $large?: boolean }>`
   border: ${({ $flush }) => ($flush ? "none" : "1px solid var(--card-border)")};
   border-radius: ${({ $flush }) => ($flush ? "0" : "8px")};
   gap: 4px;
-  cursor: text;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "text")};
+
+  & input {
+    cursor: inherit;
+  }
 
   &:focus-within {
-    border-color: ${({ $flush }) => ($flush ? "transparent" : "var(--active-color)")};
-    box-shadow: ${({ $flush }) => ($flush ? "none" : "var(--shadow-textarea-focus)")};
+    border-color: ${({ $flush, $disabled }) => ($flush ? "transparent" : $disabled ? "var(--card-border)" : "var(--active-color)")};
+    box-shadow: ${({ $flush, $disabled }) => ($flush || $disabled ? "none" : "var(--shadow-textarea-focus)")};
   }
 `
 
@@ -277,12 +307,13 @@ const TagInputField = styled.input<{ $flush: boolean }>`
   }
 `
 
-const TagChip = styled.span<{ $large: boolean }>`
+const TagChip = styled.span<{ $large: boolean; $disabled: boolean }>`
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 1px 8px;
   background: ${({ $large }) => ($large ? "var(--button-hover)" : "var(--card-background)")};
+  border: ${({ $disabled }) => ($disabled ? "1px solid var(--card-border)" : "none")};
   border-radius: ${({ $large }) => ($large ? "6px" : "4px")};
   height: ${({ $large }) => ($large ? "32px" : "auto")};
   box-sizing: border-box;
