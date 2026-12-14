@@ -41,6 +41,7 @@ interface SourceFieldProps {
 	required?: boolean
 	hideDateLabel?: boolean
 	placeholder?: string
+	hideChevron?: boolean
 }
 
 export default function SourceField({
@@ -56,6 +57,7 @@ export default function SourceField({
 	required = false,
 	hideDateLabel = false,
 	placeholder,
+	hideChevron = false,
 }: SourceFieldProps) {
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
@@ -131,7 +133,7 @@ export default function SourceField({
 								onClick={openDropdown}
 								$error={!!fields?.name?.state.meta.errors.length}
 							>
-								<SourceChevron size={16} />
+								{!hideChevron && <SourceChevron size={16} />}
 								<SourceInputField
 									data-testid={TEST_IDS.sourceField.input}
 									value={sourceQuery}

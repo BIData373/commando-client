@@ -65,6 +65,7 @@ function DiscussionForm({
 				fields={fields}
 				required
 				placeholder="הזן את שם הדיון"
+				hideChevron
 			/>
 
 			<TagField
