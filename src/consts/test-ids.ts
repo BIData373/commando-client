@@ -67,6 +67,7 @@ export const TEST_IDS = {
 		toastClose: "toast-close",
 	},
 	table: {
+		root: "table",
 		row: "table-row",
 		headerCell: "table-header-cell",
 		cell: "table-cell",

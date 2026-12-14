@@ -339,6 +339,7 @@ function TaskTable<TTask extends TaskRowDto>({
 					}
 					showHeader={showHeader}
 					isLoading={isLoading}
+					isPending={searchQuery !== deferredSearchQuery}
 					emptyState={
 						emptyState !== undefined ? (
 							emptyState
