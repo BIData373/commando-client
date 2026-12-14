@@ -11,16 +11,5 @@ function PersonalTaskDetail() {
 
 	const { task } = useTaskDetail(taskId)
 
-	return (
-		<TaskDetailView
-			task={task}
-			showWorkspace={true}
-			closeTo={{ to: "/personal/tasks" }}
-			editTo={{
-				to: "/personal/tasks/$taskId/edit",
-				params: { taskId },
-			}}
-			isPersonal
-		/>
-	)
+	return <TaskDetailView task={task} showWorkspace={true} isPersonal />
 }

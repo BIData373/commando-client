@@ -13,7 +13,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import {
 	DISCUSSION_COLUMN_ORDER,
 	NO_HIDDEN_COLUMNS,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-utils"
 import { findExtractionAttachment } from "src/hooks/useDiscussionTaskExtraction"
 import { useDiscussionTasks } from "src/hooks/useDiscussionTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"

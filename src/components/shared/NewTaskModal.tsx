@@ -1,8 +1,6 @@
-import { PermissionType } from "src/api/model"
 import CreateTaskModal from "src/components/CreateTasks/CreateTaskModal"
 import CreateDiscussionModal from "src/components/CreateTasksFromDiscussion/CreateDiscussionModal"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
 import { z } from "zod"
 
 export enum NewTaskMode {
@@ -26,20 +24,13 @@ export function NewTaskModal({ mode, onClose, sourceId }: NewTaskModalProps) {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
 
-	return (
-		<AuthorizationWrapper
-			type={PermissionType.MANAGER}
+	return mode === NewTaskMode.DISCUSSION ? (
+		<CreateDiscussionModal onClose={onClose} sourceId={sourceId} />
+	) : (
+		<CreateTaskModal
 			workspaceId={workspaceId}
-		>
-			{mode === NewTaskMode.DISCUSSION ? (
-				<CreateDiscussionModal onClose={onClose} sourceId={sourceId} />
-			) : (
-				<CreateTaskModal
-					workspaceId={workspaceId}
-					onClose={onClose}
-					onCancel={onClose}
-				/>
-			)}
-		</AuthorizationWrapper>
+			onClose={onClose}
+			onCancel={onClose}
+		/>
 	)
 }

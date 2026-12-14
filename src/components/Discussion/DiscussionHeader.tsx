@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { createLink, useMatch } from "@tanstack/react-router"
+import { createLink } from "@tanstack/react-router"
 import { map, sum } from "lodash"
 import { Pencil } from "lucide-react"
 import type { SourceWithTasksDto } from "src/api/model"
@@ -7,9 +7,8 @@ import { TEST_IDS } from "src/consts/test-ids"
 import {
 	EDIT_DISCUSSION_DETAILS_LABEL,
 	formatTasksTotal,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
-import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { DiscussionActionsMenu } from "../Discussions/DiscussionActionsMenu"
 import { formatDiscussionDate } from "../Discussions/filter-discussions"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
@@ -30,14 +29,6 @@ export function DiscussionHeader({
 	onBack,
 	onDeleted,
 }: DiscussionHeaderProps) {
-	const {
-		workspace: { urlName },
-	} = useWorkspace()
-	// The edit modal is a child route of each tab, so it opens over whichever tab is showing
-	const isDocumentsTab = !!useMatch({
-		from: "/workspace/$urlName/discussions/$discussionId/documents",
-		shouldThrow: false,
-	})
 	// Counted per task, archived included, the same numbers as the discussion card
 	const statusCounts = mapTasksCounts(source.taskCounts)
 	const totalTasks = sum(map(statusCounts, "count"))
@@ -66,12 +57,8 @@ export function DiscussionHeader({
 					<Actions>
 						<EditLink
 							data-testid={TEST_IDS.discussionScreen.editDetails}
-							to={
-								isDocumentsTab
-									? "/workspace/$urlName/discussions/$discussionId/documents/edit"
-									: "/workspace/$urlName/discussions/$discussionId/tasks/edit"
-							}
-							params={{ urlName, discussionId: String(source.id) }}
+							to="."
+							search={(search) => ({ ...search, edit: true })}
 						>
 							<Pencil size={16} />
 							{EDIT_DISCUSSION_DETAILS_LABEL}

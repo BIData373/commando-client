@@ -8,20 +8,11 @@ export const Route = createFileRoute("/workspace/$urlName/dashboard/$taskId/")({
 })
 
 function DashboardTaskDetail() {
-	const { urlName, taskId } = Route.useParams()
+	const { taskId } = Route.useParams()
 
 	const { task, isFetched } = useTaskDetail(taskId)
 
 	useWorkspaceMismatchError(isFetched, task)
 
-	return (
-		<TaskDetailView
-			task={task}
-			closeTo={{ to: "/workspace/$urlName/dashboard", params: { urlName } }}
-			editTo={{
-				to: "/workspace/$urlName/dashboard/$taskId/edit",
-				params: { urlName, taskId },
-			}}
-		/>
-	)
+	return <TaskDetailView task={task} />
 }

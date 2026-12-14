@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { DiscussionDocumentsTab } from "src/components/DiscussionDocuments/DiscussionDocumentsTab"
 
 export const Route = createFileRoute(
@@ -10,10 +10,5 @@ export const Route = createFileRoute(
 function DiscussionDocumentsPage() {
 	const { discussionId } = Route.useParams()
 
-	return (
-		<>
-			<DiscussionDocumentsTab sourceId={Number(discussionId)} />
-			<Outlet />
-		</>
-	)
+	return <DiscussionDocumentsTab sourceId={Number(discussionId)} />
 }

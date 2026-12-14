@@ -20,14 +20,7 @@ function PersonalTaskEdit() {
 			type={PermissionType.MANAGER}
 			workspaceId={task.workspace.id}
 		>
-			<TaskEditModal
-				task={task}
-				closeTo={{ to: "/personal/tasks" }}
-				viewTo={{
-					to: "/personal/tasks/$taskId",
-					params: { taskId },
-				}}
-			/>
+			<TaskEditModal task={task} />
 		</AuthorizationWrapper>
 	)
 }

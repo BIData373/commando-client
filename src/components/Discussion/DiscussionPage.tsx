@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { Outlet, useNavigate } from "@tanstack/react-router"
+import { Outlet, useNavigate, useSearch } from "@tanstack/react-router"
 import { sum, values } from "lodash"
 import { PermissionType } from "src/api/model"
 import { useGetSource } from "src/api/source/source"
@@ -9,16 +9,17 @@ import { useDiscussionDocuments } from "src/hooks/useDiscussionDocuments"
 import { useWorkspaceMismatchError } from "src/hooks/useWorkspaceMismatchError"
 import { useErrorHandler } from "src/providers/ErrorModalProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
+import { DiscussionDetailsModal } from "../Discussions/DiscussionDetailsModal"
 import { LoadingSpinner } from "../shared/LoadingSpinner"
 import { WorkspaceTabs } from "../WorkspaceTabs"
 import { DiscussionHeader } from "./DiscussionHeader"
-import { DiscussionScreenTabs } from "./DiscussionScreenTabs"
+import { DiscussionTabs } from "./DiscussionTabs"
 
-interface DiscussionScreenProps {
+interface DiscussionPageProps {
 	discussionId: string
 }
 
-export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
+export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 	const sourceId = Number(discussionId)
 	const navigate = useNavigate()
 	const {
@@ -28,12 +29,19 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
 	const { goBack } = useDiscussionBack(sourceId)
+	const { edit } = useSearch({
+		from: "/workspace/$urlName/discussions/$discussionId",
+	})
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
 	useErrorHandler(error?.status)
 	useWorkspaceMismatchError(isFetched, source)
 
 	const canManage = permissionType === PermissionType.MANAGER
+
+	function closeEdit() {
+		navigate({ to: ".", search: ({ edit, ...search }) => search })
+	}
 
 	function handleDeleted() {
 		navigate({
@@ -54,7 +62,7 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 						onBack={goBack}
 						onDeleted={handleDeleted}
 					/>
-					<DiscussionScreenTabs
+					<DiscussionTabs
 						urlName={urlName}
 						discussionId={discussionId}
 						tasksCount={sum(values(source.taskCounts))}
@@ -63,6 +71,9 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 					<TabContent data-scroll-restoration-id="discussion-screen-tab">
 						<Outlet />
 					</TabContent>
+					{edit && canManage && (
+						<DiscussionDetailsModal sourceId={sourceId} onClose={closeEdit} />
+					)}
 				</Page>
 			) : (
 				<Page>

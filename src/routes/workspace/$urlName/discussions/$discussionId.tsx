@@ -1,14 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { DiscussionScreen } from "src/components/DiscussionScreen/DiscussionScreen"
+import { DiscussionPage } from "src/components/Discussion/DiscussionPage"
+import { z } from "zod"
 
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId",
 )({
-	component: DiscussionPage,
+	component: DiscussionRoute,
+	// The edit modal is a search param, so it opens over whichever tab is showing and closes back to it
+	validateSearch: z.object({ edit: z.boolean().optional() }),
 })
 
-function DiscussionPage() {
+function DiscussionRoute() {
 	const { discussionId } = Route.useParams()
 
-	return <DiscussionScreen discussionId={discussionId} />
+	return <DiscussionPage discussionId={discussionId} />
 }

@@ -8,10 +8,9 @@ import {
 	UPLOADING_LABEL,
 } from "../../functions/discussion-document-copy"
 import {
-	cancelUpload,
 	type DocumentUpload,
-	retryUpload,
 	UploadStatus,
+	useDiscussionDocumentsStore,
 } from "../../store/discussion-documents-store"
 import { SpinIcon } from "../shared/SpinIcon"
 import { DocumentIconButton } from "./DocumentIconButton"
@@ -24,6 +23,10 @@ interface DocumentUploadRowProps {
 /** A file on its way up: progress bar (or spinner), or the failure message with retry. */
 export function DocumentUploadRow({ upload }: DocumentUploadRowProps) {
 	const isFailed = upload.status === UploadStatus.FAILED
+	const cancelUpload = useDiscussionDocumentsStore(
+		(state) => state.cancelUpload,
+	)
+	const retryUpload = useDiscussionDocumentsStore((state) => state.retryUpload)
 
 	function handleCancel() {
 		cancelUpload(upload.id)

@@ -5,10 +5,8 @@ import type { SourceAttachmentDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	EXTRACTION_FILE_ACCEPT,
-	EXTRACTION_FILE_EXTENSIONS,
-	EXTRACTION_FILE_MIME_TYPES,
+	isExtractionFile,
 } from "src/functions/extraction-file-utils"
-import { getFileExtension } from "src/functions/file-utils"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
 import { SpinIcon } from "../shared/SpinIcon"
 
@@ -43,11 +41,7 @@ function FileUploadField({
 	}
 
 	function validateFile(f: File): string | null {
-		const ext = `.${getFileExtension(f.name)}`
-		if (
-			!EXTRACTION_FILE_EXTENSIONS.includes(ext) &&
-			!EXTRACTION_FILE_MIME_TYPES.includes(f.type)
-		) {
+		if (!isExtractionFile(f)) {
 			return "ניתן להעלות קבצי Word או PDF בלבד"
 		}
 		if (f.size > MAX_FILE_SIZE) {

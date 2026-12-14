@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { map } from "lodash"
-import { type ReactElement, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import {
 	ExtractionStatus,
 	type SourceWithTasksDto,
@@ -11,7 +11,6 @@ import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
 } from "src/api/source/source"
-import { useDeleteTask } from "src/api/task/task"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	CANCEL_LABEL,
@@ -20,7 +19,7 @@ import {
 	LEAVE_WITHOUT_SAVING,
 	SAVE_LABEL,
 	TASKS_CREATED_MESSAGE,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-utils"
 import { useDiscussionTaskExtraction } from "src/hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "src/hooks/useSaveTasks"
 import { invalidateQueries } from "src/query-client"
@@ -75,12 +74,6 @@ export function CreateDiscussionTasksModal({
 		handleSaved,
 		TASKS_CREATED_MESSAGE,
 	)
-	const { mutate: deleteTask } = useDeleteTask({
-		mutation: { meta: { toast: { error: true } } },
-	})
-
-	const isExtractionFlow = extraction.attachmentId !== undefined
-
 	// biome-ignore lint/correctness/useExhaustiveDependencies: extraction starts once, for the file the modal opened with
 	useEffect(() => {
 		if (extractionFile) {
@@ -121,13 +114,6 @@ export function CreateDiscussionTasksModal({
 		await extraction.publish()
 	}
 
-	// Removed rows the AI already created are deleted on the spot
-	function handleDeleteRow({ taskId }: NewTaskRow) {
-		if (taskId !== undefined) {
-			deleteTask({ pathParams: { id: taskId } })
-		}
-	}
-
 	async function closeAndDiscard() {
 		closingHandlers.open()
 		await extraction.discard()
@@ -155,11 +141,18 @@ export function CreateDiscussionTasksModal({
 		extraction.retryStart()
 	}
 
-	function renderBackWithConfirm(button: ReactElement) {
+	function renderCancel() {
 		return (
 			<ConfirmPopover
 				testId={TEST_IDS.discussionScreen.leaveConfirm}
-				trigger={button}
+				trigger={
+					<TasksTableBackButton
+						data-testid={TEST_IDS.discussion.back}
+						onClick={handleCancel}
+					>
+						{CANCEL_LABEL}
+					</TasksTableBackButton>
+				}
 				open={isLeaveConfirmOpen}
 				onOpenChange={leaveConfirmHandlers.set}
 				onConfirm={closeAndDiscard}
@@ -203,34 +196,33 @@ export function CreateDiscussionTasksModal({
 							</TasksTableFooter>
 						</ExtractingPane>
 					) : (
-						<CreateTasksTable
-							// Remounts to follow the extraction once one has started
-							key={extraction.attachmentId ?? "manual"}
-							sourceId={isExtractionFlow ? sourceId : undefined}
-							extractionAttachmentId={extraction.attachmentId}
-							alertCopy={EXTRACTION_ALERT_COPY}
-							canGoBackWhileExtracting
-							sourceTags={map(source.tags, "name")}
-							isLoading={isPending}
-							backLabel={CANCEL_LABEL}
-							onBack={handleCancel}
-							onSave={handleSave}
-							onDeleteRow={handleDeleteRow}
-							onFilledCountChange={setFilledCount}
-							renderBack={renderBackWithConfirm}
-							topSlot={
-								extraction.hasStartFailed &&
-								!isAlertDismissed && (
-									<AIExtractionAlert
-										status={ExtractionStatus.BACKEND_ERROR}
-										count={0}
-										onRetry={handleRetryStart}
-										onDismiss={alertHandlers.open}
-										copy={EXTRACTION_ALERT_COPY}
-									/>
-								)
-							}
-						/>
+						<>
+							{extraction.hasStartFailed && !isAlertDismissed && (
+								<AIExtractionAlert
+									status={ExtractionStatus.BACKEND_ERROR}
+									count={0}
+									onRetry={handleRetryStart}
+									onDismiss={alertHandlers.open}
+									copy={EXTRACTION_ALERT_COPY}
+								/>
+							)}
+							<CreateTasksTable
+								// Remounts to follow the extraction once one has started
+								key={extraction.attachmentId ?? "manual"}
+								extraction={
+									extraction.attachmentId === undefined
+										? undefined
+										: { sourceId, attachmentId: extraction.attachmentId }
+								}
+								alertCopy={EXTRACTION_ALERT_COPY}
+								back={renderCancel()}
+								canGoBackWhileExtracting
+								sourceTags={map(source.tags, "name")}
+								isLoading={isPending}
+								onSave={handleSave}
+								onFilledCountChange={setFilledCount}
+							/>
+						</>
 					)}
 				</Body>
 			</Panel>
