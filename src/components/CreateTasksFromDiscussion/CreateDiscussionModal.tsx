@@ -338,7 +338,6 @@ function CreateDiscussionModal({
 				data: { draft: false },
 			})
 
-			await saveTasks(inputs)
 			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])
 		}
 	}
