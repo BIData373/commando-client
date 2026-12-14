@@ -1,13 +1,70 @@
 import styled from "@emotion/styled"
+import { useNavigate, useSearch } from "@tanstack/react-router"
+import { formatISO, parseISO, startOfDay } from "date-fns"
+import { useListSources } from "../../../api/source/source"
 import { TEST_IDS } from "../../../consts/test-ids"
+import { CalendarRange } from "../../../functions/calendar-range"
+import { useWorkspace } from "../../../providers/WorkspaceProvider"
 import { CalendarToolbar } from "./CalendarToolbar"
 import { DiscussionsCalendar } from "./DiscussionsCalendar"
 
 export function CalendarView() {
+	const {
+		workspace: { id: workspaceId },
+	} = useWorkspace()
+	const { data: discussions = [] } = useListSources({ workspaceId })
+
+	const { date, range = CalendarRange.MONTH } = useSearch({
+		from: "/workspace/$urlName/discussions/_list",
+	})
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
+	// Day precision keeps the anchor stable between renders
+	const anchorDate = date ? parseISO(date) : startOfDay(new Date())
+
+	// Replaced, not pushed: moving through the calendar is not a step to go back to
+	function updateCalendar(nextDate: Date, nextRange: CalendarRange) {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				date: formatISO(nextDate, { representation: "date" }),
+				range: nextRange,
+			}),
+			replace: true,
+		})
+	}
+
+	function setAnchorDate(nextDate: Date) {
+		updateCalendar(nextDate, range)
+	}
+
+	function setRange(nextRange: CalendarRange) {
+		updateCalendar(anchorDate, nextRange)
+	}
+
+	function handleDateChange(type: CalendarRange) {
+		return (nextDate: Date) => {
+			updateCalendar(nextDate, type)
+		}
+	}
+
 	return (
 		<Root data-testid={TEST_IDS.discussions.calendar}>
-			<CalendarToolbar />
-			<DiscussionsCalendar />
+			<CalendarToolbar
+				anchorDate={anchorDate}
+				range={range}
+				discussions={discussions}
+				onDateSelect={setAnchorDate}
+				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
+				onRangeChange={setRange}
+			/>
+
+			<DiscussionsCalendar
+				anchorDate={anchorDate}
+				range={range}
+				discussions={discussions}
+				onDaySelect={handleDateChange(CalendarRange.THREE_DAYS)}
+				onWeekSelect={handleDateChange(CalendarRange.WEEK)}
+			/>
 		</Root>
 	)
 }

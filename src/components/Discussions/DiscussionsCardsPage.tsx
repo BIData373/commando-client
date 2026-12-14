@@ -19,6 +19,8 @@ interface DiscussionCardsPageProps extends PropsWithChildren {
 	tags: TagDto[]
 	selectedTags: DiscussionTagFilter[]
 	visibleDiscussions: SourceWithTaskCountsDto[]
+	search: string
+	onSearch(search: string): void
 	discussionsView: UserViewDiscussionsDto
 }
 
@@ -26,6 +28,8 @@ export function DiscussionCardsPage({
 	tags,
 	selectedTags,
 	visibleDiscussions,
+	search,
+	onSearch,
 	discussionsView,
 	children,
 }: DiscussionCardsPageProps) {
@@ -58,6 +62,8 @@ export function DiscussionCardsPage({
 		<>
 			<DiscussionsToolbar
 				count={visibleDiscussions.length}
+				search={search}
+				onSearchChange={onSearch}
 				sort={sort}
 				onSortChange={handleSortChange}
 				tags={tags}
@@ -71,6 +77,7 @@ export function DiscussionCardsPage({
 					groups={groups}
 					collapsedGroups={collapsedGroups}
 					onToggleGroup={handleToggleGroup}
+					search={search}
 				/>
 			)}
 		</>

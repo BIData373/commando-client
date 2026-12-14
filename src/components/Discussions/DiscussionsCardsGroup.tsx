@@ -7,12 +7,14 @@ interface DiscussionsCardsGroupProps {
 	group: DiscussionGroup
 	collapsedGroups: DiscussionGroupKey[]
 	onToggleGroup(key: DiscussionGroupKey): void
+	search: string
 }
 
 export function DiscussionsCardsGroup({
 	group,
 	collapsedGroups,
 	onToggleGroup,
+	search,
 }: DiscussionsCardsGroupProps) {
 	const collapsed = collapsedGroups.includes(group.key)
 
@@ -34,7 +36,11 @@ export function DiscussionsCardsGroup({
 			{!collapsed && (
 				<Grid>
 					{group.discussions.map((discussion) => (
-						<DiscussionCard key={discussion.id} discussion={discussion} />
+						<DiscussionCard
+							key={discussion.id}
+							discussion={discussion}
+							search={search}
+						/>
 					))}
 				</Grid>
 			)}

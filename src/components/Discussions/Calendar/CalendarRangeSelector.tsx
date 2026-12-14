@@ -4,8 +4,8 @@ import { TEST_IDS } from "../../../consts/test-ids"
 import {
 	CALENDAR_RANGE_CONFIG,
 	CALENDAR_RANGES,
+	type CalendarRange,
 } from "../../../functions/calendar-range"
-import { useDiscussionsCalendar } from "../../../hooks/useDiscussionsSearch"
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -13,18 +13,25 @@ import {
 	DropdownMenuTrigger,
 } from "../../ui/dropdown-menu"
 
-export function CalendarRangeSelector() {
-	const { range, setRange } = useDiscussionsCalendar()
+interface CalendarRangeSelectorProps {
+	range: CalendarRange
+	onRangeChange(range: CalendarRange): void
+}
+
+export function CalendarRangeSelector({
+	range,
+	onRangeChange,
+}: CalendarRangeSelectorProps) {
 	const rangeIndex = CALENDAR_RANGES.indexOf(range)
 	const isWidest = rangeIndex === CALENDAR_RANGES.length - 1
 	const isNarrowest = rangeIndex === 0
 
 	function handleExpand() {
-		setRange(CALENDAR_RANGES[rangeIndex + 1])
+		onRangeChange(CALENDAR_RANGES[rangeIndex + 1])
 	}
 
 	function handleShrink() {
-		setRange(CALENDAR_RANGES[rangeIndex - 1])
+		onRangeChange(CALENDAR_RANGES[rangeIndex - 1])
 	}
 
 	return (
@@ -48,7 +55,7 @@ export function CalendarRangeSelector() {
 							key={option}
 							data-testid={TEST_IDS.discussions.calendarRangeOption}
 							$selected={option === range}
-							onSelect={() => setRange(option)}
+							onSelect={() => onRangeChange(option)}
 						>
 							{CALENDAR_RANGE_CONFIG[option].label}
 						</RangeOption>

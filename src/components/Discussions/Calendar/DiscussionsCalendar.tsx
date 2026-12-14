@@ -13,6 +13,7 @@ import heLocale from "@fullcalendar/react/locales/he"
 import "@fullcalendar/react/skeleton.css"
 import { eachDayOfInterval, getWeek } from "date-fns"
 import { useEffect, useRef, useState } from "react"
+import type { SourceDto } from "../../../api/model"
 import {
 	CALENDAR_VIEWS,
 	CalendarRange,
@@ -28,9 +29,7 @@ import {
 	CalendarEventKind,
 	type CalendarEventProps,
 } from "../../../functions/discussion-calendar-events"
-import { useDiscussionsCalendar } from "../../../hooks/useDiscussionsSearch"
 import { useOpenDiscussion } from "../../../hooks/useOpenDiscussion"
-import { useWorkspaceDiscussions } from "../../../hooks/useWorkspaceDiscussions"
 import { CalendarDayCellTop } from "./CalendarDayCellTop"
 import { CalendarDayHeader } from "./CalendarDayHeader"
 import { CalendarDiscussionChip } from "./CalendarDiscussionChip"
@@ -48,9 +47,21 @@ const CALENDAR_CLASS = {
 	weekNumber: "discussions-calendar-week-number",
 }
 
-export function DiscussionsCalendar() {
-	const { discussions } = useWorkspaceDiscussions()
-	const { anchorDate, range, showDate } = useDiscussionsCalendar()
+interface DiscussionsCalendarProps {
+	anchorDate: Date
+	range: CalendarRange
+	discussions: SourceDto[]
+	onDaySelect(date: Date): void
+	onWeekSelect(weekStart: Date): void
+}
+
+export function DiscussionsCalendar({
+	anchorDate,
+	range,
+	discussions,
+	onDaySelect,
+	onWeekSelect,
+}: DiscussionsCalendarProps) {
 	const { openDiscussion } = useOpenDiscussion()
 	const calendarRef = useRef<CalendarRef>(null)
 	const [expandedWeeks, setExpandedWeeks] = useState<number[]>([])
@@ -122,17 +133,17 @@ export function DiscussionsCalendar() {
 
 	// Day headers and day numbers (nav links)
 	function handleNavLinkDayClick(date: Date) {
-		showDate(date, CalendarRange.THREE_DAYS)
+		onDaySelect(date)
 	}
 
 	// Week numbers (nav links)
 	function handleNavLinkWeekClick(weekStart: Date) {
-		showDate(weekStart, CalendarRange.WEEK)
+		onWeekSelect(weekStart)
 	}
 
 	// Anywhere else in a day cell; FullCalendar skips clicks on events
 	function handleDateClick({ date }: DateClickInfo) {
-		showDate(date, CalendarRange.THREE_DAYS)
+		onDaySelect(date)
 	}
 
 	function renderEvent({ event, isToday }: EventDisplayInfo) {
