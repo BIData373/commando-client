@@ -79,13 +79,10 @@ function TagFieldInput({
 		}
 	}
 
-	function handleRemoveTag(e: React.MouseEvent, tag: string) {
-		e.preventDefault()
-		onTagRemove(tag)
-	}
-
 	function handleInputBoxMouseDown(e: React.MouseEvent) {
-		if (e.target !== inputRef.current) e.preventDefault()
+		if (e.target !== inputRef.current) {
+			e.preventDefault()
+		}
 	}
 
 	function handleDropdownMouseDown(e: React.MouseEvent) {
@@ -134,7 +131,7 @@ function TagFieldInput({
 										{!lockedTags.includes(tag) && (
 											<TagRemoveButton
 												data-testid={TEST_IDS.tagField.chipRemove}
-												onMouseDown={(e) => handleRemoveTag(e, tag)}
+												onMouseDown={() => onTagRemove(tag)}
 											>
 												<X size={12} />
 											</TagRemoveButton>
