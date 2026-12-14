@@ -33,6 +33,7 @@ export function NoPreviewDocument({ documentId }: NoPreviewDocumentProps) {
 			<DocumentTypeIcon fileName={document.name} size={48} />
 			<Name dir="auto">{document.name}</Name>
 			<CenteredDetails
+				attachmentId={document.id}
 				fileName={document.name}
 				createdAt={document.createdAt}
 			/>

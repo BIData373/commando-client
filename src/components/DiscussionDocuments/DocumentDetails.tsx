@@ -4,24 +4,28 @@ import {
 	formatUploadDate,
 	getDocumentTypeLabel,
 } from "../../functions/discussion-document-utils"
+import { useAttachmentSize } from "../../hooks/useAttachmentSize"
 
 interface DocumentDetailsProps {
+	attachmentId: number
 	fileName: string
 	createdAt: Date | string
-	size?: number
 	className?: string
 }
 
 /** "Type • size • upload date", one span each so mixed Hebrew/English never reorders. */
 export function DocumentDetails({
+	attachmentId,
 	fileName,
 	createdAt,
-	size,
 	className,
 }: DocumentDetailsProps) {
+	const size = useAttachmentSize(attachmentId)
+
+	// The size joins once read, so no placeholder flashes while it loads
 	const parts = [
 		getDocumentTypeLabel(fileName),
-		formatFileSize(size),
+		...(size === undefined ? [] : [formatFileSize(size)]),
 		formatUploadDate(createdAt),
 	]
 

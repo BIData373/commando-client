@@ -6,7 +6,7 @@ import {
 	formatDocumentsCount,
 	type SourceWithDocuments,
 } from "src/functions/discussion-documents"
-import { useOpenAttachment } from "src/hooks/useOpenAttachment"
+import { useOpenDocument } from "src/hooks/useOpenDocument"
 import { formatDateMonthYear } from "src/utils/time-format"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 
@@ -21,7 +21,7 @@ export function SourceSection({
 	documents,
 	onNavigateToDiscussion,
 }: SourceSectionProps) {
-	const { open } = useOpenAttachment()
+	const { open } = useOpenDocument()
 
 	return (
 		<>

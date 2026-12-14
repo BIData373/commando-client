@@ -35,6 +35,7 @@ export function DocumentRow({ document, canManage }: DocumentRowProps) {
 			onOpen={handleOpen}
 			details={
 				<DocumentDetails
+					attachmentId={document.id}
 					fileName={document.name}
 					createdAt={document.createdAt}
 				/>

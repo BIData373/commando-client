@@ -51,16 +51,22 @@ export const DOCUMENT_KIND_LABEL: Record<DocumentKind, string> = {
 }
 
 /**
- * Kinds the browser renders by itself. Code files are excluded on purpose:
- * an uploaded .html/.js opened as a same-origin blob would run inside the app.
+ * The files the browser renders by itself, with the type to render them as. The type comes from
+ * the extension, never from the uploader: a .txt sent as text/html would run inside the app.
+ * Code files are left out for the same reason.
  */
-const BROWSER_PREVIEWABLE_KINDS: DocumentKind[] = [
-	DocumentKind.PDF,
-	DocumentKind.TEXT,
-	DocumentKind.IMAGE,
-	DocumentKind.VIDEO,
-	DocumentKind.AUDIO,
-]
+const PREVIEW_MIME_TYPE_BY_EXTENSION: Record<string, string> = {
+	pdf: "application/pdf",
+	txt: "text/plain;charset=utf-8",
+	jpg: "image/jpeg",
+	jpeg: "image/jpeg",
+	png: "image/png",
+	webp: "image/webp",
+	mp4: "video/mp4",
+	mov: "video/quicktime",
+	mp3: "audio/mpeg",
+	wav: "audio/wav",
+}
 
 export function getFileExtension(fileName: string): string {
 	const dotIndex = fileName.lastIndexOf(".")
@@ -77,8 +83,12 @@ export function getDocumentKind(fileName: string): DocumentKind {
 	return match ? (match[0] as DocumentKind) : DocumentKind.OTHER
 }
 
+export function getPreviewMimeType(fileName: string): string | undefined {
+	return PREVIEW_MIME_TYPE_BY_EXTENSION[getFileExtension(fileName)]
+}
+
 export function isBrowserPreviewable(fileName: string): boolean {
-	return BROWSER_PREVIEWABLE_KINDS.includes(getDocumentKind(fileName))
+	return getPreviewMimeType(fileName) !== undefined
 }
 
 /** The short type shown in the file row, e.g. "PDF" or "DOCX". */
@@ -94,9 +104,9 @@ const UNKNOWN_SIZE_LABEL = "גודל לא ידוע"
 const BYTES_IN_KB = 1024
 const SIZE_UNITS = ["B", "KB", "MB", "GB"]
 
-// FIX: the server does not return the file size yet, so callers pass undefined
-export function formatFileSize(bytes?: number): string {
-	if (bytes === undefined) {
+/** null: the size could not be read. */
+export function formatFileSize(bytes: number | null): string {
+	if (bytes === null) {
 		return UNKNOWN_SIZE_LABEL
 	}
 
