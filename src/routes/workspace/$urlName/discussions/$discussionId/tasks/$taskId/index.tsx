@@ -4,7 +4,7 @@ import { useTaskDetail } from "src/hooks/useTaskDetail"
 import { useWorkspaceMismatchError } from "src/hooks/useWorkspaceMismatchError"
 
 export const Route = createFileRoute(
-	"/workspace/$urlName/discussions_/$discussionId/tasks/$taskId/",
+	"/workspace/$urlName/discussions/$discussionId/tasks/$taskId/",
 )({
 	component: DiscussionTaskDetail,
 })

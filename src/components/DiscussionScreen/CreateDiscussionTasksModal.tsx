@@ -34,6 +34,7 @@ import {
 } from "../CreateTasksFromDiscussion/TasksTableFooter"
 import { formatDiscussionDate } from "../Discussions/filter-discussions"
 import { ConfirmPopover } from "../shared/ConfirmPopover"
+import EllipsisTooltip from "../shared/EllipsisTooltip"
 import { ModalContent } from "../shared/ModalContent"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { Dialog } from "../ui/dialog"
@@ -95,10 +96,9 @@ export function CreateDiscussionTasksModal({
 		onClose()
 	}
 
+	// Saved while the discussion is still a draft, so publishing announces them with their final assignees
 	async function handleSave(rows: NewTaskRow[]) {
-		await extraction.publish()
-
-		saveTasks(
+		await saveTasks(
 			rows.map((row) => ({
 				taskId: row.taskId,
 				title: row.title,
@@ -117,6 +117,8 @@ export function CreateDiscussionTasksModal({
 				})),
 			})),
 		)
+
+		await extraction.publish()
 	}
 
 	// Removed rows the AI already created are deleted on the spot
@@ -179,7 +181,9 @@ export function CreateDiscussionTasksModal({
 					<Header>
 						<Title>{CREATE_TASKS_LABEL}</Title>
 						<DiscussionInfo>
-							<DiscussionName>{source.name}</DiscussionName>
+							<DiscussionName tooltip={source.name} dir="auto">
+								{source.name}
+							</DiscussionName>
 							<DiscussionDate>{formatDiscussionDate(source)}</DiscussionDate>
 						</DiscussionInfo>
 					</Header>
@@ -274,16 +278,18 @@ const DiscussionInfo = styled.div`
   display: flex;
   align-items: baseline;
   gap: 8px;
+  max-width: 100%;
   white-space: nowrap;
 `
 
-const DiscussionName = styled.span`
+const DiscussionName = styled(EllipsisTooltip)`
   font-size: var(--fs-xl);
   line-height: 28px;
   color: var(--foreground);
 `
 
 const DiscussionDate = styled.span`
+  flex-shrink: 0;
   font-size: var(--fs-base);
   line-height: 24px;
   color: var(--foreground);

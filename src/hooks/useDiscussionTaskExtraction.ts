@@ -102,6 +102,7 @@ export function useDiscussionTaskExtraction(source: SourceWithTasksDto) {
 				pathParams: { id: sourceId },
 				data: { draft: false },
 			})
+			invalidateSource()
 		}
 	}
 
@@ -121,7 +122,6 @@ export function useDiscussionTaskExtraction(source: SourceWithTasksDto) {
 			extractedTasks.map(({ id }) => deleteTask({ pathParams: { id } })),
 		)
 		await publish()
-		invalidateSource()
 	}
 
 	return {

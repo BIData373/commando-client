@@ -70,7 +70,9 @@ export function DiscussionScreen({
 					</TabContent>
 				</Page>
 			) : (
-				<LoadingSpinner />
+				<Page>
+					<LoadingSpinner />
+				</Page>
 			)}
 		</>
 	)
@@ -87,6 +89,8 @@ const Page = styled.div`
 `
 
 const TabContent = styled.div`
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

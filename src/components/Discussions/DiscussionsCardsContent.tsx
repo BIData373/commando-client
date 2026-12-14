@@ -39,8 +39,10 @@ export function DiscussionsCardsContent({
 	const { view: userView, updateView } = useUserView()
 	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
 
-	const { search = "" } = useSearch({ from: "/workspace/$urlName/discussions" })
-	const navigate = useNavigate({ from: "/workspace/$urlName/discussions" })
+	const { search = "" } = useSearch({
+		from: "/workspace/$urlName/discussions/_list",
+	})
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
 
 	function setSearch(nextSearch: string) {
 		navigate({

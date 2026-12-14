@@ -1,8 +1,8 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import { z } from "zod"
-import { DiscussionsLayout } from "../../../components/Discussions/DiscussionsLayout"
-import { WorkspaceTabs } from "../../../components/WorkspaceTabs"
-import { CalendarRange } from "../../../functions/calendar-range"
+import { DiscussionsLayout } from "../../../../components/Discussions/DiscussionsLayout"
+import { WorkspaceTabs } from "../../../../components/WorkspaceTabs"
+import { CalendarRange } from "../../../../functions/calendar-range"
 
 export enum DiscussionsView {
 	CALENDAR = "CALENDAR",
@@ -17,7 +17,7 @@ const DiscussionsSearchSchema = z.object({
 	search: z.string().optional(),
 })
 
-export const Route = createFileRoute("/workspace/$urlName/discussions")({
+export const Route = createFileRoute("/workspace/$urlName/discussions/_list")({
 	component: DiscussionsPage,
 	validateSearch: DiscussionsSearchSchema,
 })

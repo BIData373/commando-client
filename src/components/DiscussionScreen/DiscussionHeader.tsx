@@ -10,6 +10,7 @@ import {
 import { mapTasksCounts } from "src/functions/status-counts"
 import { DiscussionActionsMenu } from "../Discussions/DiscussionActionsMenu"
 import { formatDiscussionDate } from "../Discussions/filter-discussions"
+import EllipsisTooltip from "../shared/EllipsisTooltip"
 import { TagsRow } from "../shared/TagsRow"
 import { TaskStatusSummary } from "../shared/TaskStatusSummary"
 import { DiscussionBackButton } from "./DiscussionBackButton"
@@ -41,8 +42,10 @@ export function DiscussionHeader({
 
 			<TitleRow>
 				<Title>
-					<Name data-testid={TEST_IDS.discussionScreen.name} dir="auto">
-						{source.name}
+					<Name data-testid={TEST_IDS.discussionScreen.name}>
+						<EllipsisTooltip tooltip={source.name} dir="auto">
+							{source.name}
+						</EllipsisTooltip>
 					</Name>
 					{date && (
 						<DateLabel data-testid={TEST_IDS.discussionScreen.date}>
@@ -118,7 +121,7 @@ const Name = styled.h1`
   font-size: var(--fs-heading-2);
   font-weight: 600;
   color: var(--text-color-2);
-  overflow-wrap: anywhere;
+  min-width: 0;
 `
 
 const DateLabel = styled.span`

@@ -1,7 +1,7 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router"
 
 export const Route = createFileRoute(
-	"/workspace/$urlName/discussions_/$discussionId/",
+	"/workspace/$urlName/discussions/$discussionId/",
 )({
 	component: DiscussionIndex,
 })

@@ -6,7 +6,7 @@ import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
 
 export const Route = createFileRoute(
-	"/workspace/$urlName/discussions_/$discussionId/tasks/$taskId/edit",
+	"/workspace/$urlName/discussions/$discussionId/tasks/$taskId/edit",
 )({
 	component: DiscussionTaskEdit,
 })

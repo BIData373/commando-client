@@ -15,9 +15,9 @@ export function CalendarView() {
 	const { data: discussions = [] } = useListSources({ workspaceId })
 
 	const { date, range = CalendarRange.MONTH } = useSearch({
-		from: "/workspace/$urlName/discussions",
+		from: "/workspace/$urlName/discussions/_list",
 	})
-	const navigate = useNavigate({ from: "/workspace/$urlName/discussions" })
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
 	// Day precision keeps the anchor stable between renders
 	const anchorDate = date ? parseISO(date) : startOfDay(new Date())
 
