@@ -1,8 +1,8 @@
 import styled from "@emotion/styled"
-import { useState } from "react"
-import type { UserViewDiscussionsDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
+import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
 import { EMPTY_FILTER_VALUE } from "src/functions/empty-filter"
+import { useDiscussionsSearch } from "src/providers/DiscussionsSearchProvider"
 import { useUserView } from "src/providers/UserViewProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { Spinner } from "../ui/spinner"
@@ -13,13 +13,6 @@ import {
 	filterDiscussions,
 	getDiscussionTags,
 } from "./filter-discussions"
-import { DiscussionsSort } from "./group-discussions"
-
-const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
-	sort: DiscussionsSort.DATE_DESC,
-	tags: [],
-	collapsedGroups: [],
-}
 
 interface DiscussionsCardsContentProps {
 	onCreate(): void
@@ -28,6 +21,7 @@ interface DiscussionsCardsContentProps {
 export function DiscussionsCardsContent({
 	onCreate,
 }: DiscussionsCardsContentProps) {
+	const { search, setSearch } = useDiscussionsSearch()
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -38,8 +32,6 @@ export function DiscussionsCardsContent({
 
 	const { view: userView, updateView } = useUserView()
 	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
-
-	const [search, setSearch] = useState("")
 
 	const tags = getDiscussionTags(discussions)
 	const storedTags = (discussionsView.tags ?? []).map(decodeTagFilter)
@@ -93,8 +85,6 @@ export function DiscussionsCardsContent({
 			selectedTags={selectedTags}
 			visibleDiscussions={visibleDiscussions}
 			discussionsView={discussionsView}
-			search={search}
-			onSearch={setSearch}
 		>
 			{emptyState}
 		</DiscussionCardsPage>

@@ -6,6 +6,7 @@ import {
 	EMPTY_FILTER_LABEL,
 	EMPTY_FILTER_VALUE,
 } from "src/functions/empty-filter"
+import { useDiscussionsSearch } from "src/providers/DiscussionsSearchProvider"
 import { FilterDropdown, type FilterOption } from "../shared/FilterDropdown"
 import SearchInput from "../shared/SearchInput"
 import {
@@ -26,8 +27,6 @@ const SORT_OPTIONS = [
 
 interface DiscussionsToolbarProps {
 	count: number
-	search: string
-	onSearchChange(search: string): void
 	sort: DiscussionsSort
 	onSortChange(sort: DiscussionsSort): void
 	tags: TagDto[]
@@ -37,14 +36,13 @@ interface DiscussionsToolbarProps {
 
 export function DiscussionsToolbar({
 	count,
-	search,
-	onSearchChange,
 	sort,
 	onSortChange,
 	tags,
 	selectedTags,
 	onSelectedTagsChange,
 }: DiscussionsToolbarProps) {
+	const { search, setSearch } = useDiscussionsSearch()
 	// "(ריקים)" is offered only when there is at least one tag to filter by
 	const tagOptions: FilterOption<DiscussionTagFilter>[] =
 		tags.length === 0
@@ -111,7 +109,7 @@ export function DiscussionsToolbar({
 
 			<Search
 				value={search}
-				onChange={onSearchChange}
+				onChange={setSearch}
 				placeholder="חפש דיון"
 				testId={TEST_IDS.discussions.search}
 			/>

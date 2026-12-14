@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { createContext, type PropsWithChildren, useContext } from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
 import { Device } from "src/api/model/device"
-import { DiscussionsSort } from "src/api/model/discussions-sort"
 import { DistributionTab } from "src/api/model/distribution-tab"
 import { QuickFilter } from "src/api/model/quick-filter"
 import {
@@ -11,6 +10,7 @@ import {
 	useUpsertUserView as useMutateUserView,
 } from "src/api/user-view/user-view"
 import { Spinner } from "src/components/ui/spinner"
+import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
 import { IS_MOBILE_DEVICE } from "src/hooks/use-mobile"
 
 export interface UserViewContext {
@@ -49,11 +49,7 @@ export function UserViewProvider({
 			focusedInstructionsTab: QuickFilter.flagged,
 			assigneeFilter: [],
 		},
-		discussions: {
-			sort: DiscussionsSort.DATE_DESC,
-			tags: [],
-			collapsedGroups: [],
-		},
+		discussions: DEFAULT_DISCUSSIONS_VIEW,
 	}
 
 	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP

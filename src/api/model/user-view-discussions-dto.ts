@@ -7,9 +7,11 @@
  */
 import type { DiscussionGroupKey } from "./discussion-group-key"
 import type { DiscussionsSort } from "./discussions-sort"
+import type { DiscussionsView } from "./discussions-view"
 
 export interface UserViewDiscussionsDto {
 	sort: DiscussionsSort
 	tags?: string[]
 	collapsedGroups: DiscussionGroupKey[]
+	view: DiscussionsView
 }

@@ -1,15 +1,13 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { DiscussionsView } from "src/api/model"
+import { DEFAULT_DISCUSSIONS_VIEW } from "src/consts/discussions"
+import { useUserView } from "src/providers/UserViewProvider"
 import { z } from "zod"
 import { DiscussionsLayout } from "../../../components/Discussions/DiscussionsLayout"
 import { WorkspaceTabs } from "../../../components/WorkspaceTabs"
 
-export enum DiscussionsView {
-	CALENDAR = "CALENDAR",
-	CARDS = "CARDS",
-}
-
 const DiscussionsSearchSchema = z.object({
-	view: z.enum(DiscussionsView).default(DiscussionsView.CALENDAR),
+	view: z.enum(DiscussionsView).optional(),
 })
 
 export const Route = createFileRoute("/workspace/$urlName/discussions")({
@@ -18,17 +16,16 @@ export const Route = createFileRoute("/workspace/$urlName/discussions")({
 })
 
 function DiscussionsPage() {
-	const { view } = Route.useSearch()
-	const navigate = Route.useNavigate()
+	const { view: searchView } = Route.useSearch()
+	const { view: userView } = useUserView()
 
-	function handleViewChange(newView: DiscussionsView) {
-		navigate({ search: { view: newView } })
-	}
+	const view =
+		searchView ?? (userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW).view
 
 	return (
 		<>
 			<WorkspaceTabs />
-			<DiscussionsLayout view={view} onViewChange={handleViewChange} />
+			<DiscussionsLayout view={view} />
 			<Outlet />
 		</>
 	)
