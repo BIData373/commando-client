@@ -61,8 +61,6 @@ interface CreateTasksTableProps {
 	/** Shows the back button under the extraction loader too. */
 	canGoBackWhileExtracting?: boolean
 	sourceTags?: string[]
-	/** Rows to start from, such as tasks extracted outside this table. */
-	initialRows?: NewTaskRow[]
 	backLabel?: string
 	/** Rendered above the table, such as an extraction alert. */
 	topSlot?: ReactNode
@@ -89,7 +87,6 @@ function CreateTasksTable({
 	alertCopy,
 	canGoBackWhileExtracting,
 	sourceTags = [],
-	initialRows,
 	backLabel = DEFAULT_BACK_LABEL,
 	topSlot,
 	renderBack = renderAsIs,
@@ -217,10 +214,7 @@ function CreateTasksTable({
 		}
 	}, [source, extractionStatus, createEmptyRow, mapTaskDtoToRow])
 
-	const [rows, setRows] = useState<NewTaskRow[]>(() => [
-		...(initialRows ?? []),
-		createEmptyRow(),
-	])
+	const [rows, setRows] = useState<NewTaskRow[]>([createEmptyRow()])
 	const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
 
 	function removeExpandedRow(id: number) {

@@ -34,7 +34,7 @@ export const TASKS_CREATED_MESSAGE = {
 	many: (amount: number) => `${amount} הנחיות נוצרו`,
 }
 
-/** Copy adjusted from PROD: the file is only chosen, never uploaded or kept. */
+/** The extraction alert copy for the discussion screen, worded per its spec rather than PROD. */
 export const EXTRACTION_ALERT_COPY = {
 	warningTitle: "לא זוהו הנחיות בקובץ",
 	warningText: "אפשר לבחור קובץ מפורט יותר, או להוסיף את ההנחיות ידנית.",
