@@ -79,19 +79,14 @@ function TagFieldInput({
 		}
 	}
 
-	function handleRemoveTag(e: React.MouseEvent, tag: string) {
-		e.preventDefault()
-		onTagRemove(tag)
+	function handleInputBoxMouseDown(e: React.MouseEvent) {
+		if (e.target !== inputRef.current) {
+			e.preventDefault()
+		}
 	}
 
-	function handleSelectMouseDown(e: React.MouseEvent, tag: string) {
+	function handleDropdownMouseDown(e: React.MouseEvent) {
 		e.preventDefault()
-		handleSelect(tag)
-	}
-
-	function handleCreateNewMouseDown(e: React.MouseEvent) {
-		e.preventDefault()
-		handleCreateNew()
 	}
 
 	function handleInputBoxClick() {
@@ -109,7 +104,7 @@ function TagFieldInput({
 	}
 
 	function handleBlur() {
-		setTimeout(() => setIsDropdownOpen(false), 200)
+		setIsDropdownOpen(false)
 	}
 
 	return (
@@ -119,6 +114,7 @@ function TagFieldInput({
 					<TagInputBox
 						$flush={isFlush}
 						$large={isLarge && tags.length > 0}
+						onMouseDown={handleInputBoxMouseDown}
 						onClick={handleInputBoxClick}
 					>
 						{tags.length === 0 && !isFlush && <StyledTag size={16} />}
@@ -135,7 +131,7 @@ function TagFieldInput({
 										{!lockedTags.includes(tag) && (
 											<TagRemoveButton
 												data-testid={TEST_IDS.tagField.chipRemove}
-												onMouseDown={(e) => handleRemoveTag(e, tag)}
+												onMouseDown={() => onTagRemove(tag)}
 											>
 												<X size={12} />
 											</TagRemoveButton>
@@ -173,6 +169,7 @@ function TagFieldInput({
 				align="start"
 				onOpenAutoFocus={(e) => e.preventDefault()}
 				onWheel={(e) => e.stopPropagation()}
+				onMouseDown={handleDropdownMouseDown}
 			>
 				{filteredTags.length > 0 && (
 					<SuggestionsHeader>הצעות</SuggestionsHeader>
@@ -182,7 +179,7 @@ function TagFieldInput({
 						key={name}
 						data-testid={TEST_IDS.tagField.option}
 						data-entity-id={name}
-						onMouseDown={(e) => handleSelectMouseDown(e, name)}
+						onMouseDown={() => handleSelect(name)}
 					>
 						<TagOptionText>
 							{tagQuery ? (
@@ -198,7 +195,7 @@ function TagFieldInput({
 						{filteredTags.length > 0 && <Divider />}
 						<TagOption
 							data-testid={TEST_IDS.tagField.createNew}
-							onMouseDown={handleCreateNewMouseDown}
+							onMouseDown={handleCreateNew}
 						>
 							<HighlightedText>{tagQuery}</HighlightedText>
 							<span> (חדש)</span>
