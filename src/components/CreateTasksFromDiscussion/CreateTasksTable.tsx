@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { map } from "lodash"
 import {
 	type ReactElement,
+	type ReactNode,
 	useCallback,
 	useEffect,
 	useRef,
@@ -19,7 +20,6 @@ import {
 	useExtractSource,
 	useGetSource,
 } from "src/api/source/source"
-import { useDeleteTask } from "src/api/task/task"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useSocketHandler } from "src/hooks/useSocketHandler"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
@@ -33,7 +33,7 @@ import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
 import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
 import columns, { type NewTaskRow, type TaskTableMeta } from "./TasksColumns"
-import { TasksTableFooter } from "./TasksTableFooter"
+import { TasksTableBackButton, TasksTableFooter } from "./TasksTableFooter"
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -49,35 +49,47 @@ const ACTIVE_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
 	ExtractionStatus.IN_PROGRESS,
 ])
 
-/** The attachment whose extraction the table follows, filling in the tasks it creates. */
-interface TasksExtraction {
-	sourceId: number
-	attachmentId: number
-}
-
 interface CreateTasksTableProps {
 	onSave: (tasks: NewTaskRow[]) => void
+	onDeleteRow?: (row: NewTaskRow) => void
+	onBack: () => void
 	isLoading?: boolean
-	extraction?: TasksExtraction
+	sourceId?: number
+	/** The attachment being extracted; without it, the source's first attachment. */
+	extractionAttachmentId?: number
 	alertCopy?: AIExtractionAlertCopy
-	/** The footer's back button (TasksTableBackButton), wrapped as the caller needs. */
-	back: ReactElement
 	/** Shows the back button under the extraction loader too. */
 	canGoBackWhileExtracting?: boolean
 	sourceTags?: string[]
+	backLabel?: string
+	/** Rendered above the table, such as an extraction alert. */
+	topSlot?: ReactNode
+	/** Wraps the back button, such as in a confirm popover anchored to it. */
+	renderBack?: (button: ReactElement) => ReactNode
 	onFilledCountChange?: (count: number) => void
+}
+
+const DEFAULT_BACK_LABEL = "חזור"
+
+function renderAsIs(button: ReactElement) {
+	return button
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
 
 function CreateTasksTable({
 	onSave,
+	onDeleteRow,
+	onBack,
 	isLoading,
-	extraction,
+	sourceId,
+	extractionAttachmentId,
 	alertCopy,
-	back,
 	canGoBackWhileExtracting,
 	sourceTags = [],
+	backLabel = DEFAULT_BACK_LABEL,
+	topSlot,
+	renderBack = renderAsIs,
 	onFilledCountChange,
 }: CreateTasksTableProps) {
 	const {
@@ -91,36 +103,32 @@ function CreateTasksTable({
 	const [extractedCount, setExtractedCount] = useState(0)
 
 	const { data: source } = useGetSource(
-		{ id: extraction?.sourceId ?? -1 },
-		{ query: { enabled: extraction !== undefined } },
+		{ id: sourceId ?? -1 },
+		{ query: { enabled: sourceId !== undefined } },
 	)
 
 	const { mutateAsync: extractSource, isPending: isRetrying } =
 		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
-	const { mutate: deleteTask } = useDeleteTask({
-		mutation: { meta: { toast: { error: true } } },
-	})
 
-	// Undefined only while the source loads
-	const extractionStatus =
-		source?.attachments.find(({ id }) => id === extraction?.attachmentId)
-			?.extractionStatus ?? null
+	// TODO(multi-attachments): without an id, assumes the first attachment is the extracted one
+	const extractionAttachment =
+		source?.attachments.find(({ id }) => id === extractionAttachmentId) ??
+		source?.attachments[0]
+	const extractionStatus = extractionAttachment?.extractionStatus ?? null
 
 	const isExtracting =
+		sourceId !== undefined &&
 		finalStatus === null &&
 		source?.draft &&
 		extractionStatus !== null &&
 		ACTIVE_EXTRACTION_STATUSES.has(extractionStatus)
 
 	async function handleRetry() {
-		if (extraction) {
+		if (sourceId !== undefined && extractionAttachment) {
 			setFinalStatus(null)
 			setAlertDismissed(false)
 			await extractSource({
-				pathParams: {
-					id: extraction.sourceId,
-					attachmentId: extraction.attachmentId,
-				},
+				pathParams: { id: sourceId, attachmentId: extractionAttachment.id },
 			})
 		}
 	}
@@ -165,22 +173,26 @@ function CreateTasksTable({
 
 	useSocketHandler({
 		[SocketEvent.TASK_EXTRACTION_FINISHED]: (dto: SourceWithTasksDto) => {
-			if (dto.id !== extraction?.sourceId) {
-				return
-			}
+			if (sourceId !== undefined) {
+				if (dto.id !== sourceId) {
+					return
+				}
 
-			invalidateQueries([getGetSourceQueryKey({ id: dto.id })])
+				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 
-			const finishedStatus =
-				dto.attachments.find(({ id }) => id === extraction.attachmentId)
-					?.extractionStatus ?? null
+				const finishedAttachment =
+					dto.attachments.find(({ id }) => id === extractionAttachment?.id) ??
+					// TODO(multi-attachments): fallback to the first attachment
+					dto.attachments[0]
+				const finishedStatus = finishedAttachment?.extractionStatus ?? null
 
-			setFinalStatus(finishedStatus)
-			setAlertDismissed(false)
+				setFinalStatus(finishedStatus)
+				setAlertDismissed(false)
 
-			if (finishedStatus === ExtractionStatus.FINISHED_WITH_TASKS) {
-				setExtractedCount(dto.tasks.length)
-				setRows([...map(dto.tasks, mapTaskDtoToRow), createEmptyRow()])
+				if (finishedStatus === ExtractionStatus.FINISHED_WITH_TASKS) {
+					setExtractedCount(dto.tasks.length)
+					setRows([...map(dto.tasks, mapTaskDtoToRow), createEmptyRow()])
+				}
 			}
 		},
 	})
@@ -245,11 +257,8 @@ function CreateTasksTable({
 	}
 
 	function deleteRow(id: number) {
-		// Rows the AI already created are tasks on the server, deleted on the spot
-		const taskId = rows.find((r) => r.id === id)?.taskId
-		if (taskId !== undefined) {
-			deleteTask({ pathParams: { id: taskId } })
-		}
+		const row = rows.find((r) => r.id === id)
+		if (row) onDeleteRow?.(row)
 
 		setRows((prev) => {
 			const next = prev.filter((r) => r.id !== id)
@@ -280,6 +289,15 @@ function CreateTasksTable({
 	}, [filledCount, onFilledCountChange])
 	const hasAnyTask = filledCount > 0 || isLoading
 
+	const backButton = renderBack(
+		<TasksTableBackButton
+			data-testid={TEST_IDS.discussion.back}
+			onClick={onBack}
+		>
+			{backLabel}
+		</TasksTableBackButton>,
+	)
+
 	const meta: TaskTableMeta = {
 		updateRow,
 		expandedRows,
@@ -301,11 +319,12 @@ function CreateTasksTable({
 					title="שמור"
 					width={123}
 				/>
-				{canGoBackWhileExtracting && back}
+				{canGoBackWhileExtracting && backButton}
 			</TasksTableFooter>
 		</ExtractionWrapper>
 	) : (
 		<TableWrapper data-testid={TEST_IDS.discussion.tasksTable}>
+			{topSlot}
 			{finalStatus !== null && !alertDismissed && (
 				<AIExtractionAlert
 					status={finalStatus}
@@ -348,7 +367,7 @@ function CreateTasksTable({
 					width={123}
 					loading={isLoading}
 				/>
-				{back}
+				{backButton}
 			</TasksTableFooter>
 		</TableWrapper>
 	)

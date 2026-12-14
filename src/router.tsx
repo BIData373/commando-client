@@ -1,5 +1,4 @@
 import { createRouter } from "@tanstack/react-router"
-import type { PermissionType } from "./api/model"
 import { queryClient } from "./query-client"
 import { routeTree } from "./routeTree.gen"
 
@@ -16,11 +15,6 @@ const router = createRouter({
 declare module "@tanstack/react-router" {
 	interface Register {
 		router: typeof router
-	}
-
-	interface StaticDataRouteOption {
-		/** What the route needs on its workspace, checked once by the workspace layout. VIEWER when left out. */
-		permission?: PermissionType
 	}
 
 	interface HistoryState {

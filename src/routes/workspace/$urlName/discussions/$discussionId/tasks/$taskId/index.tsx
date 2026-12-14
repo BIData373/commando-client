@@ -10,10 +10,22 @@ export const Route = createFileRoute(
 })
 
 function DiscussionTaskDetail() {
-	const { taskId } = Route.useParams()
+	const { urlName, discussionId, taskId } = Route.useParams()
 	const { task, isFetched } = useTaskDetail(taskId)
 
 	useWorkspaceMismatchError(isFetched, task)
 
-	return <TaskDetailView task={task} />
+	return (
+		<TaskDetailView
+			task={task}
+			closeTo={{
+				to: "/workspace/$urlName/discussions/$discussionId/tasks",
+				params: { urlName, discussionId },
+			}}
+			editTo={{
+				to: "/workspace/$urlName/discussions/$discussionId/tasks/$taskId/edit",
+				params: { urlName, discussionId, taskId },
+			}}
+		/>
+	)
 }

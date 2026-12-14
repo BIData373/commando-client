@@ -25,6 +25,7 @@ import {
 import {
 	getListPersonalTaskRowsQueryKey,
 	getListTaskRowsQueryKey,
+	useDeleteTask,
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
 import { useReplaceSourceAttachment } from "../../hooks/useReplaceSourceAttachment"
@@ -41,7 +42,6 @@ import {
 import CreateTasksTable from "./CreateTasksTable"
 import DiscussionForm from "./DiscussionForm"
 import type { NewTaskRow } from "./TasksColumns"
-import { TasksTableBackButton } from "./TasksTableFooter"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -49,8 +49,6 @@ enum Steps {
 	Discussion = 1,
 	Tasks = 2,
 }
-
-const BACK_LABEL = "חזור"
 
 interface CreateDiscussionModalProps {
 	onClose: () => void
@@ -99,6 +97,9 @@ function CreateDiscussionModal({
 			mutation: { meta: { toast: { error: true } } },
 		})
 	const { replaceAttachment } = useReplaceSourceAttachment()
+	const { mutate: deleteTask } = useDeleteTask({
+		mutation: { meta: { toast: { error: true } } },
+	})
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -150,11 +151,10 @@ function CreateDiscussionModal({
 		values.attachment === undefined
 			? !!source?.attachments.length
 			: !!values.attachment
-	// TODO(multi-attachments): the flow uses only the first attachment
-	const extractionAttachment = source?.attachments[0]
+	// TODO(multi-attachments): only checks the first attachment
 	const alreadyExtracted =
 		!(values.attachment instanceof File) &&
-		extractionAttachment?.extractionStatus != null
+		source?.attachments[0]?.extractionStatus != null
 	const isAiExtractDisabled =
 		isDiscussionIncomplete ||
 		!hasAttachment ||
@@ -324,6 +324,11 @@ function CreateDiscussionModal({
 		}
 	}
 
+	function handleDeleteRow(row: NewTaskRow) {
+		if (row.taskId === undefined) return
+		deleteTask({ pathParams: { id: row.taskId } })
+	}
+
 	function validateName({ value }: { value: string }) {
 		return !value.trim() ? "יש להזין שם דיון" : undefined
 	}
@@ -438,25 +443,15 @@ function CreateDiscussionModal({
 					<StepPane $active={isCurrentStepTasks}>
 						<CreateTasksTable
 							onSave={handleSave}
-							back={
-								<TasksTableBackButton
-									data-testid={TEST_IDS.discussion.back}
-									onClick={handleBack}
-								>
-									{BACK_LABEL}
-								</TasksTableBackButton>
-							}
+							onDeleteRow={handleDeleteRow}
+							onBack={handleBack}
 							isLoading={
 								isCreateTasks ||
 								isCreateSource ||
 								isUpdateSource ||
 								isExtractingSource
 							}
-							extraction={
-								sourceId !== undefined && extractionAttachment
-									? { sourceId, attachmentId: extractionAttachment.id }
-									: undefined
-							}
+							sourceId={sourceId}
 							sourceTags={values.tags ?? []}
 						/>
 					</StepPane>

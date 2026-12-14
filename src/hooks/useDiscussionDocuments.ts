@@ -16,10 +16,7 @@ export interface DocumentGroupData {
 
 export function useDiscussionDocuments(sourceId: number) {
 	const { data: source } = useGetSource({ id: sourceId })
-	const uploads = useDiscussionDocumentsStore((state) => state.uploads)
-	const pendingDeletionIds = useDiscussionDocumentsStore(
-		(state) => state.pendingDeletionIds,
-	)
+	const { uploads, pendingDeletionIds } = useDiscussionDocumentsStore()
 
 	const documents = (source?.attachments ?? []).filter(
 		({ id }) => !pendingDeletionIds.includes(id),

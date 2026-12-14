@@ -1,21 +1,24 @@
 import styled from "@emotion/styled"
 import { createLink } from "@tanstack/react-router"
 import { TEST_IDS } from "src/consts/test-ids"
-import { DiscussionTab, formatTabLabel } from "src/functions/discussion-utils"
+import {
+	DiscussionTab,
+	formatTabLabel,
+} from "src/functions/discussion-screen-utils"
 
-interface DiscussionTabsProps {
+interface DiscussionScreenTabsProps {
 	urlName: string
 	discussionId: string
 	tasksCount: number
 	documentsCount: number
 }
 
-export function DiscussionTabs({
+export function DiscussionScreenTabs({
 	urlName,
 	discussionId,
 	tasksCount,
 	documentsCount,
-}: DiscussionTabsProps) {
+}: DiscussionScreenTabsProps) {
 	const params = { urlName, discussionId }
 
 	return (

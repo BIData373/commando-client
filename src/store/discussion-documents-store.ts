@@ -13,10 +13,15 @@ import { UNDO_LABEL } from "../functions/toast-messages"
 import { queryClient } from "../query-client"
 import { generateUuid } from "../utils/uuid-utils"
 
-export enum UploadStatus {
-	UPLOADING = "UPLOADING",
-	FAILED = "FAILED",
-}
+// Module-level on purpose: uploads and pending deletions must outlive the screen,
+// so leaving the documents tab does not stop an upload or cancel a deletion.
+
+export const UploadStatus = {
+	UPLOADING: "UPLOADING",
+	FAILED: "FAILED",
+} as const
+
+export type UploadStatus = (typeof UploadStatus)[keyof typeof UploadStatus]
 
 export interface DocumentUpload {
 	id: string
@@ -29,19 +34,38 @@ export interface DocumentUpload {
 	startedAt: number
 }
 
-interface DiscussionDocumentsStore {
+interface DiscussionDocumentsState {
 	uploads: DocumentUpload[]
 	/** Deleted in the UI, waiting for the undo toast to close before the server call. */
 	pendingDeletionIds: number[]
-	startUploads(
-		sourceId: number,
-		files: File[],
-		visibleToAssignees: boolean,
-	): void
-	cancelUpload(id: string): void
-	retryUpload(id: string): void
-	moveDocument(document: SourceAttachmentDto): Promise<void>
-	deleteDocumentWithUndo(document: SourceAttachmentDto): void
+}
+
+export const useDiscussionDocumentsStore = create<DiscussionDocumentsState>(
+	() => ({ uploads: [], pendingDeletionIds: [] }),
+)
+
+const uploadControllers = new Map<string, AbortController>()
+
+function updateUpload(id: string, patch: Partial<DocumentUpload>) {
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: uploads.map((upload) =>
+			upload.id === id ? { ...upload, ...patch } : upload,
+		),
+	}))
+}
+
+function removeUpload(id: string) {
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: uploads.filter((upload) => upload.id !== id),
+	}))
+}
+
+function setPendingDeletion(id: number, isPending: boolean) {
+	useDiscussionDocumentsStore.setState(({ pendingDeletionIds }) => {
+		const others = pendingDeletionIds.filter((pendingId) => pendingId !== id)
+
+		return { pendingDeletionIds: isPending ? [...others, id] : others }
+	})
 }
 
 function updateCachedAttachments(
@@ -52,20 +76,6 @@ function updateCachedAttachments(
 		getGetSourceQueryKey({ id: sourceId }),
 		(source) =>
 			source && { ...source, attachments: update(source.attachments) },
-	)
-}
-
-function setCachedVisibility(
-	sourceId: number,
-	attachmentId: number,
-	visibleToAssignees: boolean,
-) {
-	updateCachedAttachments(sourceId, (attachments) =>
-		attachments.map((attachment) =>
-			attachment.id === attachmentId
-				? { ...attachment, visibleToAssignees }
-				: attachment,
-		),
 	)
 }
 
@@ -86,154 +96,139 @@ function toProgressPercent({ progress }: AxiosProgressEvent): number | null {
 	return Math.round(progress * 100)
 }
 
-// Module-level on purpose: uploads and pending deletions must outlive the screen,
-// so leaving the documents tab does not stop an upload or cancel a deletion.
-export const useDiscussionDocumentsStore = create<DiscussionDocumentsStore>()(
-	(set, get) => {
-		const uploadControllers = new Map<string, AbortController>()
+async function runUpload({
+	id,
+	sourceId,
+	file,
+	visibleToAssignees,
+}: DocumentUpload) {
+	const controller = new AbortController()
+	uploadControllers.set(id, controller)
 
-		function updateUpload(id: string, patch: Partial<DocumentUpload>) {
-			set(({ uploads }) => ({
-				uploads: uploads.map((upload) =>
-					upload.id === id ? { ...upload, ...patch } : upload,
-				),
-			}))
+	try {
+		const created = await createSourceAttachment(
+			{ sourceId, attachment: file, visibleToAssignees },
+			{
+				onUploadProgress: (event) =>
+					updateUpload(id, { progress: toProgressPercent(event) }),
+			},
+			controller.signal,
+		)
+
+		updateCachedAttachments(sourceId, (attachments) => [
+			...attachments,
+			created,
+		])
+		removeUpload(id)
+		invalidateSourceQueries()
+	} catch {
+		if (!controller.signal.aborted) {
+			updateUpload(id, { status: UploadStatus.FAILED, progress: null })
 		}
+	} finally {
+		uploadControllers.delete(id)
+	}
+}
 
-		function removeUpload(id: string) {
-			set(({ uploads }) => ({
-				uploads: uploads.filter((upload) => upload.id !== id),
-			}))
-		}
-
-		function setPendingDeletion(id: number, isPending: boolean) {
-			set(({ pendingDeletionIds }) => {
-				const others = pendingDeletionIds.filter(
-					(pendingId) => pendingId !== id,
-				)
-
-				return { pendingDeletionIds: isPending ? [...others, id] : others }
-			})
-		}
-
-		async function runUpload({
-			id,
+export function startUploads(
+	sourceId: number,
+	files: File[],
+	visibleToAssignees: boolean,
+) {
+	const startedAt = Date.now()
+	const newUploads = files.map(
+		(file, index): DocumentUpload => ({
+			id: generateUuid(),
 			sourceId,
 			file,
 			visibleToAssignees,
-		}: DocumentUpload) {
-			const controller = new AbortController()
-			uploadControllers.set(id, controller)
+			status: UploadStatus.UPLOADING,
+			progress: 0,
+			startedAt: startedAt + index,
+		}),
+	)
 
-			try {
-				const created = await createSourceAttachment(
-					{ sourceId, attachment: file, visibleToAssignees },
-					{
-						onUploadProgress: (event) =>
-							updateUpload(id, { progress: toProgressPercent(event) }),
-					},
-					controller.signal,
-				)
+	useDiscussionDocumentsStore.setState(({ uploads }) => ({
+		uploads: [...uploads, ...newUploads],
+	}))
+	newUploads.forEach(runUpload)
+}
 
-				updateCachedAttachments(sourceId, (attachments) => [
-					...attachments,
-					created,
-				])
-				removeUpload(id)
-				invalidateSourceQueries()
-			} catch {
-				if (!controller.signal.aborted) {
-					updateUpload(id, { status: UploadStatus.FAILED, progress: null })
-				}
-			} finally {
-				uploadControllers.delete(id)
-			}
-		}
+export function cancelUpload(id: string) {
+	uploadControllers.get(id)?.abort()
+	removeUpload(id)
+}
 
-		async function commitDeletion({ id, sourceId }: SourceAttachmentDto) {
-			try {
-				await deleteSourceAttachment({ id })
-				updateCachedAttachments(sourceId, (attachments) =>
-					attachments.filter((attachment) => attachment.id !== id),
-				)
-			} catch {
-			} finally {
-				setPendingDeletion(id, false)
-				invalidateSourceQueries()
-			}
-		}
+export function retryUpload(id: string) {
+	const upload = useDiscussionDocumentsStore
+		.getState()
+		.uploads.find((candidate) => candidate.id === id)
 
-		return {
-			uploads: [],
-			pendingDeletionIds: [],
+	if (!upload) {
+		return
+	}
 
-			startUploads(sourceId, files, visibleToAssignees) {
-				const startedAt = Date.now()
-				const newUploads = files.map(
-					(file, index): DocumentUpload => ({
-						id: generateUuid(),
-						sourceId,
-						file,
-						visibleToAssignees,
-						status: UploadStatus.UPLOADING,
-						progress: 0,
-						startedAt: startedAt + index,
-					}),
-				)
+	const restarted = { ...upload, status: UploadStatus.UPLOADING, progress: 0 }
+	updateUpload(id, restarted)
+	runUpload(restarted)
+}
 
-				set(({ uploads }) => ({ uploads: [...uploads, ...newUploads] }))
-				newUploads.forEach(runUpload)
-			},
+function setVisibility(
+	sourceId: number,
+	attachmentId: number,
+	visibleToAssignees: boolean,
+) {
+	updateCachedAttachments(sourceId, (attachments) =>
+		attachments.map((attachment) =>
+			attachment.id === attachmentId
+				? { ...attachment, visibleToAssignees }
+				: attachment,
+		),
+	)
+}
 
-			cancelUpload(id) {
-				uploadControllers.get(id)?.abort()
-				removeUpload(id)
-			},
+export async function moveDocument({
+	id,
+	sourceId,
+	visibleToAssignees,
+}: SourceAttachmentDto) {
+	setVisibility(sourceId, id, !visibleToAssignees)
 
-			retryUpload(id) {
-				const upload = get().uploads.find((candidate) => candidate.id === id)
+	try {
+		await updateSourceAttachment(
+			{ id },
+			{ visibleToAssignees: !visibleToAssignees },
+		)
+	} catch {
+		setVisibility(sourceId, id, visibleToAssignees)
+	} finally {
+		invalidateSourceQueries()
+	}
+}
 
-				if (!upload) {
-					return
-				}
+async function commitDeletion({ id, sourceId }: SourceAttachmentDto) {
+	try {
+		await deleteSourceAttachment({ id })
+		updateCachedAttachments(sourceId, (attachments) =>
+			attachments.filter((attachment) => attachment.id !== id),
+		)
+	} catch {
+	} finally {
+		setPendingDeletion(id, false)
+		invalidateSourceQueries()
+	}
+}
 
-				const restarted = {
-					...upload,
-					status: UploadStatus.UPLOADING,
-					progress: 0,
-				}
-				updateUpload(id, restarted)
-				runUpload(restarted)
-			},
+/**
+ * The server deletes for good, so the file is only hidden until the undo toast
+ * closes on its own; the DELETE request is sent then.
+ */
+export function deleteDocumentWithUndo(document: SourceAttachmentDto) {
+	setPendingDeletion(document.id, true)
 
-			async moveDocument({ id, sourceId, visibleToAssignees }) {
-				setCachedVisibility(sourceId, id, !visibleToAssignees)
-
-				try {
-					await updateSourceAttachment(
-						{ id },
-						{ visibleToAssignees: !visibleToAssignees },
-					)
-				} catch {
-					setCachedVisibility(sourceId, id, visibleToAssignees)
-				} finally {
-					invalidateSourceQueries()
-				}
-			},
-
-			/**
-			 * The server deletes for good, so the file is only hidden until the undo toast
-			 * closes on its own; the DELETE request is sent then.
-			 */
-			deleteDocumentWithUndo(document) {
-				setPendingDeletion(document.id, true)
-
-				toast.success(DOCUMENT_DELETED_MESSAGE, {
-					actions: { variant: "cancel", label: UNDO_LABEL },
-					onCancel: () => setPendingDeletion(document.id, false),
-					onCommit: () => commitDeletion(document),
-				})
-			},
-		}
-	},
-)
+	toast.success(DOCUMENT_DELETED_MESSAGE, {
+		actions: { variant: "cancel", label: UNDO_LABEL },
+		onCancel: () => setPendingDeletion(document.id, false),
+		onCommit: () => commitDeletion(document),
+	})
+}

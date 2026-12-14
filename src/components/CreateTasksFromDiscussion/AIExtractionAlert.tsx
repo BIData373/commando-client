@@ -65,15 +65,14 @@ function AIExtractionAlert({
 	copy = {},
 }: AIExtractionAlertProps) {
 	const type = alertTypeByStatus[status]
-	const titleByType: Partial<Record<AlertType, string>> = {
-		[AlertType.Warning]: copy.warningTitle,
-	}
-	const textByType: Partial<Record<AlertType, string>> = {
-		[AlertType.Warning]: copy.warningText,
-		[AlertType.Error]: copy.errorText,
-	}
-	const title = titleByType[type] ?? alertTitleByType[type](count)
-	const text = textByType[type] ?? alertTextByType[type]
+	const title =
+		type === AlertType.Warning && copy.warningTitle
+			? copy.warningTitle
+			: alertTitleByType[type](count)
+	const text =
+		(type === AlertType.Warning && copy.warningText) ||
+		(type === AlertType.Error && copy.errorText) ||
+		alertTextByType[type]
 	return (
 		<ExtractionAlert
 			data-testid={TEST_IDS.discussion.aiAlert}

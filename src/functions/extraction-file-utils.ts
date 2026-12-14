@@ -1,6 +1,4 @@
-import { getFileExtension } from "./file-utils"
-
-export const EXTRACTION_FILE_EXTENSIONS = ["pdf", "doc", "docx"]
+export const EXTRACTION_FILE_EXTENSIONS = [".pdf", ".doc", ".docx"]
 
 export const EXTRACTION_FILE_MIME_TYPES = [
 	"application/pdf",
@@ -10,13 +8,6 @@ export const EXTRACTION_FILE_MIME_TYPES = [
 
 /** The `accept` value for a file input limited to the extraction file types. */
 export const EXTRACTION_FILE_ACCEPT = [
-	...EXTRACTION_FILE_EXTENSIONS.map((extension) => `.${extension}`),
+	...EXTRACTION_FILE_EXTENSIONS,
 	...EXTRACTION_FILE_MIME_TYPES,
 ].join(",")
-
-export function isExtractionFile({ name, type }: File) {
-	return (
-		EXTRACTION_FILE_EXTENSIONS.includes(getFileExtension(name)) ||
-		EXTRACTION_FILE_MIME_TYPES.includes(type)
-	)
-}

@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { ArrowRight } from "lucide-react"
 import { TEST_IDS } from "src/consts/test-ids"
-import { BACK_LABEL } from "src/functions/discussion-utils"
+import { BACK_LABEL } from "src/functions/discussion-screen-utils"
 
 interface DiscussionBackButtonProps {
 	onClick(): void

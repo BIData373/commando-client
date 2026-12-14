@@ -8,7 +8,7 @@ import {
 	EXTRACT_TASKS_LABEL,
 	NO_DISCUSSION_TASKS,
 	OR_LABEL,
-} from "src/functions/discussion-utils"
+} from "src/functions/discussion-screen-utils"
 import { EXTRACTION_FILE_ACCEPT } from "src/functions/extraction-file-utils"
 import { CreateButton } from "../shared/CreateButton"
 import { GradientGhostButton } from "../shared/GradientGhostButton"

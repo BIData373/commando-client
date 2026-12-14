@@ -16,7 +16,10 @@ import {
 	DOWNLOAD_LABEL,
 	getGroupKey,
 } from "../../functions/discussion-document-copy"
-import { useDiscussionDocumentsStore } from "../../store/discussion-documents-store"
+import {
+	deleteDocumentWithUndo,
+	moveDocument,
+} from "../../store/discussion-documents-store"
 import { ConfirmDeleteDialog } from "../shared/ConfirmDeleteDialog"
 import {
 	DropdownMenu,
@@ -37,12 +40,6 @@ export function DocumentActionsMenu({
 	onDownload,
 }: DocumentActionsMenuProps) {
 	const [isDeleteOpen, deleteHandlers] = useDisclosure(false)
-	const moveDocument = useDiscussionDocumentsStore(
-		(state) => state.moveDocument,
-	)
-	const deleteDocumentWithUndo = useDiscussionDocumentsStore(
-		(state) => state.deleteDocumentWithUndo,
-	)
 	const { moveLabel } =
 		DOCUMENT_GROUP_COPY[getGroupKey(document.visibleToAssignees)]
 

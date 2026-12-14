@@ -1,16 +1,36 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
-import TaskEditModal from "src/components/CreateTasks/TaskEditModal"
 import { useTaskDetail } from "src/hooks/useTaskDetail"
+import { useWorkspace } from "src/providers/WorkspaceProvider"
+import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
+import TaskEditModal from "../../../../../components/CreateTasks/TaskEditModal"
 
 export const Route = createFileRoute("/workspace/$urlName/tasks/$taskId/edit")({
 	component: TaskEdit,
-	staticData: { permission: PermissionType.MANAGER },
 })
 
 function TaskEdit() {
-	const { taskId } = Route.useParams()
+	const { urlName, taskId } = Route.useParams()
+	const { workspace } = useWorkspace()
+
 	const { task } = useTaskDetail(taskId)
 
-	return <TaskEditModal task={task} />
+	return (
+		<AuthorizationWrapper
+			type={PermissionType.MANAGER}
+			workspaceId={workspace.id}
+		>
+			<TaskEditModal
+				task={task}
+				closeTo={{
+					to: "/workspace/$urlName/tasks",
+					params: { urlName },
+				}}
+				viewTo={{
+					to: "/workspace/$urlName/tasks/$taskId",
+					params: { urlName, taskId },
+				}}
+			/>
+		</AuthorizationWrapper>
+	)
 }

@@ -1,31 +1,34 @@
-import { useMatch, useNavigate } from "@tanstack/react-router"
+import type { NavigateOptions, RegisteredRouter } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import type { TaskWithWorkspaceDto } from "src/api/model"
 import CreateTaskModal from "./CreateTaskModal"
 
-interface TaskEditModalProps {
+interface TaskEditModalProps<
+	TCloseTo extends string | undefined,
+	TViewTo extends string | undefined,
+> {
 	task?: TaskWithWorkspaceDto
+	closeTo: NavigateOptions<RegisteredRouter, string, TCloseTo>
+	viewTo: NavigateOptions<RegisteredRouter, string, TViewTo>
 }
 
-/** Mounted on a task's `edit` route: saving or cancelling goes back to the task, closing to the list. */
-function TaskEditModal({ task }: TaskEditModalProps) {
+function TaskEditModal<
+	TCloseTo extends string | undefined,
+	TViewTo extends string | undefined,
+>({ task, closeTo, viewTo }: TaskEditModalProps<TCloseTo, TViewTo>) {
 	const navigate = useNavigate()
-	const { fullPath } = useMatch({ strict: false })
 
 	if (!task) {
 		return null
-	}
-
-	function backToTask() {
-		navigate({ from: fullPath, to: ".." })
 	}
 
 	return (
 		<CreateTaskModal
 			workspaceId={task.workspace.id}
 			task={task}
-			onClose={() => navigate({ from: fullPath, to: "../.." })}
-			onSave={backToTask}
-			onCancel={backToTask}
+			onClose={() => navigate(closeTo)}
+			onSave={() => navigate(viewTo)}
+			onCancel={() => navigate(viewTo)}
 		/>
 	)
 }

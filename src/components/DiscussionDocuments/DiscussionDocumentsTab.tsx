@@ -8,7 +8,7 @@ import {
 	useDiscussionDocuments,
 } from "../../hooks/useDiscussionDocuments"
 import { useWorkspace } from "../../providers/WorkspaceProvider"
-import { useDiscussionDocumentsStore } from "../../store/discussion-documents-store"
+import { startUploads } from "../../store/discussion-documents-store"
 import { DocumentsGroup, type LimitAlertData } from "./DocumentsGroup"
 
 interface GroupLimitAlert extends LimitAlertData {
@@ -28,9 +28,6 @@ export function DiscussionDocumentsTab({
 	const canManage = permissionType === PermissionType.MANAGER
 	const { isFound, internal, distribution, usedSlots, remainingSlots } =
 		useDiscussionDocuments(sourceId)
-	const startUploads = useDiscussionDocumentsStore(
-		(state) => state.startUploads,
-	)
 	const [limitAlert, setLimitAlert] = useState<GroupLimitAlert | null>(null)
 	const isLimitReached = remainingSlots === 0
 

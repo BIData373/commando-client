@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
-import { PermissionType } from "src/api/model"
 import {
 	NewTaskModal,
 	newTaskSearchSchema,
@@ -8,7 +7,6 @@ import {
 export const Route = createFileRoute("/workspace/$urlName/dashboard/new")({
 	component: DashboardNewTask,
 	validateSearch: newTaskSearchSchema,
-	staticData: { permission: PermissionType.MANAGER },
 })
 
 function DashboardNewTask() {

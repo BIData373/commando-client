@@ -1,25 +1,34 @@
-import { useMatch, useNavigate } from "@tanstack/react-router"
+import type { NavigateOptions, RegisteredRouter } from "@tanstack/react-router"
+import { useNavigate } from "@tanstack/react-router"
 import type { TaskWithWorkspaceDto } from "src/api/model"
 import { MobileViewTaskDetail } from "src/components/Mobile/task/MobileViewTaskDetail"
 import { useIsMobile } from "src/hooks/use-mobile"
 import TaskDetailPanel from "./TaskDetailPanel"
 
-interface TaskDetailViewProps {
+interface TaskDetailViewProps<
+	TCloseTo extends string | undefined,
+	TEditTo extends string | undefined,
+> {
 	task?: TaskWithWorkspaceDto
 	showWorkspace?: boolean
+	closeTo: NavigateOptions<RegisteredRouter, string, TCloseTo>
+	editTo?: NavigateOptions<RegisteredRouter, string, TEditTo>
 	isArchived?: boolean
 	isPersonal?: boolean
 }
 
-/** Mounted on a task's route under its list: closing goes up to the list, editing to the `edit` child. */
-function TaskDetailView({
+function TaskDetailView<
+	TCloseTo extends string | undefined,
+	TEditTo extends string | undefined,
+>({
 	task,
 	showWorkspace,
+	closeTo,
+	editTo,
 	isArchived = false,
 	isPersonal = false,
-}: TaskDetailViewProps) {
+}: TaskDetailViewProps<TCloseTo, TEditTo>) {
 	const navigate = useNavigate()
-	const { fullPath } = useMatch({ strict: false })
 	const isMobile = useIsMobile()
 
 	if (!task) {
@@ -32,10 +41,8 @@ function TaskDetailView({
 		<TaskDetailPanel
 			task={task}
 			showWorkspace={showWorkspace}
-			onClose={() => navigate({ from: fullPath, to: ".." })}
-			onEdit={
-				isArchived ? undefined : () => navigate({ to: `${fullPath}/edit` })
-			}
+			onClose={() => navigate(closeTo)}
+			onEdit={editTo ? () => navigate(editTo) : undefined}
 			isArchived={isArchived}
 			isPersonal={isPersonal}
 		/>
