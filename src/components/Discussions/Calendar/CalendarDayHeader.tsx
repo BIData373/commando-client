@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { TEST_IDS } from "../../../consts/test-ids"
+import { formatIsoDate } from "../../../functions/date-utils"
 import {
 	formatHebrewDayOfMonth,
 	formatHebrewWeekday,
@@ -27,6 +28,8 @@ export function CalendarDayHeader({
 	) : (
 		<Root
 			data-testid={TEST_IDS.discussions.calendarDayHeader}
+			data-entity-id={formatIsoDate(date)}
+			data-today={isToday || undefined}
 			$isToday={isToday}
 		>
 			<Weekday $isToday={isToday}>{weekdayName}</Weekday>

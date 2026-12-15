@@ -155,6 +155,9 @@ page.getByTestId('tasks-card').and(page.locator('[data-entity-id="42"]'))
 | AI extraction | alert status | `discussion.aiAlert` |
 | Error | error code | `feedback.errorModal` |
 | Toast action | action variant | `feedback.toastAction` |
+| Date | ISO date `yyyy-MM-dd` | `datePicker.day`, `discussions.calendarDayCell`, `discussions.calendarDayHeader` (dated headers only) |
+| Month | ISO month `yyyy-MM` | `datePicker.monthLabel` |
+| Week | week number | `datePicker.weekNumber` |
 
 ### State attributes
 
@@ -163,7 +166,11 @@ Boolean UI state is exposed as `data-*` attributes that are present only when tr
 | Attribute | Meaning | On |
 | --------- | ------- | -- |
 | `data-active` | Tab, quick filter or filter trigger is active | `tasks.quickFilter`, `tasks.quickFilterAll`, `tasks.columnFilterTrigger`, `datePicker.tasksTrigger`, `home.workspacesTab`, `dashboard.focusedTab`, `dashboard.distributionTab` |
-| `data-selected` | Option is selected | `assigneePicker.option`, `statusDropdown.option` (mobile), `mobile.filterOption` |
+| `data-selected` | Option is selected | `assigneePicker.option`, `statusDropdown.option` (mobile), `mobile.filterOption`, `datePicker.day`, `datePicker.weekNumber` |
+| `data-today` | Day is today | `datePicker.day`, `discussions.calendarDayCell`, `discussions.calendarDayHeader` |
+| `data-outside` | Day belongs to the previous or next month | `datePicker.day`, `discussions.calendarDayCell` |
+| `data-disabled` | Day cannot be picked | `datePicker.day` |
+| `data-range-start` / `data-range-middle` / `data-range-end` | Day's place in the selected range (`"true"` / `"false"` values) | `datePicker.day` |
 | `data-hidden` | Column is hidden | `tasks.columnVisibilityItem` |
 | `data-archived` | Personal archive view is shown | `personal.page` |
 | `data-unread` | Comment not yet viewed | `comments.comment` |
