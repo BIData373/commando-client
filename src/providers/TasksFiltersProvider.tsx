@@ -28,9 +28,7 @@ import {
 import { reconcileColumnOrder } from "src/utils/task-table-utils"
 import { useUserView } from "./UserViewProvider"
 
-interface TasksFiltersContextValue<
-	TTask extends TaskRowDto = TaskRowWithWorkspaceDto,
-> {
+interface TasksFiltersContextValue {
 	searchQuery: string
 	setSearchQuery: (query: string) => void
 
@@ -38,9 +36,9 @@ interface TasksFiltersContextValue<
 	toggleQuickFilter: (filter: QuickFilter) => void
 	clearQuickFilters: () => void
 
-	columnOrder: (keyof TTask)[]
-	hiddenColumns: Set<keyof TTask>
-	toggleColumn: (columnId: keyof TTask) => void
+	columnOrder: (keyof TaskRowWithWorkspaceDto)[]
+	hiddenColumns: Set<keyof TaskRowWithWorkspaceDto>
+	toggleColumn: (columnId: keyof TaskRowWithWorkspaceDto) => void
 
 	dateType: DATE_TYPE
 	setDateType: (type: DATE_TYPE) => void
@@ -55,7 +53,7 @@ interface TasksFiltersContextValue<
 	sorting: SortingState
 	setSorting: Dispatch<SetStateAction<SortingState>>
 
-	setColumnOrder: (order: (keyof TTask)[]) => void
+	setColumnOrder: (order: (keyof TaskRowWithWorkspaceDto)[]) => void
 }
 
 const TasksFiltersContext = createContext<TasksFiltersContextValue | null>(null)
@@ -292,5 +290,9 @@ export function useTasksFilters<
 			"`useTasksFilters` must be used within a `TasksFiltersProvider`",
 		)
 	}
-	return ctx as unknown as TasksFiltersContextValue<TTask>
+	return {
+		...ctx,
+		columnOrder: ctx.columnOrder as (keyof TTask)[],
+		hiddenColumns: ctx.hiddenColumns as Set<keyof TTask>,
+	}
 }
