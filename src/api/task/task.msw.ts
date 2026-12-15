@@ -257,6 +257,10 @@ export const getCreateTaskResponseMock = (
 				},
 				id: faker.number.float({ fractionDigits: 2 }),
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+				size: faker.helpers.arrayElement([
+					faker.number.float({ fractionDigits: 2 }),
+					null,
+				]),
 				extractionStatus: faker.helpers.arrayElement([
 					faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 					null,
@@ -946,6 +950,10 @@ export const getListTasksResponseMock = (): TaskDto[] =>
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
@@ -1549,6 +1557,10 @@ export const getListTaskRowsResponseMock = (): TaskRowDto[] =>
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
@@ -2273,6 +2285,10 @@ export const getListPersonalTasksResponseMock = (): TaskWithWorkspaceDto[] =>
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
@@ -2970,6 +2986,10 @@ export const getListPersonalTaskRowsResponseMock =
 						},
 						id: faker.number.float({ fractionDigits: 2 }),
 						name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+						size: faker.helpers.arrayElement([
+							faker.number.float({ fractionDigits: 2 }),
+							null,
+						]),
 						extractionStatus: faker.helpers.arrayElement([
 							faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 							null,
@@ -3777,6 +3797,10 @@ export const getGetTaskResponseMock = (
 				},
 				id: faker.number.float({ fractionDigits: 2 }),
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+				size: faker.helpers.arrayElement([
+					faker.number.float({ fractionDigits: 2 }),
+					null,
+				]),
 				extractionStatus: faker.helpers.arrayElement([
 					faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 					null,
@@ -4452,6 +4476,10 @@ export const getUpdateTaskResponseMock = (
 				},
 				id: faker.number.float({ fractionDigits: 2 }),
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+				size: faker.helpers.arrayElement([
+					faker.number.float({ fractionDigits: 2 }),
+					null,
+				]),
 				extractionStatus: faker.helpers.arrayElement([
 					faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 					null,
@@ -5127,6 +5155,10 @@ export const getDeleteTaskResponseMock = (
 				},
 				id: faker.number.float({ fractionDigits: 2 }),
 				name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+				size: faker.helpers.arrayElement([
+					faker.number.float({ fractionDigits: 2 }),
+					null,
+				]),
 				extractionStatus: faker.helpers.arrayElement([
 					faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 					null,

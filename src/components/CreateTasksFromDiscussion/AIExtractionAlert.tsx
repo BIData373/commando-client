@@ -66,9 +66,8 @@ function AIExtractionAlert({
 }: AIExtractionAlertProps) {
 	const type = alertTypeByStatus[status]
 	const title =
-		type === AlertType.Warning && copy.warningTitle
-			? copy.warningTitle
-			: alertTitleByType[type](count)
+		(type === AlertType.Warning && copy.warningTitle) ||
+		alertTitleByType[type](count)
 	const text =
 		(type === AlertType.Warning && copy.warningText) ||
 		(type === AlertType.Error && copy.errorText) ||

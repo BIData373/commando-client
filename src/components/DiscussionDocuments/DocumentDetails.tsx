@@ -1,20 +1,26 @@
 import styled from "@emotion/styled"
 import type { SourceAttachmentDto } from "../../api/model"
 import { formatUploadDate } from "../../functions/discussion-document-copy"
-import { getDocumentTypeLabel } from "../../functions/file-utils"
+import {
+	formatFileSize,
+	getDocumentTypeLabel,
+} from "../../functions/file-utils"
 
 interface DocumentDetailsProps {
-	document: Pick<SourceAttachmentDto, "name" | "createdAt">
+	document: Pick<SourceAttachmentDto, "name" | "createdAt" | "size">
 	className?: string
 }
 
-/** "Type • upload date", one span each so mixed Hebrew/English never reorders. */
+/** "Type • size • upload date", one span each so mixed Hebrew/English never reorders. */
 export function DocumentDetails({
-	document: { name, createdAt },
+	document: { name, size, createdAt },
 	className,
 }: DocumentDetailsProps) {
-	// FIX Show the size (formatFileSize) once the server stores it on upload and returns it in SourceAttachmentDto
-	const parts = [getDocumentTypeLabel(name), formatUploadDate(createdAt)]
+	const parts = [
+		getDocumentTypeLabel(name),
+		...(size === null ? [] : [formatFileSize(size)]),
+		formatUploadDate(createdAt),
+	]
 
 	return (
 		<Details className={className}>

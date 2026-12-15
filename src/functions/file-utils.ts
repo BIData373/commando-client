@@ -1,3 +1,5 @@
+import mime from "mime/lite"
+
 export const DocumentKind = {
 	PDF: "PDF",
 	WORD: "WORD",
@@ -15,15 +17,27 @@ export const DocumentKind = {
 
 export type DocumentKind = (typeof DocumentKind)[keyof typeof DocumentKind]
 
-const EXTENSIONS_BY_KIND: Record<Exclude<DocumentKind, "OTHER">, string[]> = {
+type MediaKind =
+	| typeof DocumentKind.IMAGE
+	| typeof DocumentKind.VIDEO
+	| typeof DocumentKind.AUDIO
+
+/** The media kinds are told apart by the MIME type the package knows for the extension. */
+const MEDIA_KIND_BY_MIME_PREFIX: Record<string, MediaKind> = {
+	"image/": DocumentKind.IMAGE,
+	"video/": DocumentKind.VIDEO,
+	"audio/": DocumentKind.AUDIO,
+}
+
+const EXTENSIONS_BY_KIND: Record<
+	Exclude<DocumentKind, "OTHER" | MediaKind>,
+	string[]
+> = {
 	PDF: ["pdf"],
 	WORD: ["doc", "docx"],
 	SPREADSHEET: ["xls", "xlsx", "csv"],
 	PRESENTATION: ["ppt", "pptx"],
 	TEXT: ["txt"],
-	IMAGE: ["jpg", "jpeg", "png", "webp"],
-	VIDEO: ["mp4", "mov"],
-	AUDIO: ["mp3", "wav"],
 	ARCHIVE: ["zip", "rar", "7z"],
 	EMAIL: ["eml", "msg"],
 	CODE: ["js", "html", "css"],
@@ -32,22 +46,25 @@ const EXTENSIONS_BY_KIND: Record<Exclude<DocumentKind, "OTHER">, string[]> = {
 const NO_EXTENSION_LABEL = "קובץ אחר"
 
 /**
- * The files the browser renders by itself, with the type to render them as. The type comes from
- * the extension, never from the uploader: a .txt sent as text/html would run inside the app.
- * Code files are left out for the same reason.
+ * The files the browser renders by itself. The type comes from the extension, never from the
+ * uploader: a .txt sent as text/html would run inside the app. Code files are left out for the
+ * same reason, so this list stays explicit instead of accepting whatever the library knows.
  */
-const PREVIEW_MIME_TYPE_BY_EXTENSION: Record<string, string> = {
-	pdf: "application/pdf",
-	txt: "text/plain;charset=utf-8",
-	jpg: "image/jpeg",
-	jpeg: "image/jpeg",
-	png: "image/png",
-	webp: "image/webp",
-	mp4: "video/mp4",
-	mov: "video/quicktime",
-	mp3: "audio/mpeg",
-	wav: "audio/wav",
-}
+const PREVIEWABLE_EXTENSIONS = [
+	"pdf",
+	"txt",
+	"jpg",
+	"jpeg",
+	"png",
+	"webp",
+	"mp4",
+	"mov",
+	"mp3",
+	"wav",
+]
+
+const TEXT_MIME_PREFIX = "text/"
+const UTF8_CHARSET = ";charset=utf-8"
 
 const BYTES_IN_KB = 1024
 const SIZE_PRECISION = 10
@@ -62,17 +79,34 @@ export function getFileExtension(fileName: string): string {
 
 export function getDocumentKind(fileName: string): DocumentKind {
 	const extension = getFileExtension(fileName)
-	const kind = Object.values(DocumentKind).find(
-		(candidate) =>
-			candidate !== DocumentKind.OTHER &&
-			EXTENSIONS_BY_KIND[candidate].includes(extension),
+	const mimeType = mime.getType(extension) ?? ""
+	const mediaPrefix = Object.keys(MEDIA_KIND_BY_MIME_PREFIX).find((prefix) =>
+		mimeType.startsWith(prefix),
 	)
+
+	if (mediaPrefix) {
+		return MEDIA_KIND_BY_MIME_PREFIX[mediaPrefix]
+	}
+
+	const kind = (
+		Object.keys(EXTENSIONS_BY_KIND) as (keyof typeof EXTENSIONS_BY_KIND)[]
+	).find((candidate) => EXTENSIONS_BY_KIND[candidate].includes(extension))
 
 	return kind ?? DocumentKind.OTHER
 }
 
 export function getPreviewMimeType(fileName: string): string | undefined {
-	return PREVIEW_MIME_TYPE_BY_EXTENSION[getFileExtension(fileName)]
+	const extension = getFileExtension(fileName)
+
+	if (!PREVIEWABLE_EXTENSIONS.includes(extension)) {
+		return undefined
+	}
+
+	const mimeType = mime.getType(extension) ?? undefined
+
+	return mimeType?.startsWith(TEXT_MIME_PREFIX)
+		? mimeType + UTF8_CHARSET
+		: mimeType
 }
 
 export function isBrowserPreviewable(fileName: string): boolean {

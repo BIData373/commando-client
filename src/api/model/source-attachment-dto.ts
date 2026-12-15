@@ -15,6 +15,8 @@ export interface SourceAttachmentDto {
 	updatedBy: UserDto
 	id: number
 	name: string
+	/** @nullable */
+	size: number | null
 	extractionStatus: ExtractionStatus | null
 	visibleToAssignees: boolean
 	sourceId: number
