@@ -29,6 +29,7 @@ import {
 	useDeleteTask,
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
+import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useReplaceSourceAttachment } from "../../hooks/useReplaceSourceAttachment"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
 import { invalidateQueries } from "../../query-client"
@@ -356,8 +357,11 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
+	const extractionAttachment = source && findExtractionAttachment(source)
 	const extractionTarget =
-		existingSourceId === undefined ? undefined : { sourceId: existingSourceId }
+		existingSourceId !== undefined && extractionAttachment
+			? { sourceId: existingSourceId, attachmentId: extractionAttachment.id }
+			: undefined
 
 	const isTasksStepLoading =
 		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource

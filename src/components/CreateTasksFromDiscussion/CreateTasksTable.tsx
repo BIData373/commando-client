@@ -50,8 +50,7 @@ function getRowKey(row: NewTaskRow) {
 
 interface ExtractionTarget {
 	sourceId: number
-	/** Without it, the source's first attachment. */
-	attachmentId?: number
+	attachmentId: number
 }
 
 interface CreateTasksTableProps {
@@ -103,10 +102,9 @@ function CreateTasksTable({
 	const { mutateAsync: extractSource, isPending: isRetrying } =
 		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
 
-	// TODO(multi-attachments): without an id, assumes the first attachment is the extracted one
-	const extractionAttachment =
-		source?.attachments.find(({ id }) => id === extraction?.attachmentId) ??
-		source?.attachments[0]
+	const extractionAttachment = source?.attachments.find(
+		({ id }) => id === extraction?.attachmentId,
+	)
 	const extractionStatus = extractionAttachment?.extractionStatus ?? null
 
 	const isExtracting =
@@ -173,10 +171,9 @@ function CreateTasksTable({
 
 				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 
-				const finishedAttachment =
-					dto.attachments.find(({ id }) => id === extractionAttachment?.id) ??
-					// TODO(multi-attachments): fallback to the first attachment
-					dto.attachments[0]
+				const finishedAttachment = dto.attachments.find(
+					({ id }) => id === extraction?.attachmentId,
+				)
 				const finishedStatus = finishedAttachment?.extractionStatus ?? null
 
 				setFinalStatus(finishedStatus)
