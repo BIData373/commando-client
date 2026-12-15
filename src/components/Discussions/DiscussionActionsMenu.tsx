@@ -125,6 +125,7 @@ const MenuItem = styled(DropdownMenuItem)`
   font-size: var(--fs-btn);
   line-height: 22px;
   color: var(--text-color-2);
+  white-space: nowrap;
   cursor: pointer;
 `
 
