@@ -10,5 +10,5 @@ export const Route = createFileRoute(
 function DiscussionPage() {
 	const { discussionId } = Route.useParams()
 
-	return <DiscussionScreen discussionId={discussionId} />
+	return <DiscussionScreen key={discussionId} discussionId={discussionId} />
 }

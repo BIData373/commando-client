@@ -27,7 +27,7 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
-	const { goBack } = useDiscussionBack(sourceId)
+	const { goBack } = useDiscussionBack()
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
 	useErrorHandler(error?.status)

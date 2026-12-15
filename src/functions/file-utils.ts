@@ -1,4 +1,5 @@
-import mime from "mime/lite"
+import { compact } from "lodash"
+import mime from "mime"
 
 export const DocumentKind = {
 	PDF: "PDF",
@@ -43,6 +44,21 @@ const EXTENSIONS_BY_KIND: Record<
 	CODE: ["js", "html", "css"],
 }
 
+const EXTRACTION_EXTENSIONS = [
+	...EXTENSIONS_BY_KIND.PDF,
+	...EXTENSIONS_BY_KIND.WORD,
+]
+
+const EXTRACTION_MIME_TYPES = compact(
+	EXTRACTION_EXTENSIONS.map((extension) => mime.getType(extension)),
+)
+
+/** The `accept` value for a file input limited to the files tasks can be extracted from. */
+export const EXTRACTION_FILE_ACCEPT = [
+	...EXTRACTION_EXTENSIONS.map((extension) => `.${extension}`),
+	...EXTRACTION_MIME_TYPES,
+].join(",")
+
 const NO_EXTENSION_LABEL = "קובץ אחר"
 
 /**
@@ -75,6 +91,13 @@ export function getFileExtension(fileName: string): string {
 	const dotIndex = fileName.lastIndexOf(".")
 
 	return dotIndex > 0 ? fileName.slice(dotIndex + 1).toLowerCase() : ""
+}
+
+export function isExtractionFile(file: File): boolean {
+	return (
+		EXTRACTION_EXTENSIONS.includes(getFileExtension(file.name)) ||
+		EXTRACTION_MIME_TYPES.includes(file.type)
+	)
 }
 
 export function getDocumentKind(fileName: string): DocumentKind {
