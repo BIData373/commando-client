@@ -2,7 +2,7 @@ import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import type { AnyFieldApi } from "@tanstack/form-core"
 import { Calendar as CalendarIcon, ChevronDown, Paperclip } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import type { SourceDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
@@ -67,6 +67,7 @@ export default function SourceField({
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 	const [isDateOpen, dateHandlers] = useDisclosure(false)
+	const dateTriggerRef = useRef<HTMLButtonElement>(null)
 	const isSourceLinked = linkedSource !== null
 
 	const { data: sources = [] } = useListSources({ workspaceId })
@@ -216,6 +217,7 @@ export default function SourceField({
 								<TooltipTrigger asChild>
 									<PopoverTrigger asChild>
 										<DatePickerButton
+											ref={dateTriggerRef}
 											data-testid={TEST_IDS.sourceField.dateTrigger}
 											$disabled={isSourceLinked}
 											$error={!!fields?.date?.state.meta.errors.length}
@@ -237,6 +239,7 @@ export default function SourceField({
 						{!isSourceLinked && (
 							<DatePopoverContent
 								data-testid={TEST_IDS.sourceField.datePopover}
+								triggerRef={dateTriggerRef}
 								onClose={dateHandlers.close}
 							>
 								<DatePicker

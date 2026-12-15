@@ -1,42 +1,29 @@
 import styled from "@emotion/styled"
 import { useWindowEvent } from "@mantine/hooks"
-import { type ComponentProps, useRef } from "react"
+import type { ComponentProps, RefObject } from "react"
 import { PopoverContent } from "../ui/popover"
 
 interface DatePopoverContentProps
 	extends ComponentProps<typeof PopoverContent> {
+	triggerRef: RefObject<HTMLElement | null>
 	onClose: () => void
 }
 
-/** Popover content for date pickers that closes when the page behind it scrolls. */
-function DatePopoverContent({ onClose, ...props }: DatePopoverContentProps) {
-	const contentRef = useRef<HTMLDivElement>(null)
-	const isClosedByScroll = useRef(false)
+function DatePopoverContent({
+	triggerRef,
+	onClose,
+	...props
+}: DatePopoverContentProps) {
+	useWindowEvent("scroll", onClose, true)
 
-	function handleScroll(event: Event) {
-		const content = contentRef.current
-		// Content is null while the popover is closed
-		if (!content || content.contains(event.target as Node)) {
-			return
-		}
-		isClosedByScroll.current = true
-		onClose()
-	}
-
-	// Returning focus to the trigger would scroll it back into view mid-scroll
+	// Radix's default focus return scrolls the page back to the trigger
 	function handleCloseAutoFocus(event: Event) {
-		if (isClosedByScroll.current) {
-			event.preventDefault()
-		}
-		isClosedByScroll.current = false
+		event.preventDefault()
+		triggerRef.current?.focus({ preventScroll: true })
 	}
-
-	// Scroll events don't bubble, so they are caught in the capture phase
-	useWindowEvent("scroll", handleScroll, true)
 
 	return (
 		<Content
-			ref={contentRef}
 			align="start"
 			sideOffset={4}
 			onCloseAutoFocus={handleCloseAutoFocus}

@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { Calendar as CalendarIcon, X as ClearIcon } from "lucide-react"
+import { useRef } from "react"
 import { DeadlineType } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import { formatDate } from "src/functions/date-utils"
@@ -32,6 +33,7 @@ function DeadlineField({
 	immediateDate = null,
 }: DeadlineFieldProps) {
 	const [isDateOpen, dateHandlers] = useDisclosure(false)
+	const dateTriggerRef = useRef<HTMLButtonElement>(null)
 
 	function handleDateSelect(value: DatePickerValue | undefined) {
 		const date = value instanceof Date ? value : undefined
@@ -90,6 +92,7 @@ function DeadlineField({
 					<Popover open={isDateOpen} onOpenChange={dateHandlers.set}>
 						<PopoverTrigger asChild>
 							<DatePickerButton
+								ref={dateTriggerRef}
 								data-testid={TEST_IDS.deadlineField.dateTrigger}
 							>
 								<DatePickerText $hasValue={!!dueDate}>
@@ -109,6 +112,7 @@ function DeadlineField({
 						</PopoverTrigger>
 						<DatePopoverContent
 							data-testid={TEST_IDS.deadlineField.datePopover}
+							triggerRef={dateTriggerRef}
 							onClose={dateHandlers.close}
 						>
 							<DatePicker
