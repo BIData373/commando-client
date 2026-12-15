@@ -4,8 +4,8 @@ import type { NewTaskRow } from "./TasksColumns"
 interface TaskAssigneeExpansionProps {
 	workspaceId: number
 	row: NewTaskRow
-	onUpdateRow: (updates: Partial<NewTaskRow>) => void
-	onCollapse: () => void
+	onUpdateRow: (id: number, updates: Partial<NewTaskRow>) => void
+	onCollapse: (id: number) => void
 }
 
 function TaskAssigneeExpansion({
@@ -15,7 +15,7 @@ function TaskAssigneeExpansion({
 	onCollapse,
 }: TaskAssigneeExpansionProps) {
 	function handleDetailChange(assigneeId: number, value: string) {
-		onUpdateRow({
+		onUpdateRow(row.id, {
 			assigneeDetails: {
 				...row.assigneeDetails,
 				[assigneeId]: value,
@@ -31,10 +31,14 @@ function TaskAssigneeExpansion({
 			),
 		)
 
-		onUpdateRow({
+		onUpdateRow(row.id, {
 			assigneeIds: nextIds,
 			assigneeDetails: nextDetails,
 		})
+	}
+
+	function handleCollapse() {
+		onCollapse(row.id)
 	}
 
 	return (
@@ -45,7 +49,7 @@ function TaskAssigneeExpansion({
 			assigneeDetails={row.assigneeDetails}
 			onDetailChange={handleDetailChange}
 			onRemoveAssignee={handleRemoveAssignee}
-			onCollapse={onCollapse}
+			onCollapse={handleCollapse}
 		/>
 	)
 }

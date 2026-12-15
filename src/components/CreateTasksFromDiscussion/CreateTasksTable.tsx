@@ -298,20 +298,12 @@ function CreateTasksTable({
 			return null
 		}
 
-		function handleUpdateRow(updates: Partial<NewTaskRow>) {
-			updateRow(original.id, updates)
-		}
-
-		function handleCollapse() {
-			toggleRowExpansion(original.id)
-		}
-
 		return (
 			<TaskAssigneeExpansion
 				workspaceId={workspaceId}
 				row={original}
-				onUpdateRow={handleUpdateRow}
-				onCollapse={handleCollapse}
+				onUpdateRow={updateRow}
+				onCollapse={toggleRowExpansion}
 			/>
 		)
 	}
