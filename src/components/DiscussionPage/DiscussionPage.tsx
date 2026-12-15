@@ -28,8 +28,8 @@ export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
-	// The page stays mounted across tabs and task panels, so this is the discussion's first entry
-	const [entryIndex] = useState(() => router.history.location.state.__TSR_index)
+	// Read on entry: later tab and task panel navigations don't carry it
+	const [returnTo] = useState(() => router.history.location.state.returnTo)
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
 	useErrorHandler(error?.status)
@@ -37,12 +37,9 @@ export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 
 	const canManage = permissionType === PermissionType.MANAGER
 
-	/** Leaves for the page the discussion was entered from, or the list when opened directly. */
 	function handleBack() {
-		if (entryIndex > 0) {
-			router.history.go(
-				entryIndex - 1 - router.history.location.state.__TSR_index,
-			)
+		if (returnTo) {
+			navigate({ href: returnTo })
 			return
 		}
 

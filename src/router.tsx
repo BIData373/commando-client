@@ -19,6 +19,8 @@ declare module "@tanstack/react-router" {
 
 	interface HistoryState {
 		fromViewMore?: boolean
+		/** Where the discussion page's back button returns to. */
+		returnTo?: string
 	}
 }
 
