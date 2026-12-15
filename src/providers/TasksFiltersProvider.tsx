@@ -15,6 +15,7 @@ import type { DateRange } from "react-day-picker"
 import type {
 	ColumnFilterDto,
 	QuickFilter,
+	TaskRowDto,
 	TaskRowWithWorkspaceDto,
 	UserViewDto,
 	UserViewTableDto,
@@ -279,12 +280,19 @@ export function TasksFiltersProvider({
 	)
 }
 
-export function useTasksFilters() {
+/** Context can't check the row type: `TTask` must match the rows the provider's columns belong to. */
+export function useTasksFilters<
+	TTask extends TaskRowDto = TaskRowWithWorkspaceDto,
+>() {
 	const ctx = useContext(TasksFiltersContext)
 	if (!ctx) {
 		throw new Error(
 			"`useTasksFilters` must be used within a `TasksFiltersProvider`",
 		)
 	}
-	return ctx
+	return {
+		...ctx,
+		columnOrder: ctx.columnOrder as (keyof TTask)[],
+		hiddenColumns: ctx.hiddenColumns as Set<keyof TTask>,
+	}
 }

@@ -29,6 +29,7 @@ import {
 	useDeleteTask,
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
+import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useReplaceSourceAttachment } from "../../hooks/useReplaceSourceAttachment"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
 import { invalidateQueries } from "../../query-client"
@@ -43,6 +44,7 @@ import {
 import CreateTasksTable from "./CreateTasksTable"
 import DiscussionForm from "./DiscussionForm"
 import type { NewTaskRow } from "./TasksColumns"
+import { TasksTableBackButton } from "./TasksTableFooter"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -355,6 +357,15 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
+	const extractionAttachment = source && findExtractionAttachment(source)
+	const extractionTarget =
+		existingSourceId !== undefined && extractionAttachment
+			? { sourceId: existingSourceId, attachmentId: extractionAttachment.id }
+			: undefined
+
+	const isTasksStepLoading =
+		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource
+
 	// ─── Render ───────────────────────────────────────────────────────────────
 
 	return (
@@ -464,14 +475,16 @@ function CreateDiscussionModal({
 						<CreateTasksTable
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
-							onBack={handleBack}
-							isLoading={
-								isCreateTasks ||
-								isCreateSource ||
-								isUpdateSource ||
-								isExtractingSource
+							backButton={
+								<TasksTableBackButton
+									data-testid={TEST_IDS.discussion.back}
+									onClick={handleBack}
+								>
+									חזור
+								</TasksTableBackButton>
 							}
-							sourceId={existingSourceId}
+							isLoading={isTasksStepLoading}
+							extraction={extractionTarget}
 							sourceTags={values.tags ?? []}
 						/>
 					</StepPane>

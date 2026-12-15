@@ -74,6 +74,10 @@ interface TaskTableProps<TTask extends TaskRowDto> {
 	onArchive?: (tasks: TaskArchiveEntry[]) => void
 	onUnarchive?: (tasks: TaskArchiveEntry[]) => void
 	onChangeSuccess?(): void
+	/** Drops the table's own frame, for a table rendered inside another card. */
+	bare?: boolean
+	/** Replaces the default empty state; `null` renders no empty row at all. */
+	emptyState?: React.ReactNode
 }
 
 interface ContextMenuState<TTask extends TaskRowDto> {
@@ -108,6 +112,8 @@ function TaskTable<TTask extends TaskRowDto>({
 	onArchive,
 	onUnarchive,
 	allowDelete = true,
+	bare = false,
+	emptyState,
 }: TaskTableProps<TTask>) {
 	const {
 		searchQuery,
@@ -309,6 +315,7 @@ function TaskTable<TTask extends TaskRowDto>({
 			handlers={rowHandlers}
 		>
 			<TableWrapper
+				$bare={bare}
 				data-testid={TEST_IDS.tasks.table}
 				data-title-expanded={titleExpanded || undefined}
 			>
@@ -334,14 +341,18 @@ function TaskTable<TTask extends TaskRowDto>({
 					isLoading={isLoading}
 					isPending={searchQuery !== deferredSearchQuery}
 					emptyState={
-						<EmptyCardState
-							{...getEmptyState(
-								activeQuickFilters,
-								searchQuery,
-								tasks.length > 0,
-								dateRange,
-							)}
-						/>
+						emptyState !== undefined ? (
+							emptyState
+						) : (
+							<EmptyCardState
+								{...getEmptyState(
+									activeQuickFilters,
+									searchQuery,
+									tasks.length > 0,
+									dateRange,
+								)}
+							/>
+						)
 					}
 				/>
 			</TableWrapper>
@@ -372,16 +383,17 @@ export { TaskTable }
 
 // ─── Table ────────────────────────────────────────────────────────────────────
 
-const TableWrapper = styled.div`
+const TableWrapper = styled.div<{ $bare: boolean }>`
   min-width: 0;
   width: 100%;
   max-height: 100%;
   box-sizing: border-box;
   direction: ltr;
-  border-radius: 8px;
-  border: 0.5px solid var(--Background-color-bg-text-active);
+  border-radius: ${({ $bare }) => ($bare ? "0" : "8px")};
+  border: ${({ $bare }) =>
+		$bare ? "none" : "0.5px solid var(--Background-color-bg-text-active)"};
   background: var(--background);
-  box-shadow: var(--card-shadow-default);
+  box-shadow: ${({ $bare }) => ($bare ? "none" : "var(--card-shadow-default)")};
   overflow: hidden;
   --table-header-height: 48px;
   --table-row-height: 43px;

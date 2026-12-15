@@ -10,6 +10,7 @@ import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
 import { useDiscussionsSearch } from "src/providers/DiscussionsSearchProvider"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import HighlightMatch from "../shared/HighlightMatch"
+import { TaskStatusSummary } from "../shared/TaskStatusSummary"
 import { formatDiscussionDate } from "./filter-discussions"
 
 interface DiscussionCardProps {
@@ -63,15 +64,7 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
 			) : (
 				<TasksSummary>
 					<SummaryText>הנחיות מהדיון · {totalTasks}</SummaryText>
-					<StatusRow>
-						{statusCounts.map((status) => (
-							<StatusItem key={status.id} data-entity-id={status.id}>
-								<StatusDot $color={status.color} />
-								<StatusCount>{status.count}</StatusCount>
-								<SummaryText>{status.name}</SummaryText>
-							</StatusItem>
-						))}
-					</StatusRow>
+					<TaskStatusSummary statusCounts={statusCounts} />
 				</TasksSummary>
 			)}
 		</Card>
@@ -152,31 +145,4 @@ const SummaryText = styled.span`
   line-height: 20px;
   color: var(--text-color);
   white-space: nowrap;
-`
-
-const StatusRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 16px;
-`
-
-const StatusItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-`
-
-const StatusDot = styled.span<{ $color: string }>`
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: ${({ $color }) => $color};
-`
-
-const StatusCount = styled.span`
-  font-size: var(--fs-btn);
-  font-weight: 500;
-  line-height: 22px;
-  color: var(--text-color);
 `

@@ -5,7 +5,7 @@ import {
 } from "src/api/model"
 import { viewTasks } from "src/api/user-viewed-tasks/user-viewed-tasks"
 import { toast } from "src/components/Toast/toast-api"
-import { saveTaskMessage } from "src/functions/toast-messages"
+import { saveTaskMessage, type ToastCopy } from "src/functions/toast-messages"
 import { invalidateQueries } from "src/query-client"
 import { runBatch } from "src/utils/batch-utils"
 import { getListSourcesQueryKey } from "../api/source/source"
@@ -43,7 +43,11 @@ async function onSuccess(data: TaskWithWorkspaceDto) {
 	await viewTasks({ taskId: data.id })
 }
 
-export function useSaveTasks(workspaceId: number, onDone?: () => void) {
+export function useSaveTasks(
+	workspaceId: number,
+	onDone?: () => void,
+	message: ToastCopy = saveTaskMessage,
+) {
 	const { mutateAsync: createTask, isPending: isCreating } = useCreateTask({
 		mutation: { onSuccess },
 	})
@@ -82,7 +86,7 @@ export function useSaveTasks(workspaceId: number, onDone?: () => void) {
 			onDone?.()
 		}
 
-		toast.batch(saved, { message: saveTaskMessage })
+		toast.batch(saved, { message })
 	}
 
 	return { saveTasks, isPending: isCreating || isUpdating }

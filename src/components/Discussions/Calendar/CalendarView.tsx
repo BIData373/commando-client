@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
-import { useState } from "react"
+import { useNavigate, useSearch } from "@tanstack/react-router"
+import { formatISO, parseISO, startOfDay } from "date-fns"
 import { useListSources } from "../../../api/source/source"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { CalendarRange } from "../../../functions/calendar-range"
@@ -13,13 +14,36 @@ export function CalendarView() {
 	} = useWorkspace()
 	const { data: discussions = [] } = useListSources({ workspaceId })
 
-	const [anchorDate, setAnchorDate] = useState(() => new Date())
-	const [range, setRange] = useState(CalendarRange.MONTH)
+	const { date, range = CalendarRange.MONTH } = useSearch({
+		from: "/workspace/$urlName/discussions/_list",
+	})
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
+	// Day precision keeps the anchor stable between renders
+	const anchorDate = date ? parseISO(date) : startOfDay(new Date())
+
+	// Replaced, not pushed: moving through the calendar is not a step to go back to
+	function updateCalendar(nextDate: Date, nextRange: CalendarRange) {
+		navigate({
+			search: (prev) => ({
+				...prev,
+				date: formatISO(nextDate, { representation: "date" }),
+				range: nextRange,
+			}),
+			replace: true,
+		})
+	}
+
+	function setAnchorDate(nextDate: Date) {
+		updateCalendar(nextDate, range)
+	}
+
+	function setRange(nextRange: CalendarRange) {
+		updateCalendar(anchorDate, nextRange)
+	}
 
 	function handleDateChange(type: CalendarRange) {
-		return (date: Date) => {
-			setAnchorDate(date)
-			setRange(type)
+		return (nextDate: Date) => {
+			updateCalendar(nextDate, type)
 		}
 	}
 

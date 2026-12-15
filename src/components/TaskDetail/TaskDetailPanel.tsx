@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useNavigate } from "@tanstack/react-router"
+import { useNavigate, useRouter } from "@tanstack/react-router"
 import { concat, uniqBy } from "lodash"
 import { useEffect, useRef, useState } from "react"
 import { useToggleUserTaskArchive } from "src/api/archived-user-assignee-task/archived-user-assignee-task"
@@ -83,6 +83,7 @@ function TaskDetailPanel({
 	isPersonal = false,
 }: TaskDetailPanelProps) {
 	const navigate = useNavigate()
+	const router = useRouter()
 	const [showHistory, setShowHistory] = useState(false)
 	const [commentsDividerStuck, setCommentsDividerStuck] = useState(false)
 	const commentsDividerRef = useRef<HTMLDivElement>(null)
@@ -163,6 +164,7 @@ function TaskDetailPanel({
 		navigate({
 			to: "/workspace/$urlName/discussions/$discussionId",
 			params: { urlName, discussionId: String(source.id) },
+			state: { returnTo: router.state.location.href },
 		})
 	}
 

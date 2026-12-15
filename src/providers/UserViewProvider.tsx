@@ -1,6 +1,11 @@
 import styled from "@emotion/styled"
 import { useQueryClient } from "@tanstack/react-query"
-import { createContext, type PropsWithChildren, useContext } from "react"
+import {
+	createContext,
+	type PropsWithChildren,
+	useContext,
+	useState,
+} from "react"
 import type { TaskRowWithWorkspaceDto, UserViewDto } from "src/api/model"
 import { Device } from "src/api/model/device"
 import { DistributionTab } from "src/api/model/distribution-tab"
@@ -27,14 +32,11 @@ interface UserViewProviderProps extends PropsWithChildren {
 	defaultHiddenColumns: Set<keyof TaskRowWithWorkspaceDto>
 }
 
-export function UserViewProvider({
-	children,
-	workspaceId,
-	defaultColumnOrder,
-	defaultHiddenColumns,
-}: UserViewProviderProps) {
-	const queryClient = useQueryClient()
-	const defaultView = {
+function buildDefaultView(
+	defaultColumnOrder: (keyof TaskRowWithWorkspaceDto)[],
+	defaultHiddenColumns: Set<keyof TaskRowWithWorkspaceDto>,
+) {
+	return {
 		table: {
 			sorting: [],
 			columnFilters: [],
@@ -51,6 +53,16 @@ export function UserViewProvider({
 		},
 		discussions: DEFAULT_DISCUSSIONS_VIEW,
 	}
+}
+
+export function UserViewProvider({
+	children,
+	workspaceId,
+	defaultColumnOrder,
+	defaultHiddenColumns,
+}: UserViewProviderProps) {
+	const queryClient = useQueryClient()
+	const defaultView = buildDefaultView(defaultColumnOrder, defaultHiddenColumns)
 
 	const device = IS_MOBILE_DEVICE ? Device.MOBILE : Device.DESKTOP
 	const {
@@ -109,6 +121,25 @@ export function UserViewProvider({
 				updateView,
 				defaultColumnOrder,
 			}}
+		>
+			{children}
+		</UserViewContext.Provider>
+	)
+}
+
+/** The same view, kept in memory only: nothing the user changes is saved. */
+export function LocalUserViewProvider({
+	children,
+	defaultColumnOrder,
+	defaultHiddenColumns,
+}: Omit<UserViewProviderProps, "workspaceId">) {
+	const [view, setView] = useState<UserViewDto>(() =>
+		buildDefaultView(defaultColumnOrder, defaultHiddenColumns),
+	)
+
+	return (
+		<UserViewContext.Provider
+			value={{ view, updateView: setView, defaultColumnOrder }}
 		>
 			{children}
 		</UserViewContext.Provider>

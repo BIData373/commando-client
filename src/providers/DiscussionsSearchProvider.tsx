@@ -1,9 +1,5 @@
-import {
-	createContext,
-	type PropsWithChildren,
-	useContext,
-	useState,
-} from "react"
+import { useNavigate, useSearch } from "@tanstack/react-router"
+import { createContext, type PropsWithChildren, useContext } from "react"
 
 interface DiscussionsSearchContextValue {
 	search: string
@@ -13,9 +9,22 @@ interface DiscussionsSearchContextValue {
 const DiscussionsSearchContext =
 	createContext<DiscussionsSearchContextValue | null>(null)
 
-/** Shared between the cards and calendar views so switching keeps the query */
+/**
+ * Shared between the cards and calendar views so switching keeps the query. Kept in
+ * the URL so "back" from a discussion restores it; replaced, not pushed, per keystroke.
+ */
 export function DiscussionsSearchProvider({ children }: PropsWithChildren) {
-	const [search, setSearch] = useState("")
+	const { search = "" } = useSearch({
+		from: "/workspace/$urlName/discussions/_list",
+	})
+	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
+
+	function setSearch(nextSearch: string) {
+		navigate({
+			search: (prev) => ({ ...prev, search: nextSearch || undefined }),
+			replace: true,
+		})
+	}
 
 	return (
 		<DiscussionsSearchContext.Provider value={{ search, setSearch }}>
