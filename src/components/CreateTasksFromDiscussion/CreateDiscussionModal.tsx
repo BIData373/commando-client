@@ -359,15 +359,6 @@ function CreateDiscussionModal({
 	const extractionTarget =
 		existingSourceId === undefined ? undefined : { sourceId: existingSourceId }
 
-	const backButton = (
-		<TasksTableBackButton
-			data-testid={TEST_IDS.discussion.back}
-			onClick={handleBack}
-		>
-			חזור
-		</TasksTableBackButton>
-	)
-
 	const isTasksStepLoading =
 		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource
 
@@ -480,7 +471,14 @@ function CreateDiscussionModal({
 						<CreateTasksTable
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
-							backButton={backButton}
+							backButton={
+								<TasksTableBackButton
+									data-testid={TEST_IDS.discussion.back}
+									onClick={handleBack}
+								>
+									חזור
+								</TasksTableBackButton>
+							}
 							isLoading={isTasksStepLoading}
 							extraction={extractionTarget}
 							sourceTags={values.tags ?? []}
