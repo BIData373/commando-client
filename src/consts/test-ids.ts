@@ -318,6 +318,13 @@ export const TEST_IDS = {
 	},
 	datePicker: {
 		popover: "date-picker-popover",
+		day: "date-picker-day",
+		weekNumber: "date-picker-week-number",
+		monthLabel: "date-picker-month-label",
+		previousMonth: "date-picker-previous-month",
+		nextMonth: "date-picker-next-month",
+		previousYear: "date-picker-previous-year",
+		nextYear: "date-picker-next-year",
 		tasksTrigger: "tasks-date-picker-trigger",
 		tasksPopover: "tasks-date-picker-popover",
 		tasksDateTypeTrigger: "tasks-date-picker-type-trigger",

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { isDateRange, type WeekNumberProps } from "react-day-picker"
+import { TEST_IDS } from "src/consts/test-ids"
 import type { DatePickerValue } from "src/utils/date-utils"
 
 interface WeekNumberCellProps extends WeekNumberProps {
@@ -29,7 +30,13 @@ export function WeekNumberCell({
 
 	return (
 		<WeekNumber {...props}>
-			<WeekNumberBadge onClick={handleClickBadge} $selected={selected}>
+			<WeekNumberBadge
+				data-testid={TEST_IDS.datePicker.weekNumber}
+				data-entity-id={week.weekNumber}
+				data-selected={selected || undefined}
+				onClick={handleClickBadge}
+				$selected={selected}
+			>
 				{week.weekNumber}
 			</WeekNumberBadge>
 		</WeekNumber>

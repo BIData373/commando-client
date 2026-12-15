@@ -1,10 +1,11 @@
 import styled from "@emotion/styled"
 import type React from "react"
-import type { CustomComponents } from "react-day-picker"
+import type { CustomComponents, WeekNumberProps } from "react-day-picker"
 import { he as heDayPicker } from "react-day-picker/locale"
 import type { DatePickerValue } from "src/utils/date-utils"
 import { Calendar } from "../ui/calendar"
 import CalendarNav from "./CalendarNav"
+import { DatePickerDayButton } from "./DatePickerDayButton"
 import { WeekNumberCell } from "./WeekNumberCell"
 
 export enum CalendarMode {
@@ -46,6 +47,10 @@ function DatePicker({
 				? selected
 				: undefined
 
+	function renderWeekNumber(props: WeekNumberProps) {
+		return <WeekNumberCell {...props} date={selected} onClickBadge={onSelect} />
+	}
+
 	return (
 		<StyledCalendar
 			showWeekNumber={showWeekNumber}
@@ -58,9 +63,8 @@ function DatePicker({
 			>)}
 			locale={heDayPicker}
 			components={{
-				WeekNumber: (props) => (
-					<WeekNumberCell {...props} date={selected} onClickBadge={onSelect} />
-				),
+				WeekNumber: renderWeekNumber,
+				DayButton: DatePickerDayButton,
 				Nav: nav,
 			}}
 		/>

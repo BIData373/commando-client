@@ -6,6 +6,8 @@ import {
 	ChevronsRight,
 } from "lucide-react"
 import { useDayPicker } from "react-day-picker"
+import { TEST_IDS } from "src/consts/test-ids"
+import { formatIsoMonth } from "src/functions/date-utils"
 
 function CalendarNav() {
 	const { months, goToMonth, nextMonth, previousMonth } = useDayPicker()
@@ -36,23 +38,45 @@ function CalendarNav() {
 	const monthLabel = currentMonth
 		? currentMonth.toLocaleDateString("he", { month: "long", year: "numeric" })
 		: ""
+	const monthEntityId = currentMonth && formatIsoMonth(currentMonth)
 
 	return (
 		<NavContainer>
 			<NavGroup>
-				<NavButton onClick={handleNextYear}>
+				<NavButton
+					type="button"
+					data-testid={TEST_IDS.datePicker.nextYear}
+					onClick={handleNextYear}
+				>
 					<ChevronsLeft size={16} />
 				</NavButton>
-				<NavButton onClick={handleNextMonth}>
+				<NavButton
+					type="button"
+					data-testid={TEST_IDS.datePicker.nextMonth}
+					onClick={handleNextMonth}
+				>
 					<ChevronLeft size={16} />
 				</NavButton>
 			</NavGroup>
-			<MonthLabel>{monthLabel}</MonthLabel>
+			<MonthLabel
+				data-testid={TEST_IDS.datePicker.monthLabel}
+				data-entity-id={monthEntityId}
+			>
+				{monthLabel}
+			</MonthLabel>
 			<NavGroup>
-				<NavButton onClick={handlePreviousMonth}>
+				<NavButton
+					type="button"
+					data-testid={TEST_IDS.datePicker.previousMonth}
+					onClick={handlePreviousMonth}
+				>
 					<ChevronRight size={16} />
 				</NavButton>
-				<NavButton onClick={handlePreviousYear}>
+				<NavButton
+					type="button"
+					data-testid={TEST_IDS.datePicker.previousYear}
+					onClick={handlePreviousYear}
+				>
 					<ChevronsRight size={16} />
 				</NavButton>
 			</NavGroup>
