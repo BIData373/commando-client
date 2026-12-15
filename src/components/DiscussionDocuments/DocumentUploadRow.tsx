@@ -33,28 +33,6 @@ export function DocumentUploadRow({ upload }: DocumentUploadRowProps) {
 		retryUpload(upload.id)
 	}
 
-	function renderProgress() {
-		if (upload.progress === null) {
-			return (
-				<ProgressLine>
-					<SpinIcon size={14} />
-					<ProgressText>{UPLOADING_LABEL}</ProgressText>
-				</ProgressLine>
-			)
-		}
-
-		return (
-			<ProgressLine>
-				<Track>
-					<Fill $percent={upload.progress} />
-				</Track>
-				<ProgressText>
-					{UPLOADING_LABEL} {upload.progress}%
-				</ProgressText>
-			</ProgressLine>
-		)
-	}
-
 	return (
 		<DocumentRowFrame
 			data-testid={TEST_IDS.discussionDocuments.uploadRow}
@@ -67,9 +45,21 @@ export function DocumentUploadRow({ upload }: DocumentUploadRowProps) {
 						{UPLOAD_FAILED_MESSAGE}
 					</ErrorLine>
 				) : (
-					<div data-testid={TEST_IDS.discussionDocuments.uploadProgress}>
-						{renderProgress()}
-					</div>
+					<ProgressLine
+						data-testid={TEST_IDS.discussionDocuments.uploadProgress}
+					>
+						{upload.progress === null ? (
+							<SpinIcon size={14} />
+						) : (
+							<Track>
+								<Fill $percent={upload.progress} />
+							</Track>
+						)}
+						<ProgressText>
+							{UPLOADING_LABEL}
+							{upload.progress !== null && ` ${upload.progress}%`}
+						</ProgressText>
+					</ProgressLine>
 				)
 			}
 			actions={
