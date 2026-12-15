@@ -2,18 +2,12 @@ import styled from "@emotion/styled"
 import { useState } from "react"
 import { PermissionType } from "../../api/model"
 import { TEST_IDS } from "../../consts/test-ids"
+import { getGroupKey } from "../../functions/discussion-document-copy"
 import { MOBILE_MEDIA_QUERY } from "../../hooks/use-mobile"
-import {
-	type DocumentGroupData,
-	useDiscussionDocuments,
-} from "../../hooks/useDiscussionDocuments"
+import { useDiscussionDocuments } from "../../hooks/useDiscussionDocuments"
 import { useWorkspace } from "../../providers/WorkspaceProvider"
 import { startUploads } from "../../store/discussion-documents-store"
 import { DocumentsGroup, type LimitAlertData } from "./DocumentsGroup"
-
-interface GroupLimitAlert extends LimitAlertData {
-	visibleToAssignees: boolean
-}
 
 interface DiscussionDocumentsTabProps {
 	sourceId: number
@@ -28,7 +22,7 @@ export function DiscussionDocumentsTab({
 	const canManage = permissionType === PermissionType.MANAGER
 	const { isFound, internal, distribution, usedSlots, remainingSlots } =
 		useDiscussionDocuments(sourceId)
-	const [limitAlert, setLimitAlert] = useState<GroupLimitAlert | null>(null)
+	const [limitAlert, setLimitAlert] = useState<LimitAlertData | null>(null)
 	const isLimitReached = remainingSlots === 0
 
 	/** All or nothing: a selection past the limit uploads no file at all (section 5ג). */
@@ -54,37 +48,22 @@ export function DiscussionDocumentsTab({
 		setLimitAlert(null)
 	}
 
-	function renderGroup(group: DocumentGroupData) {
-		const groupAlert =
-			limitAlert?.visibleToAssignees === group.visibleToAssignees
-				? limitAlert
-				: null
-
-		function handleGroupFilesSelected(files: File[]) {
-			handleFilesSelected(files, group.visibleToAssignees)
-		}
-
-		return (
-			<DocumentsGroup
-				group={group}
-				canManage={canManage}
-				isLimitReached={isLimitReached}
-				limitAlert={groupAlert}
-				onCloseLimitAlert={handleCloseLimitAlert}
-				onFilesSelected={handleGroupFilesSelected}
-			/>
-		)
-	}
-
-	if (!isFound) {
-		return null
-	}
-
 	return (
-		<Root data-testid={TEST_IDS.discussionDocuments.page}>
-			{renderGroup(internal)}
-			{renderGroup(distribution)}
-		</Root>
+		isFound && (
+			<Root data-testid={TEST_IDS.discussionDocuments.page}>
+				{[internal, distribution].map((group) => (
+					<DocumentsGroup
+						key={getGroupKey(group.visibleToAssignees)}
+						group={group}
+						canManage={canManage}
+						isLimitReached={isLimitReached}
+						limitAlert={limitAlert}
+						onCloseLimitAlert={handleCloseLimitAlert}
+						onFilesSelected={handleFilesSelected}
+					/>
+				))}
+			</Root>
+		)
 	)
 }
 

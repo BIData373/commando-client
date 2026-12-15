@@ -13,6 +13,7 @@ import { LimitExceededAlert } from "./LimitExceededAlert"
 import { UploadDocumentButton } from "./UploadDocumentButton"
 
 export interface LimitAlertData {
+	visibleToAssignees: boolean
 	existingCount: number
 	selectedCount: number
 }
@@ -23,7 +24,7 @@ interface DocumentsGroupProps {
 	isLimitReached: boolean
 	limitAlert: LimitAlertData | null
 	onCloseLimitAlert(): void
-	onFilesSelected(files: File[]): void
+	onFilesSelected(files: File[], visibleToAssignees: boolean): void
 }
 
 export function DocumentsGroup({
@@ -38,6 +39,12 @@ export function DocumentsGroup({
 		DOCUMENT_GROUP_COPY[getGroupKey(visibleToAssignees)]
 	const canDrop = canManage && !isLimitReached
 	const isEmpty = documents.length === 0 && uploads.length === 0
+	const groupAlert =
+		limitAlert?.visibleToAssignees === visibleToAssignees ? limitAlert : null
+
+	function handleFilesSelected(files: File[]) {
+		onFilesSelected(files, visibleToAssignees)
+	}
 
 	function isFileDrag(event: DragEvent) {
 		return event.dataTransfer.types.includes("Files")
@@ -61,7 +68,7 @@ export function DocumentsGroup({
 		event.preventDefault()
 
 		if (canDrop) {
-			onFilesSelected(Array.from(event.dataTransfer.files))
+			handleFilesSelected(Array.from(event.dataTransfer.files))
 		}
 	}
 
@@ -83,17 +90,17 @@ export function DocumentsGroup({
 					{canManage && (
 						<UploadDocumentButton
 							isLimitReached={isLimitReached}
-							onFilesSelected={onFilesSelected}
+							onFilesSelected={handleFilesSelected}
 						/>
 					)}
 				</TitleRow>
 				<Description>{description}</Description>
 			</Header>
 
-			{limitAlert && (
+			{groupAlert && (
 				<LimitExceededAlert
-					existingCount={limitAlert.existingCount}
-					selectedCount={limitAlert.selectedCount}
+					existingCount={groupAlert.existingCount}
+					selectedCount={groupAlert.selectedCount}
 					onClose={onCloseLimitAlert}
 				/>
 			)}
