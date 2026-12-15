@@ -3,7 +3,11 @@ import type { ColumnDef, ColumnFiltersState } from "@tanstack/react-table"
 import { map, uniq } from "lodash"
 import { FilterX } from "lucide-react"
 import { type ReactNode, useMemo } from "react"
-import type { ListMessagesParams, TaskRowDto } from "src/api/model"
+import type {
+	ListMessagesParams,
+	TaskRowDto,
+	TaskRowWithWorkspaceDto,
+} from "src/api/model"
 import type { QuickFilter } from "src/api/model/quick-filter"
 import type { AppTableFeatures } from "src/consts/table-features"
 import { TEST_IDS } from "src/consts/test-ids"
@@ -27,8 +31,8 @@ import { ExportButton, type TaskExport } from "./ExportButton"
 interface TaskFiltersProps<TTask extends TaskRowDto> {
 	allTaskRows: TTask[]
 	filteredTasks: TTask[]
-	columnOrder: (keyof TTask)[]
-	hiddenColumns: Set<keyof TTask>
+	columnOrder: (keyof TaskRowWithWorkspaceDto)[]
+	hiddenColumns: Set<keyof TaskRowWithWorkspaceDto>
 	onClearColumnFilters?: () => void
 	extraFilters?: ReactNode
 	extraButtons?: ReactNode

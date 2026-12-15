@@ -1,7 +1,6 @@
 import styled from "@emotion/styled"
 import { map, uniq } from "lodash"
 import type { TaskRowDto } from "src/api/model"
-import type { DiscussionColumnId } from "src/functions/discussion-screen-utils"
 import { useHeadlessTable } from "src/hooks/useHeadlessTable"
 import { useTasksFilters } from "src/providers/TasksFiltersProvider"
 import { buildCountingColumns } from "src/utils/task-table-utils"
@@ -57,8 +56,8 @@ export function DiscussionTasksToolbar({
 			<ColumnVisibilityDropdown />
 			<ExportButton
 				getExport={getExport}
-				columnOrder={columnOrder as DiscussionColumnId[]}
-				hiddenColumns={hiddenColumns as Set<DiscussionColumnId>}
+				columnOrder={columnOrder}
+				hiddenColumns={hiddenColumns}
 				exportFilePrefix={exportFilePrefix}
 			/>
 		</Toolbar>
