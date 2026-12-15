@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
 import type { AnyFieldApi } from "@tanstack/form-core"
 import { Calendar as CalendarIcon, ChevronDown, Paperclip } from "lucide-react"
 import { useState } from "react"
@@ -8,6 +9,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import type { DatePickerValue } from "src/utils/date-utils"
 import { formatDate, formatDateShort } from "../../functions/date-utils"
 import DatePicker, { CalendarMode } from "../shared/DatePicker"
+import DatePopoverContent from "../shared/DatePopoverContent"
 import EllipsisTooltip from "../shared/EllipsisTooltip"
 import { FormField } from "../shared/FormField"
 import HighlightMatch from "../shared/HighlightMatch"
@@ -64,7 +66,7 @@ export default function SourceField({
 }: SourceFieldProps) {
 	const [sourceQuery, setSourceQuery] = useState(source)
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-	const [isDateOpen, setIsDateOpen] = useState(false)
+	const [isDateOpen, dateHandlers] = useDisclosure(false)
 	const isSourceLinked = linkedSource !== null
 
 	const { data: sources = [] } = useListSources({ workspaceId })
@@ -79,13 +81,13 @@ export default function SourceField({
 		setSourceQuery(discussion.name)
 		setIsDropdownOpen(false)
 		onSourceSelect(discussion.name, discussion)
-		if (!isSourceLinked) setIsDateOpen(true)
+		if (!isSourceLinked) dateHandlers.open()
 	}
 
 	function handleCreateNew() {
 		setIsDropdownOpen(false)
 		onSourceSelect(sourceQuery)
-		setIsDateOpen(true)
+		dateHandlers.open()
 	}
 
 	const selectedDate = sourceDate ?? undefined
@@ -118,7 +120,7 @@ export default function SourceField({
 	function handleDateSelect(value: DatePickerValue | undefined) {
 		const date = value instanceof Date ? value : undefined
 		onDateSelect(date)
-		setIsDateOpen(false)
+		dateHandlers.close()
 	}
 
 	return (
@@ -208,7 +210,7 @@ export default function SourceField({
 					label={hideDateLabel ? "" : "תאריך"}
 					required={required}
 				>
-					<Popover open={isDateOpen} onOpenChange={setIsDateOpen}>
+					<Popover open={isDateOpen} onOpenChange={dateHandlers.set}>
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
@@ -235,8 +237,7 @@ export default function SourceField({
 						{!isSourceLinked && (
 							<DatePopoverContent
 								data-testid={TEST_IDS.sourceField.datePopover}
-								align="start"
-								sideOffset={4}
+								onClose={dateHandlers.close}
 							>
 								<DatePicker
 									mode={CalendarMode.Single}
@@ -447,10 +448,4 @@ const DatePickerText = styled.span<{ $hasValue: boolean }>`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`
-
-const DatePopoverContent = styled(PopoverContent)`
-  width: auto;
-  padding: 0;
-  z-index: var(--z-dropdown);
 `
