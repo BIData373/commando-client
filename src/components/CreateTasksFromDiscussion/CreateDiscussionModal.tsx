@@ -43,6 +43,7 @@ import {
 import CreateTasksTable from "./CreateTasksTable"
 import DiscussionForm from "./DiscussionForm"
 import type { NewTaskRow } from "./TasksColumns"
+import { TasksTableBackButton } from "./TasksTableFooter"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -355,6 +356,21 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
+	const extractionTarget =
+		existingSourceId === undefined ? undefined : { sourceId: existingSourceId }
+
+	const backButton = (
+		<TasksTableBackButton
+			data-testid={TEST_IDS.discussion.back}
+			onClick={handleBack}
+		>
+			חזור
+		</TasksTableBackButton>
+	)
+
+	const isTasksStepLoading =
+		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource
+
 	// ─── Render ───────────────────────────────────────────────────────────────
 
 	return (
@@ -464,14 +480,9 @@ function CreateDiscussionModal({
 						<CreateTasksTable
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
-							onBack={handleBack}
-							isLoading={
-								isCreateTasks ||
-								isCreateSource ||
-								isUpdateSource ||
-								isExtractingSource
-							}
-							sourceId={existingSourceId}
+							backButton={backButton}
+							isLoading={isTasksStepLoading}
+							extraction={extractionTarget}
 							sourceTags={values.tags ?? []}
 						/>
 					</StepPane>

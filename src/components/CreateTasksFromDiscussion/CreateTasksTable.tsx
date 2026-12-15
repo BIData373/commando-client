@@ -1,13 +1,7 @@
 import styled from "@emotion/styled"
+import type { Row } from "@tanstack/react-table"
 import { map } from "lodash"
-import {
-	type ReactElement,
-	type ReactNode,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-} from "react"
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import {
 	DeadlineType,
 	ExtractionStatus,
@@ -20,6 +14,7 @@ import {
 	useExtractSource,
 	useGetSource,
 } from "src/api/source/source"
+import type { AppTableFeatures } from "src/consts/table-features"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useSocketHandler } from "src/hooks/useSocketHandler"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
@@ -33,7 +28,7 @@ import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
 import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
 import columns, { type NewTaskRow, type TaskTableMeta } from "./TasksColumns"
-import { TasksTableBackButton, TasksTableFooter } from "./TasksTableFooter"
+import { TasksTableFooter } from "./TasksTableFooter"
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -49,30 +44,30 @@ const ACTIVE_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
 	ExtractionStatus.IN_PROGRESS,
 ])
 
+function getRowKey(row: NewTaskRow) {
+	return row.rowKey
+}
+
+interface ExtractionTarget {
+	sourceId: number
+	/** Without it, the source's first attachment. */
+	attachmentId?: number
+}
+
 interface CreateTasksTableProps {
 	onSave: (tasks: NewTaskRow[]) => void
 	onDeleteRow?: (row: NewTaskRow) => void
-	onBack: () => void
 	isLoading?: boolean
-	sourceId?: number
-	/** The attachment being extracted; without it, the source's first attachment. */
-	extractionAttachmentId?: number
+	/** The extraction whose tasks fill the table, followed until it finishes. */
+	extraction?: ExtractionTarget
 	alertCopy?: AIExtractionAlertCopy
 	/** Shows the back button under the extraction loader too. */
 	canGoBackWhileExtracting?: boolean
 	sourceTags?: string[]
-	backLabel?: string
+	backButton: ReactNode
 	/** Rendered above the table, such as an extraction alert. */
 	topSlot?: ReactNode
-	/** Wraps the back button, such as in a confirm popover anchored to it. */
-	renderBack?: (button: ReactElement) => ReactNode
 	onFilledCountChange?: (count: number) => void
-}
-
-const DEFAULT_BACK_LABEL = "חזור"
-
-function renderAsIs(button: ReactElement) {
-	return button
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -80,18 +75,16 @@ function renderAsIs(button: ReactElement) {
 function CreateTasksTable({
 	onSave,
 	onDeleteRow,
-	onBack,
 	isLoading,
-	sourceId,
-	extractionAttachmentId,
+	extraction,
 	alertCopy,
 	canGoBackWhileExtracting,
 	sourceTags = [],
-	backLabel = DEFAULT_BACK_LABEL,
+	backButton,
 	topSlot,
-	renderBack = renderAsIs,
 	onFilledCountChange,
 }: CreateTasksTableProps) {
+	const sourceId = extraction?.sourceId
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
@@ -112,7 +105,7 @@ function CreateTasksTable({
 
 	// TODO(multi-attachments): without an id, assumes the first attachment is the extracted one
 	const extractionAttachment =
-		source?.attachments.find(({ id }) => id === extractionAttachmentId) ??
+		source?.attachments.find(({ id }) => id === extraction?.attachmentId) ??
 		source?.attachments[0]
 	const extractionStatus = extractionAttachment?.extractionStatus ?? null
 
@@ -289,15 +282,6 @@ function CreateTasksTable({
 	}, [filledCount, onFilledCountChange])
 	const hasAnyTask = filledCount > 0 || isLoading
 
-	const backButton = renderBack(
-		<TasksTableBackButton
-			data-testid={TEST_IDS.discussion.back}
-			onClick={onBack}
-		>
-			{backLabel}
-		</TasksTableBackButton>,
-	)
-
 	const meta: TaskTableMeta = {
 		updateRow,
 		expandedRows,
@@ -305,6 +289,31 @@ function CreateTasksTable({
 		deleteRow,
 		isLastRow: (index: number) => index === rows.length - 1,
 		lockedTags: sourceTags,
+	}
+
+	const saveTitle = hasAnyTask ? `שמור (${filledCount})` : "שמור"
+
+	function renderRowExpansion({ original }: Row<AppTableFeatures, NewTaskRow>) {
+		if (original.assigneeIds.length <= 1 || !expandedRows.has(original.id)) {
+			return null
+		}
+
+		function handleUpdateRow(updates: Partial<NewTaskRow>) {
+			updateRow(original.id, updates)
+		}
+
+		function handleCollapse() {
+			toggleRowExpansion(original.id)
+		}
+
+		return (
+			<TaskAssigneeExpansion
+				workspaceId={workspaceId}
+				row={original}
+				onUpdateRow={handleUpdateRow}
+				onCollapse={handleCollapse}
+			/>
+		)
 	}
 
 	return isExtracting ? (
@@ -340,21 +349,11 @@ function CreateTasksTable({
 				<DataTable
 					columns={columns}
 					data={rows}
-					getRowId={(row) => row.rowKey}
+					getRowId={getRowKey}
 					meta={meta}
 					containerClassName="overflow-x-hidden"
 					expansionColSpan={columns.length - 1}
-					renderRowExpansion={(row) =>
-						row.original.assigneeIds.length > 1 &&
-						expandedRows.has(row.original.id) ? (
-							<TaskAssigneeExpansion
-								workspaceId={workspaceId}
-								row={row.original}
-								onUpdateRow={(updates) => updateRow(row.original.id, updates)}
-								onCollapse={() => toggleRowExpansion(row.original.id)}
-							/>
-						) : null
-					}
+					renderRowExpansion={renderRowExpansion}
 				/>
 			</TableOuterContainer>
 
@@ -363,7 +362,7 @@ function CreateTasksTable({
 					data-testid={TEST_IDS.discussion.save}
 					onClick={handleSave}
 					disabled={!hasAnyTask}
-					title={`שמור${hasAnyTask ? ` (${filledCount})` : ""}`}
+					title={saveTitle}
 					width={123}
 					loading={isLoading}
 				/>

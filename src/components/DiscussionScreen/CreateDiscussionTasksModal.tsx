@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { map } from "lodash"
-import { type ReactElement, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import {
 	ExtractionStatus,
 	type SourceWithTasksDto,
@@ -79,7 +79,10 @@ export function CreateDiscussionTasksModal({
 		mutation: { meta: { toast: { error: true } } },
 	})
 
-	const isExtractionFlow = extraction.attachmentId !== undefined
+	const extractionTarget =
+		extraction.attachmentId === undefined
+			? undefined
+			: { sourceId, attachmentId: extraction.attachmentId }
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: extraction starts once, for the file the modal opened with
 	useEffect(() => {
@@ -155,24 +158,41 @@ export function CreateDiscussionTasksModal({
 		extraction.retryStart()
 	}
 
-	function renderBackWithConfirm(button: ReactElement) {
-		return (
-			<ConfirmPopover
-				testId={TEST_IDS.discussionScreen.leaveConfirm}
-				trigger={button}
-				open={isLeaveConfirmOpen}
-				onOpenChange={leaveConfirmHandlers.set}
-				onConfirm={closeAndDiscard}
-				openManually
-				title={LEAVE_WITHOUT_SAVING.title}
-				description={LEAVE_WITHOUT_SAVING.text}
-				confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
-				cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
-				side="top"
-				align="end"
-			/>
-		)
-	}
+	const backButton = (
+		<ConfirmPopover
+			testId={TEST_IDS.discussionScreen.leaveConfirm}
+			trigger={
+				<TasksTableBackButton
+					data-testid={TEST_IDS.discussion.back}
+					onClick={handleCancel}
+				>
+					{CANCEL_LABEL}
+				</TasksTableBackButton>
+			}
+			open={isLeaveConfirmOpen}
+			onOpenChange={leaveConfirmHandlers.set}
+			onConfirm={closeAndDiscard}
+			openManually
+			title={LEAVE_WITHOUT_SAVING.title}
+			description={LEAVE_WITHOUT_SAVING.text}
+			confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
+			cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
+			side="top"
+			align="end"
+		/>
+	)
+
+	const startFailedAlert = extraction.hasStartFailed && !isAlertDismissed && (
+		<AIExtractionAlert
+			status={ExtractionStatus.BACKEND_ERROR}
+			count={0}
+			onRetry={handleRetryStart}
+			onDismiss={alertHandlers.open}
+			copy={EXTRACTION_ALERT_COPY}
+		/>
+	)
+
+	const sourceTags = map(source.tags, "name")
 
 	return (
 		<Dialog open onOpenChange={handleOpenChange}>
@@ -206,30 +226,16 @@ export function CreateDiscussionTasksModal({
 						<CreateTasksTable
 							// Remounts to follow the extraction once one has started
 							key={extraction.attachmentId ?? "manual"}
-							sourceId={isExtractionFlow ? sourceId : undefined}
-							extractionAttachmentId={extraction.attachmentId}
+							extraction={extractionTarget}
 							alertCopy={EXTRACTION_ALERT_COPY}
 							canGoBackWhileExtracting
-							sourceTags={map(source.tags, "name")}
+							sourceTags={sourceTags}
 							isLoading={isPending}
-							backLabel={CANCEL_LABEL}
-							onBack={handleCancel}
+							backButton={backButton}
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
 							onFilledCountChange={setFilledCount}
-							renderBack={renderBackWithConfirm}
-							topSlot={
-								extraction.hasStartFailed &&
-								!isAlertDismissed && (
-									<AIExtractionAlert
-										status={ExtractionStatus.BACKEND_ERROR}
-										count={0}
-										onRetry={handleRetryStart}
-										onDismiss={alertHandlers.open}
-										copy={EXTRACTION_ALERT_COPY}
-									/>
-								)
-							}
+							topSlot={startFailedAlert}
 						/>
 					)}
 				</Body>
