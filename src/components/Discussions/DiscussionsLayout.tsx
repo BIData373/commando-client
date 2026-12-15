@@ -47,7 +47,7 @@ export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
 		navigate({
 			to: "/workspace/$urlName/discussions",
 			params: { urlName },
-			search: { view: selectedView },
+			search: (prev) => ({ ...prev, view: selectedView }),
 		})
 	}
 

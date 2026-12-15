@@ -3,18 +3,17 @@ import { createFileRoute, Navigate } from "@tanstack/react-router"
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId/",
 )({
-	component: DiscussionDetail,
+	component: DiscussionIndex,
 })
 
-// No read-only discussion view exists yet, so the detail route opens the editor
-function DiscussionDetail() {
+// The screen opens on the tasks tab
+function DiscussionIndex() {
 	const { urlName, discussionId } = Route.useParams()
 
 	return (
 		<Navigate
-			to="/workspace/$urlName/discussions/$discussionId/edit"
+			to="/workspace/$urlName/discussions/$discussionId/tasks"
 			params={{ urlName, discussionId }}
-			search={(prev) => prev}
 			replace
 		/>
 	)

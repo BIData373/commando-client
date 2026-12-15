@@ -151,6 +151,10 @@ export const getCreateSourceResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -352,6 +356,10 @@ export const getListSourcesResponseMock = (): SourceWithTaskCountsDto[] =>
 			},
 			id: faker.number.float({ fractionDigits: 2 }),
 			name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+			size: faker.helpers.arrayElement([
+				faker.number.float({ fractionDigits: 2 }),
+				null,
+			]),
 			extractionStatus: faker.helpers.arrayElement([
 				faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 				null,
@@ -544,6 +552,10 @@ export const getGetSourceResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -851,6 +863,10 @@ export const getGetSourceResponseMock = (
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
@@ -1338,6 +1354,10 @@ export const getUpdateSourceResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -1531,6 +1551,10 @@ export const getDeleteSourceResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -1724,6 +1748,10 @@ export const getExtractSourceResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -1917,6 +1945,10 @@ export const getAiExtractionCallbackResponseMock = (
 		},
 		id: faker.number.float({ fractionDigits: 2 }),
 		name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+		size: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		extractionStatus: faker.helpers.arrayElement([
 			faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 			null,
@@ -2224,6 +2256,10 @@ export const getAiExtractionCallbackResponseMock = (
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,

@@ -2,9 +2,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
-import { DiscussionDetailsModal } from "../../../../components/Discussions/DiscussionDetailsModal"
+import { DiscussionDetailsModal } from "../../../../../components/Discussions/DiscussionDetailsModal"
 
-export const Route = createFileRoute("/workspace/$urlName/discussions/new")({
+export const Route = createFileRoute(
+	"/workspace/$urlName/discussions/_list/new",
+)({
 	component: NewDiscussion,
 })
 

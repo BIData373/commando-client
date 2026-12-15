@@ -318,6 +318,10 @@ export const getListAssigneeTaskStatusesResponseMock =
 							},
 							id: faker.number.float({ fractionDigits: 2 }),
 							name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+							size: faker.helpers.arrayElement([
+								faker.number.float({ fractionDigits: 2 }),
+								null,
+							]),
 							extractionStatus: faker.helpers.arrayElement([
 								faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 								null,
@@ -1094,6 +1098,10 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
@@ -1857,6 +1865,10 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 					},
 					id: faker.number.float({ fractionDigits: 2 }),
 					name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+					size: faker.helpers.arrayElement([
+						faker.number.float({ fractionDigits: 2 }),
+						null,
+					]),
 					extractionStatus: faker.helpers.arrayElement([
 						faker.helpers.arrayElement(Object.values(ExtractionStatus)),
 						null,
