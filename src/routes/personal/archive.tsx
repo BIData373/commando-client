@@ -14,12 +14,6 @@ import { UserViewProvider } from "../../providers/UserViewProvider"
 
 export const Route = createFileRoute("/personal/archive")({
 	component: PersonalArchivePage,
-	staticData: {
-		header: {
-			headerTitle: "ארכיון אישי",
-			user: true,
-		},
-	},
 })
 
 const PERSONAL_ARCHIVE_DEFAULT_COLUMN_ORDER: (keyof TaskRowWithWorkspaceDto)[] =

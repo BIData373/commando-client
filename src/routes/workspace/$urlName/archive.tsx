@@ -15,11 +15,6 @@ import { UserViewProvider } from "../../../providers/UserViewProvider"
 
 export const Route = createFileRoute("/workspace/$urlName/archive")({
 	component: WorkspaceArchivePage,
-	staticData: {
-		header: {
-			user: true,
-		},
-	},
 })
 
 const WORKSPACE_ARCHIVE_DEFAULT_COLUMN_ORDER: (keyof TaskRowWithWorkspaceDto)[] =

@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
 import { ContentScrollArea } from "src/components/shared/ContentScrollArea"
 import { WorkspacePageShell } from "src/components/Workspace/WorkspacePageShell"
@@ -33,6 +33,14 @@ function RouteComponent() {
 function WorkspaceContent() {
 	const { workspace } = useWorkspace()
 	const isMobile = useIsMobile()
+	const permission = useMatches({
+		select: (matches) =>
+			matches.some(
+				({ staticData }) => staticData.permission === PermissionType.MANAGER,
+			)
+				? PermissionType.MANAGER
+				: PermissionType.VIEWER,
+	})
 
 	return (
 		<UserViewProvider
@@ -40,10 +48,7 @@ function WorkspaceContent() {
 			defaultColumnOrder={DEFAULT_COLUMN_ORDER}
 			defaultHiddenColumns={WORKSPACE_DEFAULT_HIDDEN}
 		>
-			<AuthorizationWrapper
-				type={PermissionType.VIEWER}
-				workspaceId={workspace.id}
-			>
+			<AuthorizationWrapper type={permission} workspaceId={workspace.id}>
 				{isMobile ? (
 					<TasksFiltersProvider>
 						<Outlet />
