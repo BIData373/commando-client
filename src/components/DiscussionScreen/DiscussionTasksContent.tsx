@@ -2,14 +2,13 @@ import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { values } from "lodash"
 import { useEffect, useState } from "react"
-import { PermissionType } from "src/api/model"
+import { PermissionType, type TaskRowDto } from "src/api/model"
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
 	useGetSource,
 } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
-import type { DiscussionColumnId } from "src/functions/discussion-screen-utils"
 import { findExtractionAttachment } from "src/hooks/useDiscussionTaskExtraction"
 import { useDiscussionTasks } from "src/hooks/useDiscussionTasks"
 import { useOpenTask } from "src/hooks/useOpenTask"
@@ -43,7 +42,7 @@ export function DiscussionTasksContent({
 	const { active, archived, isLoading, listQueryKey } =
 		useDiscussionTasks(sourceId)
 	const { archive, unarchive } = useTaskArchive({ listQueryKey, workspaceId })
-	const { columnOrder, hiddenColumns } = useTasksFilters()
+	const { columnOrder, hiddenColumns } = useTasksFilters<TaskRowDto>()
 	const { openTask, editTask } = useOpenTask(
 		"/workspace/$urlName/discussions/$discussionId/tasks/$taskId",
 	)
@@ -95,8 +94,8 @@ export function DiscussionTasksContent({
 	}
 
 	const sharedTableProps = {
-		columnOrder: columnOrder as DiscussionColumnId[],
-		hiddenColumns: hiddenColumns as Set<DiscussionColumnId>,
+		columnOrder,
+		hiddenColumns,
 		statuses: statusList,
 		getPermissionType,
 		onClick: openTask,

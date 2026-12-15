@@ -22,7 +22,7 @@ export function DiscussionTasksToolbar({
 	exportFilePrefix,
 }: DiscussionTasksToolbarProps) {
 	const { columnOrder, hiddenColumns, columnsFilters, sorting } =
-		useTasksFilters()
+		useTasksFilters<TaskRowDto>()
 
 	const activeTable = useHeadlessTable({
 		data: activeTasks,

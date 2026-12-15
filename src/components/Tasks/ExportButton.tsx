@@ -3,12 +3,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { Download } from "lucide-react"
 import { useState } from "react"
 import { getListMessagesQueryOptions } from "src/api/message/message"
-import type {
-	ListMessagesParams,
-	MessageDto,
-	TaskRowDto,
-	TaskRowWithWorkspaceDto,
-} from "src/api/model"
+import type { ListMessagesParams, MessageDto, TaskRowDto } from "src/api/model"
 import { SpinIcon } from "src/components/shared/SpinIcon"
 import { TEST_IDS } from "src/consts/test-ids"
 import { exportTasksToExcel } from "src/functions/export-excel"
@@ -21,8 +16,8 @@ export interface TaskExport<TTask extends TaskRowDto> {
 
 interface ExportButtonProps<TTask extends TaskRowDto> {
 	getExport(): TaskExport<TTask>
-	columnOrder: (keyof TaskRowWithWorkspaceDto)[]
-	hiddenColumns: Set<keyof TaskRowWithWorkspaceDto>
+	columnOrder: (keyof TTask)[]
+	hiddenColumns: Set<keyof TTask>
 	exportFilePrefix?: string
 }
 
@@ -35,7 +30,9 @@ function ExportButton<TTask extends TaskRowDto>({
 	const queryClient = useQueryClient()
 	const [isExporting, setIsExporting] = useState(false)
 
-	const needsMessages = !hiddenColumns.has(TASK_COLUMN_ID.lastMessage)
+	const needsMessages = !hiddenColumns.has(
+		TASK_COLUMN_ID.lastMessage as keyof TTask,
+	)
 
 	async function fetchMessages(params: ListMessagesParams) {
 		try {

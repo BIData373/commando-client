@@ -174,8 +174,8 @@ const COLUMN_DEFS: Partial<
 
 export async function exportTasksToExcel<TTask extends TaskRowDto>(
 	tasks: TTask[],
-	columnOrder: (keyof TaskRowWithWorkspaceDto)[],
-	hiddenColumns: Set<keyof TaskRowWithWorkspaceDto>,
+	columnOrder: (keyof TTask)[],
+	hiddenColumns: Set<keyof TTask>,
 	messages: MessageDto[],
 	fileNamePrefix?: string,
 ) {
@@ -192,7 +192,7 @@ export async function exportTasksToExcel<TTask extends TaskRowDto>(
 			},
 			...columnOrder
 				.filter((id) => !hiddenColumns.has(id) && id in COLUMN_DEFS)
-				.map((id) => COLUMN_DEFS[id])
+				.map((id) => COLUMN_DEFS[id as keyof TaskRowWithWorkspaceDto])
 				.filter((row) => !!row),
 		],
 		`${fileNamePrefix ? `${fileNamePrefix} - ` : ""} הנחיות ${format(new Date(), "yyyy-MM-dd HH-mm-ss")}`,

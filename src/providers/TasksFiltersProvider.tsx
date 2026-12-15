@@ -15,6 +15,7 @@ import type { DateRange } from "react-day-picker"
 import type {
 	ColumnFilterDto,
 	QuickFilter,
+	TaskRowDto,
 	TaskRowWithWorkspaceDto,
 	UserViewDto,
 	UserViewTableDto,
@@ -27,7 +28,9 @@ import {
 import { reconcileColumnOrder } from "src/utils/task-table-utils"
 import { useUserView } from "./UserViewProvider"
 
-interface TasksFiltersContextValue {
+interface TasksFiltersContextValue<
+	TTask extends TaskRowDto = TaskRowWithWorkspaceDto,
+> {
 	searchQuery: string
 	setSearchQuery: (query: string) => void
 
@@ -35,9 +38,9 @@ interface TasksFiltersContextValue {
 	toggleQuickFilter: (filter: QuickFilter) => void
 	clearQuickFilters: () => void
 
-	columnOrder: (keyof TaskRowWithWorkspaceDto)[]
-	hiddenColumns: Set<keyof TaskRowWithWorkspaceDto>
-	toggleColumn: (columnId: keyof TaskRowWithWorkspaceDto) => void
+	columnOrder: (keyof TTask)[]
+	hiddenColumns: Set<keyof TTask>
+	toggleColumn: (columnId: keyof TTask) => void
 
 	dateType: DATE_TYPE
 	setDateType: (type: DATE_TYPE) => void
@@ -52,7 +55,7 @@ interface TasksFiltersContextValue {
 	sorting: SortingState
 	setSorting: Dispatch<SetStateAction<SortingState>>
 
-	setColumnOrder: (order: (keyof TaskRowWithWorkspaceDto)[]) => void
+	setColumnOrder: (order: (keyof TTask)[]) => void
 }
 
 const TasksFiltersContext = createContext<TasksFiltersContextValue | null>(null)
@@ -279,12 +282,15 @@ export function TasksFiltersProvider({
 	)
 }
 
-export function useTasksFilters() {
+/** Context can't check the row type: `TTask` must match the rows the provider's columns belong to. */
+export function useTasksFilters<
+	TTask extends TaskRowDto = TaskRowWithWorkspaceDto,
+>() {
 	const ctx = useContext(TasksFiltersContext)
 	if (!ctx) {
 		throw new Error(
 			"`useTasksFilters` must be used within a `TasksFiltersProvider`",
 		)
 	}
-	return ctx
+	return ctx as unknown as TasksFiltersContextValue<TTask>
 }
