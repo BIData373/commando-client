@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { DiscussionTasksTab } from "src/components/DiscussionScreen/DiscussionTasksTab"
+import { DiscussionTasksTab } from "src/components/DiscussionPage/DiscussionTasksTab"
 
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId/tasks",

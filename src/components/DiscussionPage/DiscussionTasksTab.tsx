@@ -2,7 +2,7 @@ import { Outlet } from "@tanstack/react-router"
 import {
 	DISCUSSION_COLUMN_ORDER,
 	NO_HIDDEN_COLUMNS,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 import { TasksFiltersProvider } from "src/providers/TasksFiltersProvider"
 import { LocalUserViewProvider } from "src/providers/UserViewProvider"
 import { TooltipProvider } from "../ui/tooltip"

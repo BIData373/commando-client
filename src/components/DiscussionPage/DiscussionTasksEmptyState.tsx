@@ -8,7 +8,7 @@ import {
 	EXTRACT_TASKS_LABEL,
 	NO_DISCUSSION_TASKS,
 	OR_LABEL,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 import { EXTRACTION_FILE_ACCEPT } from "src/functions/file-utils"
 import { CreateButton } from "../shared/CreateButton"
 import { GradientGhostButton } from "../shared/GradientGhostButton"
@@ -41,7 +41,7 @@ export function DiscussionTasksEmptyState({
 	}
 
 	return (
-		<Root data-testid={TEST_IDS.discussionScreen.emptyState}>
+		<Root data-testid={TEST_IDS.discussionPage.emptyState}>
 			<Image src={emptyStateImage} alt="" />
 			<Title>{NO_DISCUSSION_TASKS}</Title>
 
@@ -49,7 +49,7 @@ export function DiscussionTasksEmptyState({
 				<Actions>
 					<ButtonCell>
 						<CreateButton
-							data-testid={TEST_IDS.discussionScreen.createTasks}
+							data-testid={TEST_IDS.discussionPage.createTasks}
 							label={CREATE_TASKS_LABEL}
 							onClick={onCreate}
 						/>
@@ -57,7 +57,7 @@ export function DiscussionTasksEmptyState({
 					<OrLabel>{OR_LABEL}</OrLabel>
 					<ButtonCell>
 						<GradientGhostButton
-							testId={TEST_IDS.discussionScreen.extractTasks}
+							testId={TEST_IDS.discussionPage.extractTasks}
 							onClick={handleExtractClick}
 						>
 							<ExtractLabel>
@@ -72,7 +72,7 @@ export function DiscussionTasksEmptyState({
 						ref={fileInputRef}
 						type="file"
 						accept={EXTRACTION_FILE_ACCEPT}
-						data-testid={TEST_IDS.discussionScreen.extractFileInput}
+						data-testid={TEST_IDS.discussionPage.extractFileInput}
 						onChange={handleFileChange}
 					/>
 				</Actions>

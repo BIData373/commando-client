@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
-import { DiscussionTab } from "src/functions/discussion-screen-utils"
+import { DiscussionTab } from "src/functions/discussion-page-utils"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
 import { DiscussionDetailsModal } from "../Discussions/DiscussionDetailsModal"

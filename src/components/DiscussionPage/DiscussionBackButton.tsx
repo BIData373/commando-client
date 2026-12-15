@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { ArrowRight } from "lucide-react"
 import { TEST_IDS } from "src/consts/test-ids"
-import { BACK_LABEL } from "src/functions/discussion-screen-utils"
+import { BACK_LABEL } from "src/functions/discussion-page-utils"
 
 interface DiscussionBackButtonProps {
 	onClick(): void
@@ -11,7 +11,7 @@ export function DiscussionBackButton({ onClick }: DiscussionBackButtonProps) {
 	return (
 		<Button
 			type="button"
-			data-testid={TEST_IDS.discussionScreen.back}
+			data-testid={TEST_IDS.discussionPage.back}
 			onClick={onClick}
 		>
 			<ArrowRight size={16} />

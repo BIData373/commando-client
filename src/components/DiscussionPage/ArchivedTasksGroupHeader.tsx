@@ -4,7 +4,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import {
 	ARCHIVED_GROUP_LABEL,
 	formatGroupLabel,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 
 interface ArchivedTasksGroupHeaderProps {
 	count: number
@@ -20,7 +20,7 @@ export function ArchivedTasksGroupHeader({
 	return (
 		<Header
 			type="button"
-			data-testid={TEST_IDS.discussionScreen.archivedGroup}
+			data-testid={TEST_IDS.discussionPage.archivedGroup}
 			aria-expanded={isOpen}
 			onClick={onToggle}
 		>

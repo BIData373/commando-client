@@ -4,27 +4,27 @@ import { TEST_IDS } from "src/consts/test-ids"
 import {
 	DiscussionTab,
 	formatTabLabel,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 
-interface DiscussionScreenTabsProps {
+interface DiscussionPageTabsProps {
 	urlName: string
 	discussionId: string
 	tasksCount: number
 	documentsCount: number
 }
 
-export function DiscussionScreenTabs({
+export function DiscussionPageTabs({
 	urlName,
 	discussionId,
 	tasksCount,
 	documentsCount,
-}: DiscussionScreenTabsProps) {
+}: DiscussionPageTabsProps) {
 	const params = { urlName, discussionId }
 
 	return (
 		<TabsList>
 			<TabLink
-				data-testid={TEST_IDS.discussionScreen.tab}
+				data-testid={TEST_IDS.discussionPage.tab}
 				data-entity-id={DiscussionTab.TASKS}
 				to="/workspace/$urlName/discussions/$discussionId/tasks"
 				params={params}
@@ -32,7 +32,7 @@ export function DiscussionScreenTabs({
 				{formatTabLabel(DiscussionTab.TASKS, tasksCount)}
 			</TabLink>
 			<TabLink
-				data-testid={TEST_IDS.discussionScreen.tab}
+				data-testid={TEST_IDS.discussionPage.tab}
 				data-entity-id={DiscussionTab.DOCUMENTS}
 				to="/workspace/$urlName/discussions/$discussionId/documents"
 				params={params}

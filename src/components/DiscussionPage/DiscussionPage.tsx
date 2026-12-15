@@ -12,13 +12,13 @@ import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { LoadingSpinner } from "../shared/LoadingSpinner"
 import { WorkspaceTabs } from "../WorkspaceTabs"
 import { DiscussionHeader } from "./DiscussionHeader"
-import { DiscussionScreenTabs } from "./DiscussionScreenTabs"
+import { DiscussionPageTabs } from "./DiscussionPageTabs"
 
-interface DiscussionScreenProps {
+interface DiscussionPageProps {
 	discussionId: string
 }
 
-export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
+export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 	const sourceId = Number(discussionId)
 	const navigate = useNavigate()
 	const router = useRouter()
@@ -28,7 +28,7 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
-	// The screen stays mounted across tabs and task panels, so this is the discussion's first entry
+	// The page stays mounted across tabs and task panels, so this is the discussion's first entry
 	const [entryIndex] = useState(() => router.history.location.state.__TSR_index)
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
@@ -37,7 +37,7 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 
 	const canManage = permissionType === PermissionType.MANAGER
 
-	/** Leaves for the screen the discussion was entered from, or the list when opened directly. */
+	/** Leaves for the page the discussion was entered from, or the list when opened directly. */
 	function handleBack() {
 		if (entryIndex > 0) {
 			router.history.go(
@@ -61,14 +61,14 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 		<>
 			<WorkspaceTabs />
 			{source ? (
-				<Page data-testid={TEST_IDS.discussionScreen.page}>
+				<Page data-testid={TEST_IDS.discussionPage.page}>
 					<DiscussionHeader
 						source={source}
 						canManage={canManage}
 						onBack={handleBack}
 						onDeleted={handleDeleted}
 					/>
-					<DiscussionScreenTabs
+					<DiscussionPageTabs
 						urlName={urlName}
 						discussionId={discussionId}
 						tasksCount={sum(values(source.taskCounts))}

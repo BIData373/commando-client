@@ -388,7 +388,7 @@ export const TEST_IDS = {
 		commentsShowMore: "mobile-comments-show-more",
 		commentsDrawer: "mobile-comments-drawer",
 	},
-	discussionScreen: {
+	discussionPage: {
 		page: "discussion-screen",
 		back: "discussion-screen-back",
 		name: "discussion-screen-name",

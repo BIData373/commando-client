@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { DiscussionScreen } from "src/components/DiscussionScreen/DiscussionScreen"
+import { DiscussionPage } from "src/components/DiscussionPage/DiscussionPage"
 
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId",
 )({
-	component: DiscussionPage,
+	component: DiscussionRoute,
 })
 
-function DiscussionPage() {
+function DiscussionRoute() {
 	const { discussionId } = Route.useParams()
 
-	return <DiscussionScreen key={discussionId} discussionId={discussionId} />
+	return <DiscussionPage key={discussionId} discussionId={discussionId} />
 }

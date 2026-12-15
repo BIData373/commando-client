@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { EditDiscussionDetails } from "src/components/DiscussionScreen/EditDiscussionDetails"
-import { DiscussionTab } from "src/functions/discussion-screen-utils"
+import { EditDiscussionDetails } from "src/components/DiscussionPage/EditDiscussionDetails"
+import { DiscussionTab } from "src/functions/discussion-page-utils"
 
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId/documents/edit",

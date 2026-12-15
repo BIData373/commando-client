@@ -20,7 +20,7 @@ import {
 	LEAVE_WITHOUT_SAVING,
 	SAVE_LABEL,
 	TASKS_CREATED_MESSAGE,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 import { useDiscussionTaskExtraction } from "src/hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "src/hooks/useSaveTasks"
 import { invalidateQueries } from "src/query-client"
@@ -160,7 +160,7 @@ export function CreateDiscussionTasksModal({
 
 	const backButton = (
 		<ConfirmPopover
-			testId={TEST_IDS.discussionScreen.leaveConfirm}
+			testId={TEST_IDS.discussionPage.leaveConfirm}
 			trigger={
 				<TasksTableBackButton
 					data-testid={TEST_IDS.discussion.back}
@@ -196,7 +196,7 @@ export function CreateDiscussionTasksModal({
 
 	return (
 		<Dialog open onOpenChange={handleOpenChange}>
-			<Panel data-testid={TEST_IDS.discussionScreen.createTasksModal}>
+			<Panel data-testid={TEST_IDS.discussionPage.createTasksModal}>
 				<Body>
 					<Header>
 						<Title>{CREATE_TASKS_LABEL}</Title>
@@ -214,7 +214,7 @@ export function CreateDiscussionTasksModal({
 							<TasksTableFooter>
 								<PrimaryButton title={SAVE_LABEL} width={123} disabled />
 								<TasksTableBackButton
-									data-testid={TEST_IDS.discussionScreen.createTasksCancel}
+									data-testid={TEST_IDS.discussionPage.createTasksCancel}
 									onClick={handleCancel}
 									disabled={isClosing}
 								>

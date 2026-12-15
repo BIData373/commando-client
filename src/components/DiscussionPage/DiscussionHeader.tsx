@@ -7,7 +7,7 @@ import { TEST_IDS } from "src/consts/test-ids"
 import {
 	EDIT_DISCUSSION_DETAILS_LABEL,
 	formatTasksTotal,
-} from "src/functions/discussion-screen-utils"
+} from "src/functions/discussion-page-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { DiscussionActionsMenu } from "../Discussions/DiscussionActionsMenu"
@@ -53,13 +53,13 @@ export function DiscussionHeader({
 
 			<TitleRow>
 				<Title>
-					<Name data-testid={TEST_IDS.discussionScreen.name}>
+					<Name data-testid={TEST_IDS.discussionPage.name}>
 						<EllipsisTooltip tooltip={source.name} dir="auto">
 							{source.name}
 						</EllipsisTooltip>
 					</Name>
 					{date && (
-						<DateLabel data-testid={TEST_IDS.discussionScreen.date}>
+						<DateLabel data-testid={TEST_IDS.discussionPage.date}>
 							{date}
 						</DateLabel>
 					)}
@@ -68,7 +68,7 @@ export function DiscussionHeader({
 				{canManage && (
 					<Actions>
 						<EditLink
-							data-testid={TEST_IDS.discussionScreen.editDetails}
+							data-testid={TEST_IDS.discussionPage.editDetails}
 							to={
 								isDocumentsTab
 									? "/workspace/$urlName/discussions/$discussionId/documents/edit"
@@ -91,13 +91,13 @@ export function DiscussionHeader({
 			{(hasTags || totalTasks > 0) && (
 				<MetaRow>
 					{hasTags && (
-						<div data-testid={TEST_IDS.discussionScreen.tags}>
+						<div data-testid={TEST_IDS.discussionPage.tags}>
 							<TagsRow allTags={source.tags} />
 						</div>
 					)}
 					{hasTags && totalTasks > 0 && <Separator />}
 					{totalTasks > 0 && (
-						<Kpi data-testid={TEST_IDS.discussionScreen.statusSummary}>
+						<Kpi data-testid={TEST_IDS.discussionPage.statusSummary}>
 							<KpiTotal>{formatTasksTotal(totalTasks)}</KpiTotal>
 							<TaskStatusSummary statusCounts={statusCounts} />
 						</Kpi>

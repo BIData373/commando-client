@@ -106,7 +106,7 @@ export function DiscussionTasksContent({
 	}
 
 	return (
-		<Root data-testid={TEST_IDS.discussionScreen.tasksTab}>
+		<Root data-testid={TEST_IDS.discussionPage.tasksTab}>
 			{(hasActive || hasArchived) && (
 				<DiscussionTasksToolbar
 					activeTasks={active}
