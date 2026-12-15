@@ -3,8 +3,8 @@ import { useDisclosure } from "@mantine/hooks"
 import { useRouter } from "@tanstack/react-router"
 import { EllipsisVertical, Link, Trash2 } from "lucide-react"
 import { PermissionType } from "src/api/model"
-import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
+import { copyText } from "src/functions/clipboard"
 import { copyDiscussionLinkMessage } from "src/functions/toast-messages"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import {
@@ -34,15 +34,15 @@ export function DiscussionActionsMenu({
 	const [isDeleteOpen, deleteHandlers] = useDisclosure(false)
 
 	// The discussion's own URL, not the current one, which may include an open task panel
-	async function handleCopyLink() {
+	function handleCopyLink() {
 		const { href } = router.buildLocation({
 			to: "/workspace/$urlName/discussions/$discussionId",
 			params: { urlName, discussionId: String(sourceId) },
 		})
-		await navigator.clipboard.writeText(
+		copyText(
 			new URL(href, window.location.origin).href,
+			copyDiscussionLinkMessage,
 		)
-		toast.success(copyDiscussionLinkMessage)
 	}
 
 	return (

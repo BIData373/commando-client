@@ -5,12 +5,7 @@ import { useListTaskRows } from "src/api/task/task"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { invalidateQueries } from "src/query-client"
 
-/**
- * The discussion's task rows, split into active and workspace-archived.
- * There is no rows endpoint per source, so the workspace rows (active and
- * archived together) are filtered by source. This is the same query every task
- * change already invalidates, so the tab stays in sync without extra wiring.
- */
+/** The discussion's task rows, split into active and workspace-archived. */
 export function useDiscussionTasks(sourceId: number) {
 	const {
 		workspace: { id: workspaceId },
@@ -21,9 +16,7 @@ export function useDiscussionTasks(sourceId: number) {
 		isLoading,
 		queryKey,
 		dataUpdatedAt,
-	} = useListTaskRows({
-		workspaceId,
-	})
+	} = useListTaskRows({ workspaceId, sourceId })
 
 	// The header KPI comes from the discussion itself: refresh it whenever the rows change,
 	// including changes made elsewhere, such as a status changed in the task panel
@@ -33,11 +26,7 @@ export function useDiscussionTasks(sourceId: number) {
 		}
 	}, [dataUpdatedAt, sourceId])
 
-	const discussionRows = rows.filter((row) => row.source?.id === sourceId)
-	const [archived, active] = partition(
-		discussionRows,
-		(row) => !!row.workspaceArchivedAt,
-	)
+	const [archived, active] = partition(rows, (row) => !!row.workspaceArchivedAt)
 
 	return { active, archived, isLoading, listQueryKey: queryKey }
 }

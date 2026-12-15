@@ -1,5 +1,5 @@
 import { without } from "lodash"
-import type { TaskRowWithWorkspaceDto } from "src/api/model"
+import type { TaskRowDto, TaskRowWithWorkspaceDto } from "src/api/model"
 import {
 	DEFAULT_COLUMN_ORDER,
 	TASK_COLUMN_ID,
@@ -11,6 +11,9 @@ export const DiscussionTab = {
 } as const
 
 export type DiscussionTab = (typeof DiscussionTab)[keyof typeof DiscussionTab]
+
+/** The discussion has no workspace column, so its column ids are all task row keys */
+export type DiscussionColumnId = keyof TaskRowDto
 
 export const BACK_LABEL = "חזרה"
 export const EDIT_DISCUSSION_DETAILS_LABEL = "עריכת פרטי דיון"

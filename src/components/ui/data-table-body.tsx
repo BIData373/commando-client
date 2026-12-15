@@ -113,7 +113,7 @@ export function DataTableBody<TData extends RowData>({
   }
 
   // Nothing to show while empty: no placeholder row, so a header-only table stays compact
-  if (!rows.length && !isLoading && emptyState === null) {
+  if (!(rows.length || isLoading || emptyState !== null)) {
     return <TableBody />
   }
 

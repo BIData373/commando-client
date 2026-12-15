@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { createLink, useMatch } from "@tanstack/react-router"
+import { createLink, useMatches } from "@tanstack/react-router"
 import { map, sum } from "lodash"
 import { Pencil } from "lucide-react"
 import type { SourceWithTasksDto } from "src/api/model"
@@ -34,9 +34,12 @@ export function DiscussionHeader({
 		workspace: { urlName },
 	} = useWorkspace()
 	// The edit modal is a child route of each tab, so it opens over whichever tab is showing
-	const isDocumentsTab = !!useMatch({
-		from: "/workspace/$urlName/discussions/$discussionId/documents",
-		shouldThrow: false,
+	const isDocumentsTab = useMatches({
+		select: (matches) =>
+			matches.some(
+				({ routeId }) =>
+					routeId === "/workspace/$urlName/discussions/$discussionId/documents",
+			),
 	})
 	// Counted per task, archived included, the same numbers as the discussion card
 	const statusCounts = mapTasksCounts(source.taskCounts)
@@ -94,12 +97,9 @@ export function DiscussionHeader({
 					)}
 					{hasTags && totalTasks > 0 && <Separator />}
 					{totalTasks > 0 && (
-						<Kpi>
+						<Kpi data-testid={TEST_IDS.discussionScreen.statusSummary}>
 							<KpiTotal>{formatTasksTotal(totalTasks)}</KpiTotal>
-							<TaskStatusSummary
-								data-testid={TEST_IDS.discussionScreen.statusSummary}
-								statusCounts={statusCounts}
-							/>
+							<TaskStatusSummary statusCounts={statusCounts} />
 						</Kpi>
 					)}
 				</MetaRow>

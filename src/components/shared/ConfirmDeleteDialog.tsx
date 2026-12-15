@@ -34,7 +34,7 @@ export function ConfirmDeleteDialog({
 	onClose,
 }: ConfirmDeleteDialogProps) {
 	function handleOpenChange(open: boolean) {
-		if (!open && !isPending) {
+		if (!(open || isPending)) {
 			onClose()
 		}
 	}

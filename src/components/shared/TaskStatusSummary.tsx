@@ -3,16 +3,12 @@ import type { StatusTaskCount } from "src/functions/status-counts"
 
 interface TaskStatusSummaryProps {
 	statusCounts: StatusTaskCount[]
-	"data-testid"?: string
 }
 
 /** A colored dot, count and name per status: the discussion KPI. */
-export function TaskStatusSummary({
-	statusCounts,
-	"data-testid": testId,
-}: TaskStatusSummaryProps) {
+export function TaskStatusSummary({ statusCounts }: TaskStatusSummaryProps) {
 	return (
-		<StatusRow data-testid={testId}>
+		<StatusRow>
 			{statusCounts.map((status) => (
 				<StatusItem key={status.id} data-entity-id={status.id}>
 					<StatusDot $color={status.color} />
