@@ -1,10 +1,10 @@
 import styled from "@emotion/styled"
-import { Outlet, useNavigate } from "@tanstack/react-router"
+import { Outlet, useNavigate, useRouter } from "@tanstack/react-router"
 import { sum, values } from "lodash"
+import { useState } from "react"
 import { PermissionType } from "src/api/model"
 import { useGetSource } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
-import { useDiscussionBack } from "src/hooks/useDiscussionBack"
 import { useDiscussionDocuments } from "src/hooks/useDiscussionDocuments"
 import { useWorkspaceMismatchError } from "src/hooks/useWorkspaceMismatchError"
 import { useErrorHandler } from "src/providers/ErrorModalProvider"
@@ -21,19 +21,33 @@ interface DiscussionScreenProps {
 export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 	const sourceId = Number(discussionId)
 	const navigate = useNavigate()
+	const router = useRouter()
 	const {
 		workspace: { urlName, permissionType },
 	} = useWorkspace()
 
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
-	const { goBack } = useDiscussionBack()
+	// The screen stays mounted across tabs and task panels, so this is the discussion's first entry
+	const [entryIndex] = useState(() => router.history.location.state.__TSR_index)
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
 	useErrorHandler(error?.status)
 	useWorkspaceMismatchError(isFetched, source)
 
 	const canManage = permissionType === PermissionType.MANAGER
+
+	/** Leaves for the screen the discussion was entered from, or the list when opened directly. */
+	function handleBack() {
+		if (entryIndex > 0) {
+			router.history.go(
+				entryIndex - 1 - router.history.location.state.__TSR_index,
+			)
+			return
+		}
+
+		navigate({ to: "/workspace/$urlName/discussions", params: { urlName } })
+	}
 
 	function handleDeleted() {
 		navigate({
@@ -51,7 +65,7 @@ export function DiscussionScreen({ discussionId }: DiscussionScreenProps) {
 					<DiscussionHeader
 						source={source}
 						canManage={canManage}
-						onBack={goBack}
+						onBack={handleBack}
 						onDeleted={handleDeleted}
 					/>
 					<DiscussionScreenTabs
