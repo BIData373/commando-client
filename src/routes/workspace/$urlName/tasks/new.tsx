@@ -8,7 +8,7 @@ import {
 export const Route = createFileRoute("/workspace/$urlName/tasks/new")({
 	component: NewTask,
 	validateSearch: newTaskSearchSchema,
-	staticData: { permission: PermissionType.MANAGER },
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 function NewTask() {

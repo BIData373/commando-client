@@ -7,7 +7,7 @@ export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/$discussionId/tasks/$taskId/edit",
 )({
 	component: DiscussionTaskEdit,
-	staticData: { permission: PermissionType.MANAGER },
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 function DiscussionTaskEdit() {

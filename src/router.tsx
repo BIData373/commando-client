@@ -19,8 +19,8 @@ declare module "@tanstack/react-router" {
 	}
 
 	interface StaticDataRouteOption {
-		/** What the route needs on its workspace, checked once by the workspace layout. VIEWER when left out. */
-		permission?: PermissionType
+		/** Checked once by the workspace layout. VIEWER when left out. */
+		requiredPermission?: PermissionType
 	}
 
 	interface HistoryState {

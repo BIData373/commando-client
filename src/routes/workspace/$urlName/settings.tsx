@@ -12,7 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs"
 
 export const Route = createFileRoute("/workspace/$urlName/settings")({
 	component: SettingsLayout,
-	staticData: { permission: PermissionType.MANAGER },
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 const SETTINGS_ROUTES: Record<SettingTabPath, string> = {

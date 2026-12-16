@@ -33,10 +33,11 @@ function RouteComponent() {
 function WorkspaceContent() {
 	const { workspace } = useWorkspace()
 	const isMobile = useIsMobile()
-	const permission = useMatches({
+	const requiredPermission = useMatches({
 		select: (matches) =>
 			matches.some(
-				({ staticData }) => staticData.permission === PermissionType.MANAGER,
+				({ staticData }) =>
+					staticData.requiredPermission === PermissionType.MANAGER,
 			)
 				? PermissionType.MANAGER
 				: PermissionType.VIEWER,
@@ -48,7 +49,10 @@ function WorkspaceContent() {
 			defaultColumnOrder={DEFAULT_COLUMN_ORDER}
 			defaultHiddenColumns={WORKSPACE_DEFAULT_HIDDEN}
 		>
-			<AuthorizationWrapper type={permission} workspaceId={workspace.id}>
+			<AuthorizationWrapper
+				type={requiredPermission}
+				workspaceId={workspace.id}
+			>
 				{isMobile ? (
 					<TasksFiltersProvider>
 						<Outlet />

@@ -5,7 +5,7 @@ import TaskEditModal from "../../../../../components/CreateTasks/TaskEditModal"
 
 export const Route = createFileRoute("/workspace/$urlName/tasks/$taskId/edit")({
 	component: TaskEdit,
-	staticData: { permission: PermissionType.MANAGER },
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 function TaskEdit() {

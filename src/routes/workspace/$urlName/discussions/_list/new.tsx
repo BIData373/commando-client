@@ -6,7 +6,7 @@ export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/_list/new",
 )({
 	component: NewDiscussion,
-	staticData: { permission: PermissionType.MANAGER },
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 function NewDiscussion() {
