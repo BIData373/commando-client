@@ -46,16 +46,17 @@ function groupByDay(discussions: SourceDto[]) {
 /**
  * Builds the calendar's events: up to the range's cap of discussions per day and a "+N" toggle for
  * the rest. Expanding a week shows every discussion on each of its days, with a collapse toggle
- * instead. Uncapped ranges show every discussion with no toggle.
+ * instead.
  */
 export function buildDiscussionCalendarEvents(
 	discussions: SourceDto[],
 	expandedWeeks: number[],
 	range: CalendarRange,
+	singleRowVisiblePerDay: number,
 ): EventInput[] {
-	// Multi-row views cap each day; single-row views show every discussion and scroll
+	// Multi-row views cap each day; single-row views show as many as fit in the column
 	const visiblePerDay = isSingleRowRange(range)
-		? Number.POSITIVE_INFINITY
+		? singleRowVisiblePerDay
 		: VISIBLE_DISCUSSIONS_PER_DAY
 
 	return Object.entries(groupByDay(discussions)).flatMap(

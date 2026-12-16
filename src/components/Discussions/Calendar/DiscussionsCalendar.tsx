@@ -11,6 +11,7 @@ import dayGridPlugin from "@fullcalendar/react/daygrid"
 import interactionPlugin from "@fullcalendar/react/interaction"
 import heLocale from "@fullcalendar/react/locales/he"
 import "@fullcalendar/react/skeleton.css"
+import { useElementSize } from "@mantine/hooks"
 import { eachDayOfInterval, getWeek } from "date-fns"
 import { useEffect, useRef, useState } from "react"
 import type { SourceDto } from "../../../api/model"
@@ -47,6 +48,11 @@ const CALENDAR_CLASS = {
 	weekNumber: "discussions-calendar-week-number",
 }
 
+const SINGLE_ROW_HEADER_HEIGHT = 65
+const DAY_CELL_PADDING = 8
+/** A discussion chip (28px) plus the margin above it (4px) */
+const EVENT_HEIGHT = 32
+
 interface DiscussionsCalendarProps {
 	anchorDate: Date
 	range: CalendarRange
@@ -65,10 +71,20 @@ export function DiscussionsCalendar({
 	const { openDiscussion } = useOpenDiscussion()
 	const calendarRef = useRef<CalendarRef>(null)
 	const [expandedWeeks, setExpandedWeeks] = useState<number[]>([])
+	// Re-renders only when the calendar's size changes
+	const { ref: rootRef, height } = useElementSize()
+	// The column's free height in chips, minus one slot for the "+N" toggle
+	const singleRowVisiblePerDay = Math.max(
+		Math.floor(
+			(height - SINGLE_ROW_HEADER_HEIGHT - DAY_CELL_PADDING * 2) / EVENT_HEIGHT,
+		) - 1,
+		1,
+	)
 	const events = buildDiscussionCalendarEvents(
 		discussions,
 		expandedWeeks,
 		range,
+		singleRowVisiblePerDay,
 	)
 	const period = getCalendarPeriod(anchorDate, range)
 	const showDateInHeader = isSingleRowRange(range)
@@ -167,6 +183,7 @@ export function DiscussionsCalendar({
 
 	return (
 		<Root
+			ref={rootRef}
 			$singleRow={showDateInHeader}
 			$rowCount={rowCount}
 			$linkedDates={linkedDates}
@@ -284,6 +301,10 @@ const Root = styled.div<RootProps>`
   ${({ $singleRow }) =>
 		$singleRow &&
 		`
+  .${CALENDAR_CLASS.headerRow} {
+      height: ${SINGLE_ROW_HEADER_HEIGHT}px;
+    }
+
   .${CALENDAR_CLASS.dayHeader} {
       border-style: solid;
       border-width: 1px;
@@ -341,7 +362,7 @@ const Root = styled.div<RootProps>`
   `}
 
   .${CALENDAR_CLASS.dayCell} {
-    padding: 8px !important;
+    padding: ${DAY_CELL_PADDING}px !important;
     /* !important beats FullCalendar's min-height: 0 !important on cells */
     min-height: 162px !important;
   }
