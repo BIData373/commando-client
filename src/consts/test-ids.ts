@@ -115,6 +115,7 @@ export const TEST_IDS = {
 		columnFilterTrigger: "tasks-column-filter-trigger",
 		columnFilterDropdown: "tasks-column-filter-dropdown",
 		columnSortTrigger: "tasks-column-sort-trigger",
+		titleExpandToggle: "tasks-title-expand-toggle",
 	},
 	form: {
 		fieldError: "form-field-error",

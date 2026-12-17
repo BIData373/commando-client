@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react"
+import { TEST_IDS } from "src/consts/test-ids"
 import { useTaskTable } from "src/providers/TaskTableProvider"
 import { COLUMN_LABELS } from "src/utils/task-table-utils"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../ui/tooltip"
@@ -12,7 +13,10 @@ export function TitleColumnHeader() {
 			<Label>{COLUMN_LABELS.title}</Label>
 			<Tooltip>
 				<TooltipTrigger asChild>
-					<ToggleButton onClick={onToggleTitleExpanded}>
+					<ToggleButton
+						data-testid={TEST_IDS.tasks.titleExpandToggle}
+						onClick={onToggleTitleExpanded}
+					>
 						{titleExpanded ? (
 							<ChevronsDownUp size={16} />
 						) : (
