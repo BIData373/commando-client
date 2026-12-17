@@ -24,30 +24,20 @@ const VIEW_OPTIONS: ViewToggleOption<DiscussionsView>[] = [
 	},
 ]
 
-interface DiscussionsLayoutProps {
-	view: DiscussionsView
-}
-
-export function DiscussionsLayout({ view }: DiscussionsLayoutProps) {
+export function DiscussionsLayout() {
 	const {
 		workspace: { permissionType, urlName },
 	} = useWorkspace()
 	const isManager = permissionType === PermissionType.MANAGER
 	const navigate = useNavigate()
 	const { view: userView, updateView } = useUserView()
+	const discussionsView = userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW
+	const { view } = discussionsView
 
 	function handleViewChange(selectedView: DiscussionsView) {
 		updateView({
 			...userView,
-			discussions: {
-				...(userView.discussions ?? DEFAULT_DISCUSSIONS_VIEW),
-				view: selectedView,
-			},
-		})
-		navigate({
-			to: "/workspace/$urlName/discussions",
-			params: { urlName },
-			search: (prev) => ({ ...prev, view: selectedView }),
+			discussions: { ...discussionsView, view: selectedView },
 		})
 	}
 
