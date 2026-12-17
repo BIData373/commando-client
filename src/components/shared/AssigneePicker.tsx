@@ -5,6 +5,7 @@ import { useListAssignees } from "src/api/assignee/assignee"
 import { useListAssigneeGroups } from "src/api/assignee-group/assignee-group"
 import type { AssigneeDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
+import { useCloseOnScroll } from "src/hooks/useCloseOnScroll"
 import { AssigneeDialog } from "../settings/AssigneeDialog"
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover"
 import { AssigneeGroupOption } from "./AssigneeGroupOption"
@@ -56,6 +57,13 @@ function AssigneePicker({
 			...assignee,
 			selected: selectedAssignees.includes(assignee.id),
 		}))
+
+	// Keeps the search: the trigger input still shows it, and reopening filters by it
+	function closeDropdown() {
+		setOpen(false)
+	}
+
+	useCloseOnScroll(anchorRef, open, closeDropdown)
 
 	function handleAnchorClick() {
 		if (!open) setOpen(true)
