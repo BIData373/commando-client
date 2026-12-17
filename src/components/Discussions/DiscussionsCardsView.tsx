@@ -5,12 +5,17 @@ import { useRef } from "react"
 import { TEST_IDS } from "src/consts/test-ids"
 import { DiscussionGroupHeader } from "./DiscussionGroupHeader"
 import { DiscussionsCardsLine } from "./DiscussionsCardsLine"
-import type { DiscussionRow } from "./discussion-rows"
-import { buildDiscussionRows, getColumnCount } from "./discussion-rows"
+import {
+	buildDiscussionRows,
+	type DiscussionRow,
+	getColumnCount,
+} from "./discussion-rows"
 import type { DiscussionGroup, DiscussionGroupKey } from "./group-discussions"
 
-const ESTIMATED_HEADER_HEIGHT = 44
-const ESTIMATED_CARDS_HEIGHT = 170
+const ESTIMATED_ROW_HEIGHT: Record<DiscussionRow["type"], number> = {
+	header: 44,
+	cards: 170,
+}
 const VIRTUAL_OVERSCAN = 4
 // Leaves room for the cards' hover shadow at the edges of the scroll area
 const LIST_PADDING = 4
@@ -39,10 +44,7 @@ export function DiscussionsCardsView({
 	const virtualizer = useVirtualizer({
 		count: rows.length,
 		getScrollElement: () => scrollRef.current,
-		estimateSize: (index) =>
-			rows[index].type === "header"
-				? ESTIMATED_HEADER_HEIGHT
-				: ESTIMATED_CARDS_HEIGHT,
+		estimateSize: (index) => ESTIMATED_ROW_HEIGHT[rows[index].type],
 		overscan: VIRTUAL_OVERSCAN,
 		paddingStart: LIST_PADDING,
 		paddingEnd: LIST_PADDING,
@@ -55,15 +57,13 @@ export function DiscussionsCardsView({
 		virtualizer.getTotalSize() - (virtualItems.at(-1)?.end ?? 0)
 
 	function renderRow(row: DiscussionRow) {
-		if (row.type === "cards") {
-			return <DiscussionsCardsLine discussions={row.discussions} />
-		}
-
-		return (
+		return row.type === "cards" ? (
+			<DiscussionsCardsLine discussions={row.discussions} />
+		) : (
 			<DiscussionGroupHeader
-				groupKey={row.group.key}
-				title={row.group.title ?? ""}
-				count={row.group.discussions.length}
+				groupKey={row.groupKey}
+				title={row.title}
+				count={row.count}
 				collapsed={row.collapsed}
 				onToggle={onToggleGroup}
 			/>

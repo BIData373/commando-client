@@ -12,7 +12,9 @@ const GROUP_GAP = 24
 interface DiscussionHeaderRow {
 	type: "header"
 	key: string
-	group: DiscussionGroup
+	groupKey: DiscussionGroupKey
+	title: string
+	count: number
 	collapsed: boolean
 	gapAfter: number
 }
@@ -39,32 +41,32 @@ function buildGroupRows(
 	collapsed: boolean,
 	columns: number,
 ): DiscussionRow[] {
-	const header: DiscussionRow[] = group.title
-		? [
-				{
-					type: "header",
-					key: `header-${group.key}`,
-					group,
-					collapsed,
-					gapAfter: collapsed ? GROUP_GAP : HEADER_GAP,
-				},
-			]
-		: []
-	if (collapsed) return header
-
-	const lines = chunk(group.discussions, columns)
+	const lines = collapsed ? [] : chunk(group.discussions, columns)
 	const cards = lines.map(
-		(discussions, index): DiscussionRow => ({
+		(discussions, index): DiscussionCardsRow => ({
 			type: "cards",
 			key: `${group.key}-${discussions[0].id}`,
 			discussions,
 			gapAfter: index === lines.length - 1 ? GROUP_GAP : DISCUSSION_CARD_GAP,
 		}),
 	)
-	return [...header, ...cards]
+
+	if (!group.title) {
+		return cards
+	}
+
+	const header: DiscussionHeaderRow = {
+		type: "header",
+		key: `header-${group.key}`,
+		groupKey: group.key,
+		title: group.title,
+		count: group.discussions.length,
+		collapsed,
+		gapAfter: collapsed ? GROUP_GAP : HEADER_GAP,
+	}
+	return [header, ...cards]
 }
 
-/** Flattens the groups into header and card-line rows so the list can be virtualized */
 export function buildDiscussionRows(
 	groups: DiscussionGroup[],
 	collapsedGroups: DiscussionGroupKey[],
