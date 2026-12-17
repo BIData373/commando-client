@@ -151,6 +151,7 @@ export function DiscussionDetailsForm({
 						onDateChange={handleDateChange}
 						onTagSelect={handleTagSelect}
 						onTagRemove={handleTagRemove}
+						hideChevron
 					/>
 
 					<Footer>

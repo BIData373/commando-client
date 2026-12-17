@@ -28,6 +28,7 @@ interface DiscussionFormProps {
 	linkable?: boolean
 	linkedSource?: SourceDto | null
 	fields?: SourceFieldValidation
+	hideChevron?: boolean
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -56,6 +57,7 @@ function DiscussionForm({
 	linkable = false,
 	linkedSource = null,
 	fields,
+	hideChevron = false,
 }: DiscussionFormProps) {
 	const file = getAttachmentFile(form.attachment)
 
@@ -74,7 +76,7 @@ function DiscussionForm({
 				required
 				placeholder="הזן את שם הדיון"
 				lockedDateTooltip="לא ניתן לשנות תאריך של דיון קיים"
-				hideChevron
+				hideChevron={hideChevron}
 			/>
 
 			<TagField
