@@ -23,7 +23,7 @@ export default function EllipsisTooltip({
 	})
 
 	return (
-		<Tooltip>
+		<Tooltip delayDuration={700}>
 			<TooltipTrigger asChild>
 				<Text
 					className={className}
