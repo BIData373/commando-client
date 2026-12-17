@@ -1,6 +1,5 @@
 import styled from "@emotion/styled"
 import type { Query } from "@tanstack/react-query"
-import { useNavigate, useRouter } from "@tanstack/react-router"
 import { concat, uniqBy } from "lodash"
 import { useEffect, useRef, useState } from "react"
 import { useToggleUserTaskArchive } from "src/api/archived-user-assignee-task/archived-user-assignee-task"
@@ -29,6 +28,7 @@ import {
 	unarchiveTaskMessage,
 } from "src/functions/toast-messages"
 import { useCurrentUser } from "src/hooks/useCurrentUser"
+import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
 import { useUpdateTaskStatus } from "src/hooks/useUpdateTaskStatus"
 import { invalidateQueries, queryClient } from "src/query-client"
 import { formatDateMonthYear, formatMinutesHours } from "src/utils/time-format"
@@ -81,8 +81,7 @@ function TaskDetailPanel({
 	onEdit,
 	isPersonal = false,
 }: TaskDetailPanelProps) {
-	const navigate = useNavigate()
-	const router = useRouter()
+	const { openDiscussion } = useOpenDiscussion()
 	const [showHistory, setShowHistory] = useState(false)
 	const [commentsDividerStuck, setCommentsDividerStuck] = useState(false)
 	const commentsDividerRef = useRef<HTMLDivElement>(null)
@@ -167,11 +166,7 @@ function TaskDetailPanel({
 	function handleNavigateToDiscussion() {
 		if (!source) return
 
-		navigate({
-			to: "/workspace/$urlName/discussions/$discussionId",
-			params: { urlName, discussionId: String(source.id) },
-			state: { returnTo: router.state.location.href },
-		})
+		openDiscussion(source.id, { urlName })
 	}
 
 	function handleScroll() {
