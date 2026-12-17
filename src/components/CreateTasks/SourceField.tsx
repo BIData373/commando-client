@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import type { AnyFieldApi } from "@tanstack/form-core"
+import { orderBy } from "lodash"
 import { Calendar as CalendarIcon, ChevronDown, Paperclip } from "lucide-react"
 import { useRef, useState } from "react"
 import type { SourceDto } from "src/api/model"
@@ -48,6 +49,11 @@ interface SourceFieldProps {
 	hideChevron?: boolean
 }
 
+// Undated sources go last
+function getSourceTime({ date }: SourceDto) {
+	return date ? new Date(date).getTime() : Number.NEGATIVE_INFINITY
+}
+
 export default function SourceField({
 	workspaceId,
 	source,
@@ -93,7 +99,11 @@ export default function SourceField({
 
 	const selectedDate = sourceDate ?? undefined
 
-	const allFiltered = sources.filter((d) => d.name.includes(sourceQuery))
+	const allFiltered = orderBy(
+		sources.filter((d) => d.name.includes(sourceQuery)),
+		getSourceTime,
+		"desc",
+	)
 	const filteredDiscussions = uniqueNames
 		? allFiltered.filter(
 				(d, i, arr) => arr.findIndex((x) => x.name === d.name) === i,
