@@ -49,10 +49,6 @@ interface SourceFieldProps {
 	hideChevron?: boolean
 }
 
-function sortNewestFirst(sources: SourceDto[]) {
-	return orderBy(sources, "date", "desc")
-}
-
 export default function SourceField({
 	workspaceId,
 	source,
@@ -77,7 +73,7 @@ export default function SourceField({
 
 	const { data: sources = [] } = useListSources(
 		{ workspaceId },
-		{ query: { select: sortNewestFirst } },
+		{ query: { select: (data) => orderBy(data, "date", "desc") } },
 	)
 
 	function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
