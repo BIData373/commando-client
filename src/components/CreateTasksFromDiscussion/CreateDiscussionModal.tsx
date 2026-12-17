@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
+import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
@@ -134,7 +135,9 @@ function CreateDiscussionModal({
 		},
 	})
 
-	const values = useSelector(form.store, (state) => state.values)
+	const { values, isSubmitting } = useSelector(form.store, (state) =>
+		pick(state, ["values", "isSubmitting"]),
+	)
 
 	const existingSourceId = sourceId ?? linkedSource?.id
 
@@ -163,13 +166,9 @@ function CreateDiscussionModal({
 	const alreadyExtracted =
 		!(values.attachment instanceof File) &&
 		source?.attachments[0]?.extractionStatus != null
+	const isContinueDisabled = isDiscussionIncomplete || isSubmitting
 	const isAiExtractDisabled =
-		isDiscussionIncomplete ||
-		!hasAttachment ||
-		alreadyExtracted ||
-		isCreateSource ||
-		isUpdateSource ||
-		isExtractingSource
+		isContinueDisabled || !hasAttachment || alreadyExtracted
 
 	// ─── Handlers ─────────────────────────────────────────────────────────────
 
@@ -445,7 +444,7 @@ function CreateDiscussionModal({
 							<ContinueButton
 								data-testid={TEST_IDS.discussion.continue}
 								onClick={handleContinue}
-								disabled={isDiscussionIncomplete}
+								disabled={isContinueDisabled}
 							>
 								המשך
 							</ContinueButton>
