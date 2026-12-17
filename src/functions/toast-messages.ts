@@ -99,6 +99,7 @@ const MISSING_REQUIRED_FIELD = "לא ניתן לשמור, אנא מלא את כ�
 export const REQUIRED_ENVIRONMENT_NAME = "שם סביבה הוא שדה חובה"
 export const ARCHIVE_FAILED = "ההעברה לארכיון נכשלה"
 export const UNDO_ARCHIVE_FAILED = "ביטול ההעברה לארכיון נכשל"
+export const MOVE_DOCUMENT_FAILED = "לא הצלחנו להעביר את המסמך. נסה שוב"
 export const TECHNICAL_FAILURE = "משהו השתבש בתקשורת"
 export const TECHNICAL_FAILURE_SUBTITLE =
 	"כדאי לנסות שוב בעוד מספר רגעים אם הבעיה נמשכת, פנו אלינו לעזרה"
