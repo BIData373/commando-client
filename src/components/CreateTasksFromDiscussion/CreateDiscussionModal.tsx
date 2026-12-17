@@ -23,6 +23,7 @@ import {
 	useGetSource,
 	useUpdateSource,
 } from "../../api/source/source"
+import { useCreateSourceAttachment } from "../../api/source-attachment/source-attachment"
 import {
 	getListPersonalTaskRowsQueryKey,
 	getListTaskRowsQueryKey,
@@ -30,7 +31,6 @@ import {
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
 import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
-import { useReplaceSourceAttachment } from "../../hooks/useReplaceSourceAttachment"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
 import { invalidateQueries } from "../../query-client"
 import { ModalContent } from "../shared/ModalContent"
@@ -99,7 +99,9 @@ function CreateDiscussionModal({
 		useExtractSource({
 			mutation: { meta: { toast: { error: true } } },
 		})
-	const { replaceAttachment } = useReplaceSourceAttachment()
+	const { mutateAsync: createSourceAttachment } = useCreateSourceAttachment({
+		mutation: { meta: { toast: { error: true } } },
+	})
 	const { mutate: deleteTask } = useDeleteTask({
 		mutation: { meta: { toast: { error: true } } },
 	})
@@ -246,15 +248,12 @@ function CreateDiscussionModal({
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
 		const { name, date, tags, attachment } = values
-		// TODO(multi-attachments): replaces and extracts only the first attachment
-		const existingAttachment = source?.attachments[0]
-
 		await updateSource({ pathParams: { id }, data: { name, date, tags } })
 
 		const extractionAttachment =
 			attachment instanceof File
-				? await replaceAttachment(id, attachment, existingAttachment)
-				: existingAttachment
+				? await createSourceAttachment({ data: { sourceId: id, attachment } })
+				: source?.attachments[0]
 
 		if (aiExtraction && extractionAttachment) {
 			await extractSource({
