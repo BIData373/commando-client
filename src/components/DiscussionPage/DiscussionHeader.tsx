@@ -2,7 +2,8 @@ import styled from "@emotion/styled"
 import { createLink, useMatches } from "@tanstack/react-router"
 import { map, sum } from "lodash"
 import { Pencil } from "lucide-react"
-import type { SourceWithTasksDto } from "src/api/model"
+import { PermissionType } from "src/api/model"
+import { useGetSource } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	EDIT_DISCUSSION_DETAILS_LABEL,
@@ -18,21 +19,20 @@ import { TaskStatusSummary } from "../shared/TaskStatusSummary"
 import { DiscussionBackButton } from "./DiscussionBackButton"
 
 interface DiscussionHeaderProps {
-	source: SourceWithTasksDto
-	canManage: boolean
+	sourceId: number
 	onBack(): void
 	onDeleted(): void
 }
 
 export function DiscussionHeader({
-	source,
-	canManage,
+	sourceId,
 	onBack,
 	onDeleted,
 }: DiscussionHeaderProps) {
 	const {
-		workspace: { urlName },
+		workspace: { urlName, permissionType },
 	} = useWorkspace()
+	const { data: source } = useGetSource({ id: sourceId })
 	// The edit modal is a child route of each tab, so it opens over whichever tab is showing
 	const isDocumentsTab = useMatches({
 		select: (matches) =>
@@ -41,6 +41,12 @@ export function DiscussionHeader({
 					routeId === "/workspace/$urlName/discussions/$discussionId/documents",
 			),
 	})
+
+	if (!source) {
+		return null
+	}
+
+	const canManage = permissionType === PermissionType.MANAGER
 	// Counted per task, archived included, the same numbers as the discussion card
 	const statusCounts = mapTasksCounts(source.taskCounts)
 	const totalTasks = sum(map(statusCounts, "count"))
