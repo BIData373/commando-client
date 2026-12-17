@@ -49,9 +49,8 @@ interface SourceFieldProps {
 	hideChevron?: boolean
 }
 
-// Undated sources go last
-function getSourceTime({ date }: SourceDto) {
-	return date ? new Date(date).getTime() : Number.NEGATIVE_INFINITY
+function sortNewestFirst(sources: SourceDto[]) {
+	return orderBy(sources, "date", "desc")
 }
 
 export default function SourceField({
@@ -76,7 +75,10 @@ export default function SourceField({
 	const dateTriggerRef = useRef<HTMLButtonElement>(null)
 	const isSourceLinked = linkedSource !== null
 
-	const { data: sources = [] } = useListSources({ workspaceId })
+	const { data: sources = [] } = useListSources(
+		{ workspaceId },
+		{ query: { select: sortNewestFirst } },
+	)
 
 	function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
 		const value = e.target.value
@@ -99,11 +101,7 @@ export default function SourceField({
 
 	const selectedDate = sourceDate ?? undefined
 
-	const allFiltered = orderBy(
-		sources.filter((d) => d.name.includes(sourceQuery)),
-		getSourceTime,
-		"desc",
-	)
+	const allFiltered = sources.filter((d) => d.name.includes(sourceQuery))
 	const filteredDiscussions = uniqueNames
 		? allFiltered.filter(
 				(d, i, arr) => arr.findIndex((x) => x.name === d.name) === i,
