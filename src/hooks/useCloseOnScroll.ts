@@ -1,24 +1,20 @@
 import { useWindowEvent } from "@mantine/hooks"
+import type { RefObject } from "react"
 
 /**
  * Closes a portaled dropdown once its anchor scrolls away, since the dropdown
- * would otherwise float past the scroll container's edge. Only a scroll of an
- * element containing the anchor counts: scrolling the dropdown's own list or
- * inside the anchor keeps it open. Without `onClose` scrolls are ignored.
+ * would otherwise stay put. Only a scroll of an element containing the anchor
+ * counts: scrolling the dropdown's own list or inside the anchor keeps it open.
  */
 export function useCloseOnScroll(
-	getAnchor: () => HTMLElement | null,
-	onClose?: () => void,
+	anchorRef: RefObject<HTMLElement | null>,
+	isOpen: boolean,
+	onClose: () => void,
 ) {
 	function handleScroll({ target }: Event) {
-		const anchor = getAnchor()
+		const anchor = anchorRef.current
 
-		if (
-			onClose &&
-			anchor &&
-			target instanceof Node &&
-			target.contains(anchor)
-		) {
+		if (isOpen && anchor && target instanceof Node && target.contains(anchor)) {
 			onClose()
 		}
 	}

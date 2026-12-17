@@ -6,6 +6,7 @@ import { useRef, useState } from "react"
 import type { SourceDto } from "src/api/model"
 import { useListSources } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
+import { useCloseOnScroll } from "src/hooks/useCloseOnScroll"
 import type { DatePickerValue } from "src/utils/date-utils"
 import { formatDate, formatDateShort } from "../../functions/date-utils"
 import DatePicker, { CalendarMode } from "../shared/DatePicker"
@@ -68,6 +69,7 @@ export default function SourceField({
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 	const [isDateOpen, dateHandlers] = useDisclosure(false)
 	const dateTriggerRef = useRef<HTMLButtonElement>(null)
+	const sourceInputRef = useRef<HTMLDivElement>(null)
 	const isSourceLinked = linkedSource !== null
 
 	const { data: sources = [] } = useListSources({ workspaceId })
@@ -100,9 +102,14 @@ export default function SourceField({
 			)
 		: allFiltered
 
+	const isSourceDropdownOpen =
+		isDropdownOpen && (!!sourceQuery || filteredDiscussions.length > 0)
+
 	function closeDropdown() {
 		setIsDropdownOpen(false)
 	}
+
+	useCloseOnScroll(sourceInputRef, isSourceDropdownOpen, closeDropdown)
 
 	function openDropdown() {
 		setIsDropdownOpen(true)
@@ -132,14 +139,10 @@ export default function SourceField({
 		<SourceDateRow>
 			<SourceFormItem>
 				<FormField required={required} field={fields?.name} label={label}>
-					<Popover
-						open={
-							isDropdownOpen &&
-							(!!sourceQuery || filteredDiscussions.length > 0)
-						}
-					>
+					<Popover open={isSourceDropdownOpen}>
 						<PopoverAnchor asChild>
 							<SourceInputBox
+								ref={sourceInputRef}
 								onClick={openDropdown}
 								$error={!!fields?.name?.state.meta.errors.length}
 							>
@@ -160,7 +163,6 @@ export default function SourceField({
 						</PopoverAnchor>
 						<SourceDropdown
 							data-testid={TEST_IDS.sourceField.dropdown}
-							closeWhenDetached={closeDropdown}
 							sideOffset={4}
 							align="start"
 							onOpenAutoFocus={(e) => e.preventDefault()}
