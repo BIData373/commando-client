@@ -7,6 +7,7 @@ import type {
 	TaskWithWorkspaceDto,
 	WorkspaceStatusDto,
 } from "src/api/model"
+import { getListSourcesQueryKey } from "src/api/source/source"
 import {
 	getGetTaskQueryKey,
 	getListPersonalTaskRowsQueryKey,
@@ -127,12 +128,15 @@ export function useUpdateTaskStatus({
 			{ taskId, status }: UpdateStatusVariables,
 		) => {
 			const { task, rows } = getAffectedQueryKeys(taskId, status)
+			const discussions = getListSourcesQueryKey({
+				workspaceId: status.workspaceId,
+			})
 
 			const isLastPending =
 				queryClient.isMutating({ mutationKey: getUpdateTaskMutationKey() }) ===
 				1
 
-			invalidateQueries(isLastPending ? [task, ...rows] : [task])
+			invalidateQueries(isLastPending ? [task, ...rows, discussions] : [task])
 		},
 	})
 
