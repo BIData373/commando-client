@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { useNavigate, useRouter } from "@tanstack/react-router"
+import type { Query } from "@tanstack/react-query"
 import { concat, uniqBy } from "lodash"
 import { useEffect, useRef, useState } from "react"
 import { useToggleUserTaskArchive } from "src/api/archived-user-assignee-task/archived-user-assignee-task"
@@ -28,6 +28,7 @@ import {
 	unarchiveTaskMessage,
 } from "src/functions/toast-messages"
 import { useCurrentUser } from "src/hooks/useCurrentUser"
+import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
 import { useUpdateTaskStatus } from "src/hooks/useUpdateTaskStatus"
 import { invalidateQueries, queryClient } from "src/query-client"
 import { formatDateMonthYear, formatMinutesHours } from "src/utils/time-format"
@@ -50,7 +51,6 @@ interface TaskDetailPanelProps {
 	onClose: () => void
 	onEdit?: () => void
 	showWorkspace?: boolean
-	isArchived?: boolean
 	isPersonal?: boolean
 }
 
@@ -79,11 +79,9 @@ function TaskDetailPanel({
 	showWorkspace = false,
 	onClose,
 	onEdit,
-	isArchived = false,
 	isPersonal = false,
 }: TaskDetailPanelProps) {
-	const navigate = useNavigate()
-	const router = useRouter()
+	const { openDiscussion } = useOpenDiscussion()
 	const [showHistory, setShowHistory] = useState(false)
 	const [commentsDividerStuck, setCommentsDividerStuck] = useState(false)
 	const commentsDividerRef = useRef<HTMLDivElement>(null)
@@ -114,9 +112,16 @@ function TaskDetailPanel({
 	const { data: history } = useListTaskHistory({ taskId: id })
 
 	const currentUser = useCurrentUser()
-	const myAssigneeId = assigneeStatuses.find(({ assignee }) =>
+	const myAssigneeStatus = assigneeStatuses.find(({ assignee }) =>
 		assignee.users.some(({ user: { upn } }) => upn === currentUser.upn),
-	)?.assignee.id
+	)
+	const myAssigneeId = myAssigneeStatus?.assignee.id
+
+	const isArchived = isPersonal
+		? !!myAssigneeStatus?.personalArchivedAt
+		: !!(assigneeStatuses.length > 0
+				? assigneeStatuses[0].workspaceArchivedAt
+				: workspaceArchivedAt)
 
 	const taskRowKeys = [
 		getListTaskRowsQueryKey({ workspaceId }),
@@ -161,11 +166,7 @@ function TaskDetailPanel({
 	function handleNavigateToDiscussion() {
 		if (!source) return
 
-		navigate({
-			to: "/workspace/$urlName/discussions/$discussionId",
-			params: { urlName, discussionId: String(source.id) },
-			state: { returnTo: router.state.location.href },
-		})
+		openDiscussion(source.id, { urlName })
 	}
 
 	function handleScroll() {
@@ -195,13 +196,21 @@ function TaskDetailPanel({
 						: row,
 				)
 
+			const skipInvalidated = (query: Query) => !query.state.isInvalidated
+
 			const workspaceKey = getListTaskRowsQueryKey(
 				...(workspaceId ? [{ workspaceId }] : []),
 			)
-			queryClient.setQueriesData({ queryKey: workspaceKey }, update)
+			queryClient.setQueriesData(
+				{ queryKey: workspaceKey, predicate: skipInvalidated },
+				update,
+			)
 
 			queryClient.setQueriesData(
-				{ queryKey: getListPersonalTaskRowsQueryKey() },
+				{
+					queryKey: getListPersonalTaskRowsQueryKey(),
+					predicate: skipInvalidated,
+				},
 				update,
 			)
 			markTaskViewed()

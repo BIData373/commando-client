@@ -1,11 +1,8 @@
 import styled from "@emotion/styled"
 import { Outlet, useNavigate, useRouter } from "@tanstack/react-router"
-import { sum, values } from "lodash"
 import { useState } from "react"
-import { PermissionType } from "src/api/model"
 import { useGetSource } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
-import { useDiscussionDocuments } from "src/hooks/useDiscussionDocuments"
 import { useWorkspaceMismatchError } from "src/hooks/useWorkspaceMismatchError"
 import { useErrorHandler } from "src/providers/ErrorModalProvider"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
@@ -23,19 +20,16 @@ export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 	const navigate = useNavigate()
 	const router = useRouter()
 	const {
-		workspace: { urlName, permissionType },
+		workspace: { urlName },
 	} = useWorkspace()
 
 	const { data: source, isFetched, error } = useGetSource({ id: sourceId })
-	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
 	// Read on entry: later tab and task panel navigations don't carry it
 	const [returnTo] = useState(() => router.history.location.state.returnTo)
 
 	// A deleted, foreign or forbidden discussion shows the app's error page
 	useErrorHandler(error?.status)
 	useWorkspaceMismatchError(isFetched, source)
-
-	const canManage = permissionType === PermissionType.MANAGER
 
 	function handleBack() {
 		if (returnTo) {
@@ -60,17 +54,11 @@ export function DiscussionPage({ discussionId }: DiscussionPageProps) {
 			{source ? (
 				<Page data-testid={TEST_IDS.discussionPage.page}>
 					<DiscussionHeader
-						source={source}
-						canManage={canManage}
+						sourceId={sourceId}
 						onBack={handleBack}
 						onDeleted={handleDeleted}
 					/>
-					<DiscussionPageTabs
-						urlName={urlName}
-						discussionId={discussionId}
-						tasksCount={sum(values(source.taskCounts))}
-						documentsCount={documentsCount}
-					/>
+					<DiscussionPageTabs sourceId={sourceId} />
 					<TabContent data-scroll-restoration-id="discussion-screen-tab">
 						<Outlet />
 					</TabContent>

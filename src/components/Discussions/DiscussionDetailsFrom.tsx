@@ -2,11 +2,13 @@ import styled from "@emotion/styled"
 import { useForm, useSelector } from "@tanstack/react-form"
 import {
 	getGetSourceQueryKey,
+	getListPersonalTaskRowsQueryKey,
 	getListSourcesQueryKey,
+	getListTaskRowsQueryKey,
 	useCreateSource,
 	useUpdateSource,
 } from "src/api"
-import type { CreateSourceDto, SourceDto } from "src/api/model"
+import type { CreateSourceDto, SourceDto, TaskDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	CREATE_DISCUSSION_FAILED,
@@ -15,7 +17,7 @@ import {
 	updateDiscussionMessage,
 } from "src/functions/toast-messages"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { invalidateQueries } from "src/query-client"
+import { invalidateQueries, queryClient } from "src/query-client"
 import DiscussionForm from "../CreateTasksFromDiscussion/DiscussionForm"
 import { ModalContent } from "../shared/ModalContent"
 import { PrimaryButton } from "../shared/PrimaryButton"
@@ -51,11 +53,21 @@ export function DiscussionDetailsForm({
 	})
 	const { mutateAsync: updateSource } = useUpdateSource({
 		mutation: {
-			onSuccess: (_data, { pathParams: { id } }) =>
+			onSuccess: (_data, { pathParams: { id } }) => {
 				invalidateQueries([
 					getGetSourceQueryKey({ id }),
 					getListSourcesQueryKey({ workspaceId }),
-				]),
+					getListTaskRowsQueryKey({ workspaceId }),
+					getListPersonalTaskRowsQueryKey(),
+				])
+
+				// Tasks embed their source and are keyed by task id alone, so the
+				// ones belonging to this discussion are found by their cached data
+				queryClient.invalidateQueries({
+					predicate: ({ state: { data } }) =>
+						(data as Partial<TaskDto> | undefined)?.source?.id === id,
+				})
+			},
 			meta: {
 				toast: {
 					success: updateDiscussionMessage,
@@ -82,19 +94,21 @@ export function DiscussionDetailsForm({
 						pathParams: { id: source.id },
 						data: { name, date: value.date, tags: value.tags },
 					})
-				} else {
-					const created = await createSource({
-						data: {
-							workspaceId,
-							name,
-							date: value.date,
-							tags: value.tags,
-							draft: false,
-						},
-					})
-					onCreated?.(created.id)
+					onClose()
+					return
 				}
-				onClose()
+
+				const created = await createSource({
+					data: {
+						workspaceId,
+						name,
+						date: value.date,
+						tags: value.tags,
+						draft: false,
+					},
+				})
+
+				onCreated ? onCreated(created.id) : onClose()
 			} catch (error) {
 				// Toast comes from mutation meta; keep the modal open with the input.
 				console.error("save discussion failed:", error)
@@ -151,6 +165,7 @@ export function DiscussionDetailsForm({
 						onDateChange={handleDateChange}
 						onTagSelect={handleTagSelect}
 						onTagRemove={handleTagRemove}
+						hideChevron
 					/>
 
 					<Footer>

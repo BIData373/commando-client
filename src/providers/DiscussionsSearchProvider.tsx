@@ -14,8 +14,9 @@ const DiscussionsSearchContext =
  * the URL so "back" from a discussion restores it; replaced, not pushed, per keystroke.
  */
 export function DiscussionsSearchProvider({ children }: PropsWithChildren) {
-	const { search = "" } = useSearch({
+	const search = useSearch({
 		from: "/workspace/$urlName/discussions/_list",
+		select: (params) => params.search ?? "",
 	})
 	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
 
@@ -23,6 +24,8 @@ export function DiscussionsSearchProvider({ children }: PropsWithChildren) {
 		navigate({
 			search: (prev) => ({ ...prev, search: nextSearch || undefined }),
 			replace: true,
+			// The router animates every navigation by default, which freezes the page while typing
+			viewTransition: false,
 		})
 	}
 

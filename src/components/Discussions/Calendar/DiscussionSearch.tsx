@@ -5,6 +5,7 @@ import type { SourceDto } from "../../../api/model"
 import { TEST_IDS } from "../../../consts/test-ids"
 import { formatDateShort } from "../../../functions/date-utils"
 import { searchDiscussions } from "../../../functions/source-utils"
+import { useOpenDiscussion } from "../../../hooks/useOpenDiscussion"
 import { useDiscussionsSearch } from "../../../providers/DiscussionsSearchProvider"
 import EllipsisTooltip from "../../shared/EllipsisTooltip"
 import HighlightMatch from "../../shared/HighlightMatch"
@@ -18,6 +19,7 @@ interface DiscussionSearchProps {
 /** Search field with a suggestions list; it never filters the calendar itself */
 export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 	const { search, setSearch } = useDiscussionsSearch()
+	const { openDiscussion } = useOpenDiscussion()
 	const anchorRef = useRef<HTMLDivElement>(null)
 	const [isListOpen, listHandlers] = useDisclosure(false)
 	const isOpen = isListOpen && search.trim() !== ""
@@ -26,6 +28,11 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 	function handleQueryChange(value: string) {
 		setSearch(value)
 		listHandlers.open()
+	}
+
+	function handleSelect(discussionId: number) {
+		listHandlers.close()
+		openDiscussion(discussionId)
 	}
 
 	function keepInputFocus(event: Event | MouseEvent) {
@@ -75,7 +82,7 @@ export function DiscussionSearch({ discussions }: DiscussionSearchProps) {
 							data-testid={TEST_IDS.discussions.searchSuggestion}
 							data-entity-id={id}
 							onMouseDown={keepInputFocus}
-							onClick={listHandlers.close}
+							onClick={() => handleSelect(id)}
 						>
 							<SuggestionName tooltip={name}>
 								<HighlightMatch text={name} query={search} />

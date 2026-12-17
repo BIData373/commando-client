@@ -169,6 +169,8 @@ export function DiscussionTasksContent({
 const Root = styled.div`
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-height: 0;
   gap: 16px;
 `
 
@@ -177,5 +179,5 @@ const TableCard = styled.div`
   border: 0.5px solid var(--Background-color-bg-text-active);
   background: var(--background);
   box-shadow: var(--card-shadow-default);
-  overflow: hidden;
+  overflow: auto;
 `

@@ -32,6 +32,7 @@ interface DocumentGroupCopy {
 	description: string
 	emptyTitle: string
 	moveLabel: string
+	movedMessage: string
 }
 
 /** Keyed by `visibleToAssignees`: internal documents are hidden from assignees. */
@@ -44,12 +45,14 @@ export const DOCUMENT_GROUP_COPY: Record<
 		description: "זמינים למשתמשים עם הרשאה לסביבה בלבד.",
 		emptyTitle: "אין מסמכים פנימיים",
 		moveLabel: "העברה למסמכים להפצה",
+		movedMessage: "המסמך הועבר למסמכים להפצה",
 	},
 	distribution: {
 		title: "מסמכים להפצה",
 		description: "זמינים גם ל'אחראים' מקבלי ההנחיות",
 		emptyTitle: "אין מסמכים להפצה",
 		moveLabel: "העברה למסמכים פנימיים",
+		movedMessage: "המסמך הועבר למסמכים פנימיים",
 	},
 }
 

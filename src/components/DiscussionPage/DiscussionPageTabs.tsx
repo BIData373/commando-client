@@ -1,25 +1,29 @@
 import styled from "@emotion/styled"
 import { createLink } from "@tanstack/react-router"
+import { sum, values } from "lodash"
+import { useGetSource } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	DiscussionTab,
 	formatTabLabel,
 } from "src/functions/discussion-page-utils"
+import { useDiscussionDocuments } from "src/hooks/useDiscussionDocuments"
+import { useWorkspace } from "src/providers/WorkspaceProvider"
 
 interface DiscussionPageTabsProps {
-	urlName: string
-	discussionId: string
-	tasksCount: number
-	documentsCount: number
+	sourceId: number
 }
 
-export function DiscussionPageTabs({
-	urlName,
-	discussionId,
-	tasksCount,
-	documentsCount,
-}: DiscussionPageTabsProps) {
-	const params = { urlName, discussionId }
+export function DiscussionPageTabs({ sourceId }: DiscussionPageTabsProps) {
+	const {
+		workspace: { urlName },
+	} = useWorkspace()
+	const { data: tasksCount = 0 } = useGetSource(
+		{ id: sourceId },
+		{ query: { select: (source) => sum(values(source.taskCounts)) } },
+	)
+	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
+	const params = { urlName, discussionId: String(sourceId) }
 
 	return (
 		<TabsList>

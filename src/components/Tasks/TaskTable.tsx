@@ -74,7 +74,7 @@ interface TaskTableProps<TTask extends TaskRowDto> {
 	onArchive?: (tasks: TaskArchiveEntry[]) => void
 	onUnarchive?: (tasks: TaskArchiveEntry[]) => void
 	onChangeSuccess?(): void
-	/** Drops the table's own frame, for a table rendered inside another card. */
+	/** Drops the table's own frame and scroll, for a table rendered inside another card that scrolls. */
 	bare?: boolean
 	/** Replaces the default empty state; `null` renders no empty row at all. */
 	emptyState?: React.ReactNode
@@ -394,12 +394,12 @@ const TableWrapper = styled.div<{ $bare: boolean }>`
 		$bare ? "none" : "0.5px solid var(--Background-color-bg-text-active)"};
   background: var(--background);
   box-shadow: ${({ $bare }) => ($bare ? "none" : "var(--card-shadow-default)")};
-  overflow: hidden;
+  overflow: ${({ $bare }) => ($bare ? "visible" : "hidden")};
   --table-header-height: 48px;
   --table-row-height: 43px;
 
   [data-slot="table-container"] {
-    overflow: auto;
+    overflow: ${({ $bare }) => ($bare ? "visible" : "auto")};
     max-height: 100%;
     direction: ltr;
     overscroll-behavior: contain;

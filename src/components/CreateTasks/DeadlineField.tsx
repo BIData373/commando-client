@@ -1,12 +1,14 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
 import { Calendar as CalendarIcon, X as ClearIcon } from "lucide-react"
-import { useState } from "react"
+import { useRef } from "react"
 import { DeadlineType } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import { formatDate } from "src/functions/date-utils"
 import type { DatePickerValue } from "src/utils/date-utils"
 import DatePicker, { CalendarMode } from "../shared/DatePicker"
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import DatePopoverContent from "../shared/DatePopoverContent"
+import { Popover, PopoverTrigger } from "../ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -30,12 +32,13 @@ function DeadlineField({
 	isEditMode = false,
 	immediateDate = null,
 }: DeadlineFieldProps) {
-	const [isDateOpen, setIsDateOpen] = useState(false)
+	const [isDateOpen, dateHandlers] = useDisclosure(false)
+	const dateTriggerRef = useRef<HTMLButtonElement>(null)
 
 	function handleDateSelect(value: DatePickerValue | undefined) {
 		const date = value instanceof Date ? value : undefined
 		onDateChange(date ?? null)
-		setIsDateOpen(false)
+		dateHandlers.close()
 	}
 
 	function handleClearDate(e: React.MouseEvent) {
@@ -86,9 +89,10 @@ function DeadlineField({
 					<HintText>עד (אופציונלי)</HintText>
 				)}
 				{showDatePicker && (
-					<Popover open={isDateOpen} onOpenChange={setIsDateOpen}>
+					<Popover open={isDateOpen} onOpenChange={dateHandlers.set}>
 						<PopoverTrigger asChild>
 							<DatePickerButton
+								ref={dateTriggerRef}
 								data-testid={TEST_IDS.deadlineField.dateTrigger}
 							>
 								<DatePickerText $hasValue={!!dueDate}>
@@ -108,8 +112,8 @@ function DeadlineField({
 						</PopoverTrigger>
 						<DatePopoverContent
 							data-testid={TEST_IDS.deadlineField.datePopover}
-							align="start"
-							sideOffset={4}
+							triggerRef={dateTriggerRef}
+							onClose={dateHandlers.close}
 						>
 							<DatePicker
 								mode={CalendarMode.Single}
@@ -274,10 +278,4 @@ const DatePickerText = styled.span<{ $hasValue: boolean }>`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-`
-
-const DatePopoverContent = styled(PopoverContent)`
-  width: auto;
-  padding: 0;
-  z-index: var(--z-dropdown);
 `

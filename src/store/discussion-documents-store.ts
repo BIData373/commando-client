@@ -8,8 +8,12 @@ import {
 	updateSourceAttachment,
 } from "../api/source-attachment/source-attachment"
 import { toast } from "../components/Toast/toast-api"
-import { DOCUMENT_DELETED_MESSAGE } from "../functions/discussion-document-copy"
-import { UNDO_LABEL } from "../functions/toast-messages"
+import {
+	DOCUMENT_DELETED_MESSAGE,
+	DOCUMENT_GROUP_COPY,
+	getGroupKey,
+} from "../functions/discussion-document-copy"
+import { MOVE_DOCUMENT_FAILED, UNDO_LABEL } from "../functions/toast-messages"
 import { queryClient } from "../query-client"
 import { generateUuid } from "../utils/uuid-utils"
 
@@ -199,8 +203,12 @@ export async function moveDocument({
 			{ id },
 			{ visibleToAssignees: !visibleToAssignees },
 		)
+		toast.success(
+			DOCUMENT_GROUP_COPY[getGroupKey(visibleToAssignees)].movedMessage,
+		)
 	} catch {
 		setVisibility(sourceId, id, visibleToAssignees)
+		toast.failure(MOVE_DOCUMENT_FAILED)
 	} finally {
 		invalidateSourceQueries()
 	}

@@ -12,6 +12,7 @@ import type {
 import { AssigneeGroupAvatars } from "../settings/AssigneeGroups/AssigneeGroupAvatars"
 import { AssigneeAvatar } from "../shared/AssigneeAvatar"
 import AssigneePicker from "../shared/AssigneePicker"
+import { PopoverTrigger } from "../ui/popover"
 
 const ASSIGNEE_AVATAR_SIZE = 29
 
@@ -84,7 +85,11 @@ function AssigneeTableCell({ row, meta }: AssigneeTableCellProps) {
 				showGroupAvatars={false}
 				trigger={({ search, onSearchChange, open }) => (
 					<CompactTriggerButton>
-						<CompactChevron size={16} />
+						<PopoverTrigger asChild>
+							<ChevronButton type="button">
+								<CompactChevron size={16} />
+							</ChevronButton>
+						</PopoverTrigger>
 
 						{open || assigneeIds.length === 0 ? (
 							<CompactSearchInput
@@ -153,6 +158,16 @@ const CompactTriggerButton = styled.div`
   padding-inline: 12px;
   border: none;
   outline: none;
+  background: transparent;
+  cursor: pointer;
+`
+
+const ChevronButton = styled.button`
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
   background: transparent;
   cursor: pointer;
 `

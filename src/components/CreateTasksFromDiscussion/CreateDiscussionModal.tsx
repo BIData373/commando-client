@@ -2,6 +2,7 @@ import styled from "@emotion/styled"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
+import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
@@ -23,6 +24,7 @@ import {
 	useGetSource,
 	useUpdateSource,
 } from "../../api/source/source"
+import { useCreateSourceAttachment } from "../../api/source-attachment/source-attachment"
 import {
 	getListPersonalTaskRowsQueryKey,
 	getListTaskRowsQueryKey,
@@ -30,7 +32,6 @@ import {
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
 import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
-import { useReplaceSourceAttachment } from "../../hooks/useReplaceSourceAttachment"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
 import { invalidateQueries } from "../../query-client"
 import { ModalContent } from "../shared/ModalContent"
@@ -99,7 +100,9 @@ function CreateDiscussionModal({
 		useExtractSource({
 			mutation: { meta: { toast: { error: true } } },
 		})
-	const { replaceAttachment } = useReplaceSourceAttachment()
+	const { mutateAsync: createSourceAttachment } = useCreateSourceAttachment({
+		mutation: { meta: { toast: { error: true } } },
+	})
 	const { mutate: deleteTask } = useDeleteTask({
 		mutation: { meta: { toast: { error: true } } },
 	})
@@ -132,7 +135,9 @@ function CreateDiscussionModal({
 		},
 	})
 
-	const values = useSelector(form.store, (state) => state.values)
+	const { values, isSubmitting } = useSelector(form.store, (state) =>
+		pick(state, ["values", "isSubmitting"]),
+	)
 
 	const existingSourceId = sourceId ?? linkedSource?.id
 
@@ -161,13 +166,9 @@ function CreateDiscussionModal({
 	const alreadyExtracted =
 		!(values.attachment instanceof File) &&
 		source?.attachments[0]?.extractionStatus != null
+	const isContinueDisabled = isDiscussionIncomplete || isSubmitting
 	const isAiExtractDisabled =
-		isDiscussionIncomplete ||
-		!hasAttachment ||
-		alreadyExtracted ||
-		isCreateSource ||
-		isUpdateSource ||
-		isExtractingSource
+		isContinueDisabled || !hasAttachment || alreadyExtracted
 
 	// ─── Handlers ─────────────────────────────────────────────────────────────
 
@@ -246,15 +247,14 @@ function CreateDiscussionModal({
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
 		const { name, date, tags, attachment } = values
-		// TODO(multi-attachments): replaces and extracts only the first attachment
-		const existingAttachment = source?.attachments[0]
-
 		await updateSource({ pathParams: { id }, data: { name, date, tags } })
 
 		const extractionAttachment =
 			attachment instanceof File
-				? await replaceAttachment(id, attachment, existingAttachment)
-				: existingAttachment
+				? await createSourceAttachment({
+						data: { sourceId: id, attachment, visibleToAssignees: true },
+					})
+				: source?.attachments[0]
 
 		if (aiExtraction && extractionAttachment) {
 			await extractSource({
@@ -262,7 +262,10 @@ function CreateDiscussionModal({
 			})
 		}
 
-		invalidateQueries([getGetSourceQueryKey({ id })])
+		invalidateQueries([
+			getGetSourceQueryKey({ id }),
+			getListSourcesQueryKey({ workspaceId }),
+		])
 
 		return id
 	}
@@ -441,7 +444,7 @@ function CreateDiscussionModal({
 							<ContinueButton
 								data-testid={TEST_IDS.discussion.continue}
 								onClick={handleContinue}
-								disabled={isDiscussionIncomplete}
+								disabled={isContinueDisabled}
 							>
 								המשך
 							</ContinueButton>

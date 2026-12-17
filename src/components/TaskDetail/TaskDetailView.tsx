@@ -13,7 +13,6 @@ interface TaskDetailViewProps<
 	showWorkspace?: boolean
 	closeTo: NavigateOptions<RegisteredRouter, string, TCloseTo>
 	editTo?: NavigateOptions<RegisteredRouter, string, TEditTo>
-	isArchived?: boolean
 	isPersonal?: boolean
 }
 
@@ -25,7 +24,6 @@ function TaskDetailView<
 	showWorkspace,
 	closeTo,
 	editTo,
-	isArchived = false,
 	isPersonal = false,
 }: TaskDetailViewProps<TCloseTo, TEditTo>) {
 	const navigate = useNavigate()
@@ -43,7 +41,6 @@ function TaskDetailView<
 			showWorkspace={showWorkspace}
 			onClose={() => navigate(closeTo)}
 			onEdit={editTo ? () => navigate(editTo) : undefined}
-			isArchived={isArchived}
 			isPersonal={isPersonal}
 		/>
 	)
