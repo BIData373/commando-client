@@ -3,7 +3,9 @@ import { useElementSize, useMergedRef } from "@mantine/hooks"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import { useRef } from "react"
 import { TEST_IDS } from "src/consts/test-ids"
-import { DiscussionsCardsRow } from "./DiscussionsCardsRow"
+import { DiscussionGroupHeader } from "./DiscussionGroupHeader"
+import { DiscussionsCardsLine } from "./DiscussionsCardsLine"
+import type { DiscussionRow } from "./discussion-rows"
 import { buildDiscussionRows, getColumnCount } from "./discussion-rows"
 import type { DiscussionGroup, DiscussionGroupKey } from "./group-discussions"
 
@@ -52,6 +54,22 @@ export function DiscussionsCardsView({
 	const paddingBottom =
 		virtualizer.getTotalSize() - (virtualItems.at(-1)?.end ?? 0)
 
+	function renderRow(row: DiscussionRow) {
+		if (row.type === "cards") {
+			return <DiscussionsCardsLine discussions={row.discussions} />
+		}
+
+		return (
+			<DiscussionGroupHeader
+				groupKey={row.group.key}
+				title={row.group.title ?? ""}
+				count={row.group.discussions.length}
+				collapsed={row.collapsed}
+				onToggle={onToggleGroup}
+			/>
+		)
+	}
+
 	return (
 		<ScrollArea
 			ref={mergedRef}
@@ -66,10 +84,7 @@ export function DiscussionsCardsView({
 					ref={virtualizer.measureElement}
 					$gapAfter={rows[index].gapAfter}
 				>
-					<DiscussionsCardsRow
-						row={rows[index]}
-						onToggleGroup={onToggleGroup}
-					/>
+					{renderRow(rows[index])}
 				</RowSlot>
 			))}
 			<Spacer $height={paddingBottom} />
