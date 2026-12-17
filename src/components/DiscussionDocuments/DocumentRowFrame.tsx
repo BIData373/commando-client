@@ -6,6 +6,7 @@ import type {
 	SyntheticEvent,
 } from "react"
 import { TEST_IDS } from "../../consts/test-ids"
+import EllipsisTooltip from "../shared/EllipsisTooltip"
 import { DocumentTypeIcon } from "./DocumentTypeIcon"
 
 interface DocumentRowFrameProps
@@ -47,8 +48,8 @@ export function DocumentRowFrame({
 		>
 			<DocumentTypeIcon fileName={fileName} />
 			<Content>
-				<NameLine>
-					<Name data-testid={TEST_IDS.discussionDocuments.rowName} dir="auto">
+				<NameLine data-testid={TEST_IDS.discussionDocuments.rowName}>
+					<Name tooltip={fileName} dir="auto">
 						{fileName}
 					</Name>
 				</NameLine>
@@ -95,13 +96,7 @@ const NameLine = styled.div`
   text-align: start;
 `
 
-const Name = styled.span`
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: top;
+const Name = styled(EllipsisTooltip)`
   font-size: var(--fs-base);
   font-weight: 500;
   line-height: 24px;
