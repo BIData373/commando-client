@@ -3,6 +3,7 @@ import { ChevronDown, Tag, X } from "lucide-react"
 import { useRef, useState } from "react"
 import { useListTags } from "src/api/tag/tag"
 import { TEST_IDS } from "src/consts/test-ids"
+import { useCloseOnScroll } from "src/hooks/useCloseOnScroll"
 import HighlightMatch from "../shared/HighlightMatch"
 import { Popover, PopoverAnchor, PopoverContent } from "../ui/popover"
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
@@ -44,6 +45,7 @@ function TagFieldInput({
 	const [tagQuery, setTagQuery] = useState("")
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 	const inputRef = useRef<HTMLInputElement>(null)
+	const inputBoxRef = useRef<HTMLDivElement>(null)
 
 	const { data: availableTags = [] } = useListTags({ workspaceId })
 
@@ -55,6 +57,12 @@ function TagFieldInput({
 		tagQuery.trim() !== "" &&
 		!availableTags.some(({ name }) => name === tagQuery.trim())
 	const showDropdown = isDropdownOpen && (filteredTags.length > 0 || isNewTag)
+
+	function closeDropdown() {
+		setIsDropdownOpen(false)
+	}
+
+	useCloseOnScroll(inputBoxRef, showDropdown, closeDropdown)
 
 	function handleSelect(tag: string) {
 		onTagSelect(tag)
@@ -125,6 +133,7 @@ function TagFieldInput({
 					<TooltipTrigger asChild>
 						<PopoverAnchor asChild>
 							<TagInputBox
+								ref={inputBoxRef}
 								$flush={isFlush}
 								$large={isLarge && tags.length > 0}
 								$disabled={disabled}
