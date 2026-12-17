@@ -15,7 +15,6 @@ function PersonalArchiveTaskDetail() {
 			task={task}
 			showWorkspace={true}
 			closeTo={{ to: "/personal/archive" }}
-			isArchived={true}
 			isPersonal
 		/>
 	)

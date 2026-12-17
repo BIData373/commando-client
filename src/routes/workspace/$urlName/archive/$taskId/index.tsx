@@ -21,7 +21,6 @@ function WorkspaceArchiveTaskDetail() {
 				to: "/workspace/$urlName/archive",
 				params: { urlName },
 			}}
-			isArchived={true}
 		/>
 	)
 }

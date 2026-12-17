@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import type { Query } from "@tanstack/react-query"
 import { useNavigate, useRouter } from "@tanstack/react-router"
 import { concat, uniqBy } from "lodash"
 import { useEffect, useRef, useState } from "react"
@@ -50,7 +51,6 @@ interface TaskDetailPanelProps {
 	onClose: () => void
 	onEdit?: () => void
 	showWorkspace?: boolean
-	isArchived?: boolean
 	isPersonal?: boolean
 }
 
@@ -79,7 +79,6 @@ function TaskDetailPanel({
 	showWorkspace = false,
 	onClose,
 	onEdit,
-	isArchived = false,
 	isPersonal = false,
 }: TaskDetailPanelProps) {
 	const navigate = useNavigate()
@@ -114,9 +113,16 @@ function TaskDetailPanel({
 	const { data: history } = useListTaskHistory({ taskId: id })
 
 	const currentUser = useCurrentUser()
-	const myAssigneeId = assigneeStatuses.find(({ assignee }) =>
+	const myAssigneeStatus = assigneeStatuses.find(({ assignee }) =>
 		assignee.users.some(({ user: { upn } }) => upn === currentUser.upn),
-	)?.assignee.id
+	)
+	const myAssigneeId = myAssigneeStatus?.assignee.id
+
+	const isArchived = isPersonal
+		? !!myAssigneeStatus?.personalArchivedAt
+		: !!(assigneeStatuses.length > 0
+				? assigneeStatuses[0].workspaceArchivedAt
+				: workspaceArchivedAt)
 
 	const taskRowKeys = [
 		getListTaskRowsQueryKey({ workspaceId }),
@@ -195,13 +201,21 @@ function TaskDetailPanel({
 						: row,
 				)
 
+			const skipInvalidated = (query: Query) => !query.state.isInvalidated
+
 			const workspaceKey = getListTaskRowsQueryKey(
 				...(workspaceId ? [{ workspaceId }] : []),
 			)
-			queryClient.setQueriesData({ queryKey: workspaceKey }, update)
+			queryClient.setQueriesData(
+				{ queryKey: workspaceKey, predicate: skipInvalidated },
+				update,
+			)
 
 			queryClient.setQueriesData(
-				{ queryKey: getListPersonalTaskRowsQueryKey() },
+				{
+					queryKey: getListPersonalTaskRowsQueryKey(),
+					predicate: skipInvalidated,
+				},
 				update,
 			)
 			markTaskViewed()
