@@ -252,7 +252,9 @@ function CreateDiscussionModal({
 
 		const extractionAttachment =
 			attachment instanceof File
-				? await createSourceAttachment({ data: { sourceId: id, attachment } })
+				? await createSourceAttachment({
+						data: { sourceId: id, attachment, visibleToAssignees: true },
+					})
 				: source?.attachments[0]
 
 		if (aiExtraction && extractionAttachment) {
