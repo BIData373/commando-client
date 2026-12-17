@@ -261,7 +261,10 @@ function CreateDiscussionModal({
 			})
 		}
 
-		invalidateQueries([getGetSourceQueryKey({ id })])
+		invalidateQueries([
+			getGetSourceQueryKey({ id }),
+			getListSourcesQueryKey({ workspaceId }),
+		])
 
 		return id
 	}
