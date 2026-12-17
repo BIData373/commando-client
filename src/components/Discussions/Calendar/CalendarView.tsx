@@ -14,8 +14,14 @@ export function CalendarView() {
 	} = useWorkspace()
 	const { data: discussions = [] } = useListSources({ workspaceId })
 
-	const { date, range = CalendarRange.MONTH } = useSearch({
+	// Selected separately so changing the search query doesn't re-render the calendar
+	const date = useSearch({
 		from: "/workspace/$urlName/discussions/_list",
+		select: (search) => search.date,
+	})
+	const range = useSearch({
+		from: "/workspace/$urlName/discussions/_list",
+		select: (search) => search.range ?? CalendarRange.MONTH,
 	})
 	const navigate = useNavigate({ from: "/workspace/$urlName/discussions/" })
 	// Day precision keeps the anchor stable between renders
@@ -30,6 +36,7 @@ export function CalendarView() {
 				range: nextRange,
 			}),
 			replace: true,
+			viewTransition: false,
 		})
 	}
 
