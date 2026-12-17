@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import type { AnyFieldApi } from "@tanstack/form-core"
+import { orderBy } from "lodash"
 import { Calendar as CalendarIcon, ChevronDown, Paperclip } from "lucide-react"
 import { useRef, useState } from "react"
 import type { SourceDto } from "src/api/model"
@@ -72,7 +73,10 @@ export default function SourceField({
 	const sourceInputRef = useRef<HTMLDivElement>(null)
 	const isSourceLinked = linkedSource !== null
 
-	const { data: sources = [] } = useListSources({ workspaceId })
+	const { data: sources = [] } = useListSources(
+		{ workspaceId },
+		{ query: { select: (data) => orderBy(data, "date", "desc") } },
+	)
 
 	function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
 		const value = e.target.value
