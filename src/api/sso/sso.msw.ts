@@ -5,24 +5,41 @@
  * The Vector API
  * OpenAPI spec version: 1.0
  */
-
+import { faker } from "@faker-js/faker"
 import type { HttpResponseResolver, RequestHandlerOptions } from "msw"
 import { HttpResponse, http } from "msw"
 
+import type { SsoParamsDto } from "../model"
+
+export const getGetSsoParamsResponseMock = (
+	overrideResponse: Partial<Extract<SsoParamsDto, object>> = {},
+): SsoParamsDto => ({
+	site: faker.string.alpha({ length: { min: 10, max: 20 } }),
+	client_id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+	redirect_uri: faker.string.alpha({ length: { min: 10, max: 20 } }),
+	response_type: faker.helpers.arrayElement(["code"] as const),
+	...overrideResponse,
+})
+
 export const getGetSsoParamsMockHandler = (
 	overrideResponse?:
-		| void
-		| ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
+		| SsoParamsDto
+		| ((
+				info: Parameters<HttpResponseResolver>[0],
+		  ) => Promise<SsoParamsDto> | SsoParamsDto),
 	options?: RequestHandlerOptions,
 ) => {
 	return http.get(
 		"*/sso/params",
 		async (info: Parameters<HttpResponseResolver>[0]) => {
-			if (typeof overrideResponse === "function") {
-				await overrideResponse(info)
-			}
-
-			return new HttpResponse(null, { status: 200 })
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === "function"
+						? await overrideResponse(info)
+						: overrideResponse
+					: getGetSsoParamsResponseMock(),
+				{ status: 200 },
+			)
 		},
 		options,
 	)

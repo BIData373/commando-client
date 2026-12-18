@@ -19,7 +19,9 @@ import type {
 } from "@tanstack/react-query"
 import { useQuery } from "@tanstack/react-query"
 import type { ErrorType } from "../../axios"
+
 import { sendRequest } from "../../axios"
+import type { SsoParamsDto } from "../model"
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
@@ -45,7 +47,7 @@ export const getSsoParams = (
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
-	return sendRequest<void>(
+	return sendRequest<SsoParamsDto>(
 		{ url: `/sso/params`, method: "GET", signal },
 		options,
 	)
