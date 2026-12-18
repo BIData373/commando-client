@@ -21,32 +21,98 @@ router.tsx       ← TanStack router object
 
 # Route Tree (`src/routes/`)
 ```
-__root.tsx
-index.tsx                                     /
-new-workspace.tsx                             /new-workspace  (modal over /)
-personal.tsx                                  /personal
-workspace/
-  $urlName.tsx                                /workspace/:urlName  (layout → Outlet)
-  $urlName/
-    index.tsx                                 /workspace/:urlName/  → redirect to tasks
-    dashboard.tsx                             /workspace/:urlName/dashboard
-    tasks.tsx                                 /workspace/:urlName/tasks  (layout: renders list + Outlet for modals)
-    tasks/
-      index.tsx                               /workspace/:urlName/tasks/  (search: view: TABLE|CARDS)
-      new.tsx                                 /workspace/:urlName/tasks/new  (modal overlay; search: view, mode: 'single'|'discussion')
-      $taskId.tsx                             /workspace/:urlName/tasks/:taskId  (modal overlay)
-    settings.tsx                              /workspace/:urlName/settings  (layout → Outlet)
-    settings/
-      index.tsx                               /workspace/:urlName/settings/  → redirect to general
-      general.tsx                             /workspace/:urlName/settings/general
-      assignees.tsx                           /workspace/:urlName/settings/assignees  (layout: renders list + Outlet for modals)
-      assignees/
-        new.tsx                               /workspace/:urlName/settings/assignees/new  (modal overlay)
-        $assigneeId.tsx                       /workspace/:urlName/settings/assignees/:assigneeId  (Outlet passthrough)
-        $assigneeId/
-          index.tsx                           /workspace/:urlName/settings/assignees/:assigneeId/  (modal overlay)
-      permissions.tsx                         /workspace/:urlName/settings/permissions
+`[M]` = `staticData: { requiredPermission: MANAGER }` (see Route Permissions).
+
 ```
+__root.tsx
+_home.tsx                                     pathless layout → Outlet
+_home/
+  index.tsx                                   /
+  new-workspace.tsx                           /new-workspace  (modal over /)
+  no-permissions.tsx                          /no-permissions  (modal; search: workspaceId)
+onboarding.tsx                                /onboarding  (modal + Outlet; search: step)
+documents/
+  $documentId.tsx                             /documents/:documentId  (file preview tab)
+personal.tsx                                  /personal  (layout → Outlet)
+personal/
+  index.tsx                                   → redirect to /personal/tasks
+  tasks.tsx                                   /personal/tasks  (layout: list + Outlet for modals)
+  tasks/
+    index.tsx
+    $taskId.tsx                               Outlet passthrough
+    $taskId/
+      index.tsx                               task detail (modal)
+      edit.tsx                                task edit (modal)
+  archive.tsx                                 /personal/archive  (list + Outlet)
+  archive/$taskId.tsx, $taskId/index.tsx      archived task detail (modal)
+  task/$taskId/index.tsx, edit.tsx            legacy URLs → redirect to /personal/tasks/... (TODO remove)
+workspace/
+  $urlName/
+    route.tsx                                 /workspace/:urlName  (layout; single AuthorizationWrapper for all children)
+    index.tsx                                 → redirect to dashboard
+    dashboard.tsx                             /workspace/:urlName/dashboard  (layout: list + Outlet)
+    dashboard/
+      new.tsx                                 [M] new task (modal)
+      $taskId.tsx                             Outlet passthrough
+      $taskId/
+        index.tsx                             task detail (modal)
+        edit.tsx                              [M] task edit (modal)
+    tasks.tsx                                 /workspace/:urlName/tasks  (layout: list + Outlet; search: quick/status/deadline/assignee filters)
+    tasks/
+      index.tsx
+      new.tsx                                 [M] new task (modal; search: mode, sourceId)
+      $taskId.tsx                             Outlet passthrough
+      $taskId/
+        index.tsx                             task detail (modal)
+        edit.tsx                              [M] task edit (modal)
+    archive.tsx                               /workspace/:urlName/archive  (list + Outlet)
+    archive/$taskId.tsx, $taskId/index.tsx    archived task detail (modal)
+    discussions/
+      _list.tsx                               /workspace/:urlName/discussions  (pathless layout: list + Outlet; search: date, range, search)
+      _list/
+        index.tsx                             renders nothing
+        new.tsx                               [M] new discussion (modal)
+      $discussionId.tsx                       /workspace/:urlName/discussions/:discussionId  (layout)
+      $discussionId/
+        index.tsx                             → redirect to tasks
+        tasks.tsx                             discussion tasks tab
+        tasks/
+          edit.tsx                            [M] edit discussion details (modal)
+          $taskId.tsx                         Outlet passthrough
+          $taskId/
+            index.tsx                         task detail (modal)
+            edit.tsx                          [M] task edit (modal)
+        documents.tsx                         discussion documents tab (+ Outlet)
+        documents/
+          edit.tsx                            [M] edit discussion details (modal)
+    settings.tsx                              [M] /workspace/:urlName/settings  (layout → Outlet)
+    settings/
+      index.tsx                               → redirect to general
+      general.tsx
+      permissions.tsx
+      assignees.tsx                           layout: list + Outlet for modals
+      assignees/
+        new.tsx                               (modal)
+        help.tsx                              assignees info (modal)
+        $assigneeId.tsx                       Outlet passthrough
+        $assigneeId/
+          index.tsx                           edit assignee (modal)
+```
+
+## Route Permissions
+
+Declare a route's minimum permission in `staticData`. Never wrap a route component in `AuthorizationWrapper`:
+
+```tsx
+export const Route = createFileRoute('/workspace/$urlName/tasks/new')({
+  staticData: { requiredPermission: PermissionType.MANAGER },
+  component: NewTask,
+})
+```
+
+- Omitted → VIEWER. The type is declared on `StaticDataRouteOption` in `src/router.tsx`.
+- `workspace/$urlName/route.tsx` reads every matched route via `useMatches` and runs one `AuthorizationWrapper`. If any match requires MANAGER, the whole page does.
+- A flag on a layout covers its children (`settings.tsx` covers all of `settings/*`). A create/edit modal route under a VIEWER list must set the flag itself.
 
 # Coding Rules
 
