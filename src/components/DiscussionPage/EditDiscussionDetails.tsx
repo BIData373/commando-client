@@ -1,8 +1,5 @@
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { PermissionType } from "src/api/model"
 import { DiscussionTab } from "src/functions/discussion-page-utils"
-import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
 import { DiscussionDetailsModal } from "../Discussions/DiscussionDetailsModal"
 
 interface EditDiscussionDetailsProps {
@@ -14,7 +11,6 @@ export function EditDiscussionDetails({ tab }: EditDiscussionDetailsProps) {
 	const { urlName, discussionId } = useParams({
 		from: "/workspace/$urlName/discussions/$discussionId",
 	})
-	const { workspace } = useWorkspace()
 	const navigate = useNavigate()
 
 	function handleClose() {
@@ -28,14 +24,9 @@ export function EditDiscussionDetails({ tab }: EditDiscussionDetailsProps) {
 	}
 
 	return (
-		<AuthorizationWrapper
-			type={PermissionType.MANAGER}
-			workspaceId={workspace.id}
-		>
-			<DiscussionDetailsModal
-				sourceId={Number(discussionId)}
-				onClose={handleClose}
-			/>
-		</AuthorizationWrapper>
+		<DiscussionDetailsModal
+			sourceId={Number(discussionId)}
+			onClose={handleClose}
+		/>
 	)
 }

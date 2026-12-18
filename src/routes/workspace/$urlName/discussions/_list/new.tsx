@@ -1,19 +1,17 @@
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
 import { useOpenDiscussion } from "src/hooks/useOpenDiscussion"
-import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { AuthorizationWrapper } from "src/wrappers/AuthorizationWrapper"
 import { DiscussionDetailsModal } from "../../../../../components/Discussions/DiscussionDetailsModal"
 
 export const Route = createFileRoute(
 	"/workspace/$urlName/discussions/_list/new",
 )({
 	component: NewDiscussion,
+	staticData: { requiredPermission: PermissionType.MANAGER },
 })
 
 function NewDiscussion() {
 	const { urlName } = Route.useParams()
-	const { workspace } = useWorkspace()
 	const navigate = useNavigate()
 	const router = useRouter()
 	const { openDiscussion } = useOpenDiscussion()
@@ -37,11 +35,6 @@ function NewDiscussion() {
 	}
 
 	return (
-		<AuthorizationWrapper
-			type={PermissionType.MANAGER}
-			workspaceId={workspace.id}
-		>
-			<DiscussionDetailsModal onClose={handleClose} onCreated={handleCreated} />
-		</AuthorizationWrapper>
+		<DiscussionDetailsModal onClose={handleClose} onCreated={handleCreated} />
 	)
 }
