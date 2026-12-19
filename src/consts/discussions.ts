@@ -10,3 +10,6 @@ export const DEFAULT_DISCUSSIONS_VIEW: UserViewDiscussionsDto = {
 	collapsedGroups: [],
 	view: DiscussionsView.CARDS,
 }
+
+export const DISCUSSION_CARD_WIDTH = 326
+export const DISCUSSION_CARD_GAP = 20

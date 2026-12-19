@@ -3,6 +3,7 @@ import { map, sum } from "lodash"
 import { Paperclip } from "lucide-react"
 import type { KeyboardEvent } from "react"
 import type { SourceWithTaskCountsDto } from "src/api/model"
+import { DISCUSSION_CARD_WIDTH } from "src/consts/discussions"
 import { TEST_IDS } from "src/consts/test-ids"
 import { formatFilesCount, getFilesCount } from "src/functions/source-utils"
 import { mapTasksCounts } from "src/functions/status-counts"
@@ -75,7 +76,7 @@ const Card = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: 326px;
+  width: ${DISCUSSION_CARD_WIDTH}px;
   padding: 8px 16px;
   border: 1px solid var(--card-border);
   border-radius: 8px;

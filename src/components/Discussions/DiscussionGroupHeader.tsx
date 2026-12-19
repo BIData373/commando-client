@@ -8,7 +8,7 @@ interface DiscussionGroupHeaderProps {
 	title: string
 	count: number
 	collapsed: boolean
-	onToggle(): void
+	onToggle(key: DiscussionGroupKey): void
 }
 
 export function DiscussionGroupHeader({
@@ -18,6 +18,10 @@ export function DiscussionGroupHeader({
 	collapsed,
 	onToggle,
 }: DiscussionGroupHeaderProps) {
+	function handleClick() {
+		onToggle(groupKey)
+	}
+
 	return (
 		<Header
 			type="button"
@@ -25,7 +29,7 @@ export function DiscussionGroupHeader({
 			data-entity-id={groupKey}
 			data-collapsed={collapsed}
 			aria-expanded={!collapsed}
-			onClick={onToggle}
+			onClick={handleClick}
 		>
 			<Chevron size={16} $collapsed={collapsed} />
 			<Title>{title}</Title>
