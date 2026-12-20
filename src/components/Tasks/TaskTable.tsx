@@ -386,7 +386,7 @@ export { TaskTable }
 const TableWrapper = styled.div<{ $bare: boolean }>`
   min-width: 0;
   width: 100%;
-  max-height: 100%;
+  max-height: ${({ $bare }) => ($bare ? "none" : "100%")};
   box-sizing: border-box;
   direction: ltr;
   border-radius: ${({ $bare }) => ($bare ? "0" : "8px")};
@@ -400,7 +400,7 @@ const TableWrapper = styled.div<{ $bare: boolean }>`
 
   [data-slot="table-container"] {
     overflow: ${({ $bare }) => ($bare ? "visible" : "auto")};
-    max-height: 100%;
+    max-height: ${({ $bare }) => ($bare ? "none" : "100%")};
     direction: ltr;
     overscroll-behavior: contain;
   }
