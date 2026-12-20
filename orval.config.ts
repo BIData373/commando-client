@@ -1,9 +1,8 @@
-import { config } from 'dotenv';
+import 'dotenv/config'
 import { defineConfig } from 'orval';
+import { API_BASE_URL, API_PREFIX } from './src/utils/env-utils';
 
-config()
-
-const API_URL = process.env.VITE_API_BASE_URL ?? 'http://localhost:3000'
+const openApiUrl = new URL(`${API_PREFIX}/open-api/json`, API_BASE_URL).toString()
 
 // FIX Add pikud initial mock data
 export default defineConfig({
@@ -55,7 +54,7 @@ export default defineConfig({
       },
     },
     input: {
-      target: `${API_URL}/open-api/json`
+      target: openApiUrl
     }
   }
 });
