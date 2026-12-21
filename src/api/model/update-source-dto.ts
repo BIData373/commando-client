@@ -13,6 +13,5 @@ export interface UpdateSourceDto {
 	/** @nullable */
 	date?: Date | null
 	tags?: string[]
-	draft?: boolean
 	tasks?: CreateSourceTaskDto[]
 }

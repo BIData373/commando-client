@@ -41,6 +41,9 @@ export function BulkActionsBar({
 }: BulkActionsBarProps) {
 	const [popoverOpen, setPopoverOpen] = useState(false)
 
+	const hasArchive = !!(onArchive || onUnarchive)
+	const hasStatus = !onUnarchive && !!statuses
+
 	function handleDeleteClick() {
 		if (!deleteDisabled) setPopoverOpen(true)
 	}
@@ -67,7 +70,7 @@ export function BulkActionsBar({
 								</GhostButton>
 							}
 						/>
-						<BarDivider />
+						{(hasArchive || hasStatus) && <BarDivider />}
 					</>
 				)}
 				{
@@ -92,9 +95,9 @@ export function BulkActionsBar({
 						)}
 					</>
 				}
-				{!onUnarchive && statuses && (
+				{hasStatus && (
 					<>
-						<BarDivider />
+						{(onDelete || hasArchive) && <BarDivider />}
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild disabled={statusDisabled}>
 								<GhostButton

@@ -7,6 +7,7 @@ import { Check, Paperclip, Sparkles } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
+import { LEAVE_WITHOUT_SAVING } from "src/functions/discussion-page-utils"
 import { count, createTaskMessage } from "src/functions/toast-messages"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { AI_ENABLED } from "src/utils/env-utils"
@@ -31,9 +32,10 @@ import {
 	useDeleteTask,
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
-import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
+import { useSourceDrafts } from "../../hooks/useSourceDrafts"
 import { invalidateQueries } from "../../query-client"
+import { ConfirmPopover } from "../shared/ConfirmPopover"
 import { ModalContent } from "../shared/ModalContent"
 import { Dialog } from "../ui/dialog"
 import {
@@ -42,8 +44,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "../ui/tooltip"
-import CreateTasksTable from "./CreateTasksTable"
 import DiscussionForm from "./DiscussionForm"
+import ExtractionTasksTable from "./ExtractionTasksTable"
 import type { NewTaskRow } from "./TasksColumns"
 import { TasksTableBackButton } from "./TasksTableFooter"
 
@@ -58,6 +60,8 @@ interface CreateDiscussionModalProps {
 	onClose: () => void
 	sourceId?: number
 }
+
+type LeaveTarget = "back" | "close"
 
 interface DiscussionSubmitMeta {
 	aiExtraction: boolean
@@ -109,10 +113,12 @@ function CreateDiscussionModal({
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
-	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(
-		workspaceId,
-		onClose,
-	)
+	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
+	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
+
+	const [pendingLeave, setPendingLeave] = useState<LeaveTarget>()
+	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
+	const [filledCount, setFilledCount] = useState(0)
 
 	const [step, setStep] = useState<Steps>(
 		sourceId ? Steps.Tasks : Steps.Discussion,
@@ -211,8 +217,39 @@ function CreateDiscussionModal({
 		form.setFieldValue("attachment", file)
 	}
 
+	// Drops the extraction's drafts, and its document when it was uploaded for it.
+	// Confirming the popover calls it with no target, so it goes where was asked.
+	async function leave(target = pendingLeave) {
+		setPendingLeave(undefined)
+		setExtractionAttachmentId(undefined)
+
+		if (
+			extractionAttachmentId !== undefined &&
+			existingSourceId !== undefined
+		) {
+			const isUploaded = values.attachment instanceof File
+			await discardDrafts(existingSourceId, extractionAttachmentId, isUploaded)
+		}
+
+		if (target === "back") {
+			setFilledCount(0)
+			setStep(Steps.Discussion)
+		} else {
+			onClose()
+		}
+	}
+
+	// Nothing to lose with an empty table, so no question is asked
+	function requestLeave(target: LeaveTarget) {
+		if (filledCount === 0) {
+			leave(target)
+		} else {
+			setPendingLeave(target)
+		}
+	}
+
 	function handleOpenChange(open: boolean) {
-		if (!open) onClose()
+		if (!open) requestLeave("close")
 	}
 
 	function handleContinue() {
@@ -223,10 +260,6 @@ function CreateDiscussionModal({
 		form.handleSubmit({ aiExtraction: true })
 	}
 
-	function handleBack() {
-		setStep(Steps.Discussion)
-	}
-
 	async function createAndAdvance(aiExtraction: boolean) {
 		if (!aiExtraction && existingSourceId === undefined) {
 			setStep(Steps.Tasks)
@@ -234,15 +267,26 @@ function CreateDiscussionModal({
 		}
 
 		try {
-			const id =
+			const { id, attachmentId } =
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
-					: (await createSource({ data: { ...values, aiExtraction } })).id
+					: await createNewSource(aiExtraction)
+
+			setExtractionAttachmentId(attachmentId)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
 			console.error("createSource failed:", error)
 		}
+	}
+
+	async function createNewSource(aiExtraction: boolean) {
+		const { id, attachments } = await createSource({
+			data: { ...values, aiExtraction },
+		})
+
+		// The server extracts the first (and only) document of a new discussion
+		return { id, attachmentId: aiExtraction ? attachments[0]?.id : undefined }
 	}
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
@@ -256,10 +300,10 @@ function CreateDiscussionModal({
 					})
 				: source?.attachments[0]
 
-		if (aiExtraction && extractionAttachment) {
-			await extractSource({
-				pathParams: { id, attachmentId: extractionAttachment.id },
-			})
+		const attachmentId = aiExtraction ? extractionAttachment?.id : undefined
+
+		if (attachmentId !== undefined) {
+			await extractSource({ pathParams: { id, attachmentId } })
 		}
 
 		invalidateQueries([
@@ -267,7 +311,7 @@ function CreateDiscussionModal({
 			getListSourcesQueryKey({ workspaceId }),
 		])
 
-		return id
+		return { id, attachmentId }
 	}
 
 	function resolveCreationType(
@@ -328,6 +372,11 @@ function CreateDiscussionModal({
 					workspaceId,
 					sourceId: existingSourceId,
 					groupKey: String(id),
+					...(extractionAttachmentId !== undefined &&
+						taskId === undefined && {
+							draft: true,
+							sourceAttachmentId: extractionAttachmentId,
+						}),
 					creationType: resolveCreationType(taskId, touched),
 					assignees: assigneeIds.map((assigneeId) => ({
 						id: assigneeId,
@@ -336,14 +385,20 @@ function CreateDiscussionModal({
 				}),
 			)
 
-			await saveTasks(inputs)
+			const taskIds = await saveTasks(inputs)
+			if (!taskIds) {
+				return
+			}
 
-			await updateSource({
-				pathParams: { id: existingSourceId },
-				data: { draft: false },
-			})
+			if (extractionAttachmentId !== undefined) {
+				const isPublished = await publishDrafts(existingSourceId, taskIds)
+				if (!isPublished) {
+					return
+				}
+			}
 
 			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])
+			onClose()
 		}
 	}
 
@@ -360,14 +415,37 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
-	const extractionAttachment = source && findExtractionAttachment(source)
 	const extractionTarget =
-		existingSourceId !== undefined && extractionAttachment
-			? { sourceId: existingSourceId, attachmentId: extractionAttachment.id }
+		existingSourceId !== undefined && extractionAttachmentId !== undefined
+			? { sourceId: existingSourceId, attachmentId: extractionAttachmentId }
 			: undefined
 
 	const isTasksStepLoading =
 		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource
+
+	const backButton = (
+		<ConfirmPopover
+			testId={TEST_IDS.discussionPage.leaveConfirm}
+			trigger={
+				<TasksTableBackButton
+					data-testid={TEST_IDS.discussion.back}
+					onClick={() => requestLeave("back")}
+				>
+					חזור
+				</TasksTableBackButton>
+			}
+			open={pendingLeave !== undefined}
+			onOpenChange={() => setPendingLeave(undefined)}
+			onConfirm={leave}
+			openManually
+			title={LEAVE_WITHOUT_SAVING.title}
+			description={LEAVE_WITHOUT_SAVING.text}
+			confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
+			cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
+			side="top"
+			align="end"
+		/>
+	)
 
 	// ─── Render ───────────────────────────────────────────────────────────────
 
@@ -474,23 +552,17 @@ function CreateDiscussionModal({
 						</ModalFooter>
 					</StepPane>
 
-					<StepPane $active={isCurrentStepTasks}>
-						<CreateTasksTable
+					{isCurrentStepTasks && (
+						<ExtractionTasksTable
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
-							backButton={
-								<TasksTableBackButton
-									data-testid={TEST_IDS.discussion.back}
-									onClick={handleBack}
-								>
-									חזור
-								</TasksTableBackButton>
-							}
+							onFilledCountChange={setFilledCount}
+							backButton={backButton}
 							isLoading={isTasksStepLoading}
 							extraction={extractionTarget}
 							sourceTags={values.tags ?? []}
 						/>
-					</StepPane>
+					)}
 				</ModalBody>
 			</ModalCard>
 		</Dialog>

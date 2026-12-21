@@ -26,7 +26,6 @@ export interface SourceWithTasksDto {
 	date: Date | null
 	workspaceId: number
 	attachments: SourceAttachmentDto[]
-	draft: boolean
 	tags: TagDto[]
 	taskCounts: TaskCountsDto
 	tasks: TaskDto[]

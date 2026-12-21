@@ -25,8 +25,8 @@ import { useDiscussionTaskExtraction } from "src/hooks/useDiscussionTaskExtracti
 import { useSaveTasks } from "src/hooks/useSaveTasks"
 import { invalidateQueries } from "src/query-client"
 import AIExtractionAlert from "../CreateTasksFromDiscussion/AIExtractionAlert"
-import CreateTasksTable from "../CreateTasksFromDiscussion/CreateTasksTable"
 import { ExtractionLoader } from "../CreateTasksFromDiscussion/ExtractionLoader"
+import ExtractionTasksTable from "../CreateTasksFromDiscussion/ExtractionTasksTable"
 import type { NewTaskRow } from "../CreateTasksFromDiscussion/TasksColumns"
 import {
 	TasksTableBackButton,
@@ -56,7 +56,8 @@ function resolveCreationType({ taskId, touched }: NewTaskRow) {
 
 /**
  * Step 2 of "create tasks from a discussion", for a discussion that already exists.
- * Opened for a discussion an earlier extraction left as a draft, it picks that extraction up.
+ * An extraction started here leaves its tasks as drafts: saving publishes the ones kept, leaving
+ * without saving deletes them all.
  */
 export function CreateDiscussionTasksModal({
 	source,
@@ -72,7 +73,7 @@ export function CreateDiscussionTasksModal({
 
 	const { saveTasks, isPending } = useSaveTasks(
 		workspaceId,
-		handleSaved,
+		undefined,
 		TASKS_CREATED_MESSAGE,
 	)
 	const { mutate: deleteTask } = useDeleteTask({
@@ -91,37 +92,46 @@ export function CreateDiscussionTasksModal({
 		}
 	}, [extractionFile])
 
-	function handleSaved() {
+	// Saved while they are still drafts, so publishing announces them with their final assignees
+	async function handleSave(rows: NewTaskRow[]) {
+		const tasks = rows.map((row) => ({
+			taskId: row.taskId,
+			title: row.title,
+			deadlineType: row.deadlineType,
+			dueDate: row.dueDate,
+			notes: row.notes || undefined,
+			flagged: row.flagged,
+			tags: row.tags,
+			workspaceId,
+			sourceId,
+			groupKey: row.rowKey,
+			...(extraction.attachmentId !== undefined &&
+				row.taskId === undefined && {
+					draft: true,
+					sourceAttachmentId: extraction.attachmentId,
+				}),
+			creationType: resolveCreationType(row),
+			assignees: row.assigneeIds.map((assigneeId) => ({
+				id: assigneeId,
+				description: row.assigneeDetails[assigneeId] || undefined,
+			})),
+		}))
+
+		const taskIds = await saveTasks(tasks)
+		if (!taskIds) {
+			return
+		}
+
+		const isPublished = await extraction.publish(taskIds)
+		if (!isPublished) {
+			return
+		}
+
 		invalidateQueries([
 			getGetSourceQueryKey({ id: sourceId }),
 			getListSourcesQueryKey({ workspaceId }),
 		])
 		onClose()
-	}
-
-	// Saved while the discussion is still a draft, so publishing announces them with their final assignees
-	async function handleSave(rows: NewTaskRow[]) {
-		await saveTasks(
-			rows.map((row) => ({
-				taskId: row.taskId,
-				title: row.title,
-				deadlineType: row.deadlineType,
-				dueDate: row.dueDate,
-				notes: row.notes || undefined,
-				flagged: row.flagged,
-				tags: row.tags,
-				workspaceId,
-				sourceId,
-				groupKey: row.rowKey,
-				creationType: resolveCreationType(row),
-				assignees: row.assigneeIds.map((assigneeId) => ({
-					id: assigneeId,
-					description: row.assigneeDetails[assigneeId] || undefined,
-				})),
-			})),
-		)
-
-		await extraction.publish()
 	}
 
 	// Removed rows the AI already created are deleted on the spot
@@ -148,7 +158,7 @@ export function CreateDiscussionTasksModal({
 	}
 
 	function handleOpenChange(open: boolean) {
-		if (!open && !isClosing) {
+		if (!(open || isClosing)) {
 			handleCancel()
 		}
 	}
@@ -223,7 +233,7 @@ export function CreateDiscussionTasksModal({
 							</TasksTableFooter>
 						</ExtractingPane>
 					) : (
-						<CreateTasksTable
+						<ExtractionTasksTable
 							// Remounts to follow the extraction once one has started
 							key={extraction.attachmentId ?? "manual"}
 							extraction={extractionTarget}

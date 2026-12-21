@@ -2,66 +2,27 @@ import styled from "@emotion/styled"
 import type { Row } from "@tanstack/react-table"
 import { map } from "lodash"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
-import {
-	DeadlineType,
-	ExtractionStatus,
-	SocketEvent,
-	type SourceWithTasksDto,
-	type TaskDto,
-} from "src/api/model"
-import {
-	getGetSourceQueryKey,
-	useExtractSource,
-	useGetSource,
-} from "src/api/source/source"
+import { DeadlineType, type TaskDto } from "src/api/model"
 import type { AppTableFeatures } from "src/consts/table-features"
 import { TEST_IDS } from "src/consts/test-ids"
-import { useSocketHandler } from "src/hooks/useSocketHandler"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { invalidateQueries } from "src/query-client"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { DataTable } from "../ui/data-table"
-import AIExtractionAlert, {
-	type AIExtractionAlertCopy,
-} from "./AIExtractionAlert"
 import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
-import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
 import columns, { type NewTaskRow, type TaskTableMeta } from "./TasksColumns"
 import { TasksTableFooter } from "./TasksTableFooter"
 
-// ─── Constants ──────────────────────────────────────────────────────────────
-
-const TERMINAL_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
-	ExtractionStatus.FINISHED_WITH_TASKS,
-	ExtractionStatus.FINISHED_WITHOUT_TASKS,
-	ExtractionStatus.BACKEND_ERROR,
-	ExtractionStatus.AI_SERVICE_ERROR,
-])
-
-const ACTIVE_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
-	ExtractionStatus.PENDING,
-	ExtractionStatus.IN_PROGRESS,
-])
-
 function getRowKey(row: NewTaskRow) {
 	return row.rowKey
-}
-
-interface ExtractionTarget {
-	sourceId: number
-	attachmentId: number
 }
 
 interface CreateTasksTableProps {
 	onSave: (tasks: NewTaskRow[]) => void
 	onDeleteRow?: (row: NewTaskRow) => void
 	isLoading?: boolean
-	/** The extraction whose tasks fill the table, followed until it finishes. */
-	extraction?: ExtractionTarget
-	alertCopy?: AIExtractionAlertCopy
-	/** Shows the back button under the extraction loader too. */
-	canGoBackWhileExtracting?: boolean
+	/** The extracted drafts the table starts with. */
+	initialTasks?: TaskDto[]
 	sourceTags?: string[]
 	backButton: ReactNode
 	/** Rendered above the table, such as an extraction alert. */
@@ -75,54 +36,17 @@ function CreateTasksTable({
 	onSave,
 	onDeleteRow,
 	isLoading,
-	extraction,
-	alertCopy,
-	canGoBackWhileExtracting,
+	initialTasks,
 	sourceTags = [],
 	backButton,
 	topSlot,
 	onFilledCountChange,
 }: CreateTasksTableProps) {
-	const sourceId = extraction?.sourceId
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
 
 	const nextRowId = useRef(1)
-
-	const [finalStatus, setFinalStatus] = useState<ExtractionStatus | null>(null)
-	const [alertDismissed, setAlertDismissed] = useState(false)
-	const [extractedCount, setExtractedCount] = useState(0)
-
-	const { data: source } = useGetSource(
-		{ id: sourceId ?? -1 },
-		{ query: { enabled: sourceId !== undefined } },
-	)
-
-	const { mutateAsync: extractSource, isPending: isRetrying } =
-		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
-
-	const extractionAttachment = source?.attachments.find(
-		({ id }) => id === extraction?.attachmentId,
-	)
-	const extractionStatus = extractionAttachment?.extractionStatus ?? null
-
-	const isExtracting =
-		sourceId !== undefined &&
-		finalStatus === null &&
-		source?.draft &&
-		extractionStatus !== null &&
-		ACTIVE_EXTRACTION_STATUSES.has(extractionStatus)
-
-	async function handleRetry() {
-		if (sourceId !== undefined && extractionAttachment) {
-			setFinalStatus(null)
-			setAlertDismissed(false)
-			await extractSource({
-				pathParams: { id: sourceId, attachmentId: extractionAttachment.id },
-			})
-		}
-	}
 
 	const createEmptyRow = useCallback((): NewTaskRow => {
 		const id = nextRowId.current++
@@ -141,7 +65,7 @@ function CreateTasksTable({
 		}
 	}, [workspaceId])
 
-	const mapTaskDtoToRow = useCallback((task: TaskDto): NewTaskRow => {
+	function mapTaskDtoToRow(task: TaskDto): NewTaskRow {
 		const id = nextRowId.current++
 		return {
 			workspaceId: task.workspaceId,
@@ -160,51 +84,13 @@ function CreateTasksTable({
 			notes: task.notes ?? "",
 			flagged: task.flagged,
 		}
-	}, [])
+	}
 
-	useSocketHandler({
-		[SocketEvent.TASK_EXTRACTION_FINISHED]: (dto: SourceWithTasksDto) => {
-			if (sourceId !== undefined) {
-				if (dto.id !== sourceId) {
-					return
-				}
-
-				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
-
-				const finishedAttachment = dto.attachments.find(
-					({ id }) => id === extraction?.attachmentId,
-				)
-				const finishedStatus = finishedAttachment?.extractionStatus ?? null
-
-				setFinalStatus(finishedStatus)
-				setAlertDismissed(false)
-
-				if (finishedStatus === ExtractionStatus.FINISHED_WITH_TASKS) {
-					setExtractedCount(dto.tasks.length)
-					setRows([...map(dto.tasks, mapTaskDtoToRow), createEmptyRow()])
-				}
-			}
-		},
-	})
-
-	useEffect(() => {
-		if (!source || !extractionStatus) {
-			return
-		}
-
-		if (source.tasks.length > 0) {
-			const mapped = source.tasks.map(mapTaskDtoToRow)
-
-			setExtractedCount(mapped.length)
-			setRows([...mapped, createEmptyRow()])
-		}
-
-		if (TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)) {
-			setFinalStatus(extractionStatus)
-		}
-	}, [source, extractionStatus, createEmptyRow, mapTaskDtoToRow])
-
-	const [rows, setRows] = useState<NewTaskRow[]>([createEmptyRow()])
+	// Starts from the extracted drafts and is edited from there, so a refetch never overwrites it
+	const [rows, setRows] = useState<NewTaskRow[]>(() => [
+		...map(initialTasks, mapTaskDtoToRow),
+		createEmptyRow(),
+	])
 	const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
 
 	function removeExpandedRow(id: number) {
@@ -268,10 +154,6 @@ function CreateTasksTable({
 		onSave(filled)
 	}
 
-	function dismissAlert() {
-		setAlertDismissed(true)
-	}
-
 	const filledCount = rows.filter((r) => r.title.trim()).length
 
 	useEffect(() => {
@@ -305,35 +187,9 @@ function CreateTasksTable({
 		)
 	}
 
-	return isExtracting ? (
-		<ExtractionWrapper data-testid={TEST_IDS.discussion.extracting}>
-			<ExtractionLoader />
-
-			<TasksTableFooter>
-				<PrimaryButton
-					data-testid={TEST_IDS.discussion.save}
-					onClick={handleSave}
-					disabled={!hasAnyTask}
-					title="שמור"
-					width={123}
-				/>
-				{canGoBackWhileExtracting && backButton}
-			</TasksTableFooter>
-		</ExtractionWrapper>
-	) : (
+	return (
 		<TableWrapper data-testid={TEST_IDS.discussion.tasksTable}>
 			{topSlot}
-			{finalStatus !== null && !alertDismissed && (
-				<AIExtractionAlert
-					status={finalStatus}
-					count={extractedCount}
-					onRetry={handleRetry}
-					isRetrying={isRetrying}
-					onDismiss={dismissAlert}
-					copy={alertCopy}
-				/>
-			)}
-
 			<TableOuterContainer>
 				<DataTable
 					columns={columns}
@@ -362,17 +218,6 @@ function CreateTasksTable({
 }
 
 export default CreateTasksTable
-
-// ─── Extraction Styled Components ────────────────────────────────────────────
-
-const ExtractionWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  justify-content: space-between;
-`
 
 // ─── Table Styled Components ────────────────────────────────────────────────
 

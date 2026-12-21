@@ -30,6 +30,9 @@ export interface TaskRowDto {
 	/** @nullable */
 	description: string | null
 	flagged: boolean
+	draft: boolean
+	/** @nullable */
+	sourceAttachmentId: number | null
 	deadlineType: DeadlineType
 	creationType: TaskCreationType
 	/** @nullable */

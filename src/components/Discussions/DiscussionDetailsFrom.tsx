@@ -104,7 +104,6 @@ export function DiscussionDetailsForm({
 						name,
 						date: value.date,
 						tags: value.tags,
-						draft: false,
 					},
 				})
 

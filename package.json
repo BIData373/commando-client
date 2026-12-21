@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "postinstall": "lefthook install",
+    "postinstall": "lefthook install || true",
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
