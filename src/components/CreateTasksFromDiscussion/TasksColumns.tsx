@@ -19,8 +19,6 @@ export interface NewTaskRow extends CreateTaskDto {
 	rowKey: string
 	taskId?: number
 	touched?: boolean
-	/** The row's task is an AI draft that saving publishes. */
-	isDraft?: boolean
 	assigneeIds: number[]
 	assigneeDetails: Record<number, string>
 }

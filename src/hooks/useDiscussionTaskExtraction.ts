@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { SourceWithTasksDto } from "src/api/model"
 import { useExtractSource } from "src/api/source/source"
 import { useCreateSourceAttachment } from "src/api/source-attachment/source-attachment"
-import { getDraftTaskIds, useSourceDrafts } from "./useSourceDrafts"
+import { useSourceDrafts } from "./useSourceDrafts"
 
 const errorToastOptions = {
 	mutation: { meta: { toast: { error: true } } },
@@ -39,6 +39,8 @@ export function useDiscussionTaskExtraction(
 	const { mutateAsync: extractSource, isPending: isRequesting } =
 		useExtractSource(errorToastOptions)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
+	// Rows saved while an extraction runs are drafts too, so one publish promotes the whole table
+	const hasExtraction = attachmentId !== undefined
 
 	// Deleting drafts is safe to repeat and does nothing when there are none
 	async function discard() {
@@ -75,25 +77,19 @@ export function useDiscussionTaskExtraction(
 		}
 	}
 
-	/** Publishes the rows whose tasks are still drafts; every other draft of the discussion goes. */
-	async function publish(rows: { taskId?: number; isDraft?: boolean }[]) {
-		const draftTaskIds = getDraftTaskIds(rows)
-
-		// Without an extraction there is nothing to publish or to clean up
-		if (attachmentId === undefined) {
+	/** Publishes the saved tasks, in the order given; every other draft of the discussion goes. */
+	async function publish(taskIds: number[]) {
+		// Without an extraction nothing was saved as a draft
+		if (!hasExtraction) {
 			return true
 		}
 
-		if (draftTaskIds.length === 0) {
-			await discard()
-			return true
-		}
-
-		return await publishDrafts(sourceId, draftTaskIds)
+		return await publishDrafts(sourceId, taskIds)
 	}
 
 	return {
 		attachmentId,
+		hasExtraction,
 		isStarting: isUploading || isRequesting,
 		hasStartFailed,
 		start,

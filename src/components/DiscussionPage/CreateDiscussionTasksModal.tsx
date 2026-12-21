@@ -94,7 +94,7 @@ export function CreateDiscussionTasksModal({
 
 	// Saved while they are still drafts, so publishing announces them with their final assignees
 	async function handleSave(rows: NewTaskRow[]) {
-		const isSaved = await saveTasks(
+		const taskIds = await saveTasks(
 			rows.map((row) => ({
 				taskId: row.taskId,
 				title: row.title,
@@ -106,6 +106,8 @@ export function CreateDiscussionTasksModal({
 				workspaceId,
 				sourceId,
 				groupKey: row.rowKey,
+				...(extraction.hasExtraction &&
+					row.taskId === undefined && { draft: true }),
 				creationType: resolveCreationType(row),
 				assignees: row.assigneeIds.map((assigneeId) => ({
 					id: assigneeId,
@@ -114,7 +116,7 @@ export function CreateDiscussionTasksModal({
 			})),
 		)
 
-		if (!isSaved || !(await extraction.publish(rows))) {
+		if (!taskIds || !(await extraction.publish(taskIds))) {
 			return
 		}
 

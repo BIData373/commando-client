@@ -34,7 +34,7 @@ import {
 import { formatDate } from "../../functions/date-utils"
 import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
-import { getDraftTaskIds, useSourceDrafts } from "../../hooks/useSourceDrafts"
+import { useSourceDrafts } from "../../hooks/useSourceDrafts"
 import { invalidateQueries } from "../../query-client"
 import { ConfirmPopover } from "../shared/ConfirmPopover"
 import { ModalContent } from "../shared/ModalContent"
@@ -406,6 +406,7 @@ function CreateDiscussionModal({
 					workspaceId,
 					sourceId: existingSourceId,
 					groupKey: String(id),
+					...(hasExtraction && taskId === undefined && { draft: true }),
 					creationType: resolveCreationType(taskId, touched),
 					assignees: assigneeIds.map((assigneeId) => ({
 						id: assigneeId,
@@ -414,21 +415,15 @@ function CreateDiscussionModal({
 				}),
 			)
 
-			if (!(await saveTasks(inputs))) {
+			const taskIds = await saveTasks(inputs)
+
+			if (!taskIds) {
 				return
 			}
 
-			// Only the drafts still in the table are published; the rest of them are deleted
-			if (hasExtraction) {
-				const draftTaskIds = getDraftTaskIds(taskRows)
-
-				if (draftTaskIds.length > 0) {
-					if (!(await publishDrafts(existingSourceId, draftTaskIds))) {
-						return
-					}
-				} else {
-					await discardExtraction()
-				}
+			// The rows in the table are published, in its order; the other drafts are deleted
+			if (hasExtraction && !(await publishDrafts(existingSourceId, taskIds))) {
+				return
 			}
 
 			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])

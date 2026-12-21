@@ -83,7 +83,6 @@ function CreateTasksTable({
 			tags: task.tags.map((tag) => tag.name),
 			notes: task.notes ?? "",
 			flagged: task.flagged,
-			isDraft: task.draft,
 		}
 	}
 

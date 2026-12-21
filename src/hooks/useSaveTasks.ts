@@ -7,7 +7,6 @@ import { viewTasks } from "src/api/user-viewed-tasks/user-viewed-tasks"
 import { toast } from "src/components/Toast/toast-api"
 import { saveTaskMessage, type ToastCopy } from "src/functions/toast-messages"
 import { invalidateQueries } from "src/query-client"
-import { runBatch } from "src/utils/batch-utils"
 import { getListSourcesQueryKey } from "../api/source/source"
 import { getListTagsQueryKey } from "../api/tag/tag"
 import {
@@ -56,23 +55,25 @@ export function useSaveTasks(
 		mutation: { onSuccess },
 	})
 
+	/** Saves every input and returns the task ids in the order of the inputs, or nothing if any failed. */
 	async function saveTasks(inputs: TaskInput[]) {
-		const [created, updated] = await Promise.all([
-			runBatch(
-				inputs.filter((input) => !isUpdate(input)),
-				(input) => createTask({ data: toTaskData(input) }),
+		const results = await Promise.allSettled(
+			inputs.map((input) =>
+				isUpdate(input)
+					? updateTask({
+							pathParams: { id: input.taskId },
+							data: toTaskData(input),
+						})
+					: createTask({ data: toTaskData(input) }),
 			),
-			runBatch(inputs.filter(isUpdate), (input) =>
-				updateTask({
-					pathParams: { id: input.taskId },
-					data: toTaskData(input),
-				}),
-			),
-		])
+		)
 
+		const taskIds = results.flatMap((result) =>
+			result.status === "fulfilled" ? [result.value.id] : [],
+		)
 		const saved = {
-			succeeded: created.succeeded + updated.succeeded,
-			failed: created.failed + updated.failed,
+			succeeded: taskIds.length,
+			failed: results.length - taskIds.length,
 		}
 
 		if (saved.succeeded > 0) {
@@ -88,7 +89,7 @@ export function useSaveTasks(
 
 		toast.batch(saved, { message })
 
-		return saved.failed === 0
+		return saved.failed === 0 ? taskIds : undefined
 	}
 
 	return { saveTasks, isPending: isCreating || isUpdating }

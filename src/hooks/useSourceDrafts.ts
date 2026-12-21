@@ -58,12 +58,3 @@ export function useSourceDrafts(workspaceId: number) {
 
 	return { publishDrafts, discardDrafts }
 }
-
-/** The ids of the rows whose tasks are still drafts: the only ones a publish should send. */
-export function getDraftTaskIds(
-	rows: { taskId?: number; isDraft?: boolean }[],
-) {
-	return rows.flatMap(({ taskId, isDraft }) =>
-		isDraft && taskId !== undefined ? [taskId] : [],
-	)
-}
