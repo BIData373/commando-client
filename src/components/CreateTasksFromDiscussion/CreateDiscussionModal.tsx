@@ -32,7 +32,6 @@ import {
 	useDeleteTask,
 } from "../../api/task/task"
 import { formatDate } from "../../functions/date-utils"
-import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
 import { useSourceDrafts } from "../../hooks/useSourceDrafts"
 import { invalidateQueries } from "../../query-client"
@@ -119,7 +118,9 @@ function CreateDiscussionModal({
 	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
 		null,
 	)
-	const [hasExtraction, setHasExtraction] = useState(false)
+	// The document the AI extraction ran on, known from the moment it is requested
+	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
+	const hasExtraction = extractionAttachmentId !== undefined
 	const [tableKey, setTableKey] = useState(0)
 	const [filledCount, setFilledCount] = useState(0)
 
@@ -222,17 +223,13 @@ function CreateDiscussionModal({
 	}
 
 	async function discardExtraction() {
-		const wasExtracting = hasExtraction
+		const attachmentId = extractionAttachmentId
 
-		setHasExtraction(false)
+		setExtractionAttachmentId(undefined)
 		setTableKey((key) => key + 1)
 
-		if (
-			wasExtracting &&
-			existingSourceId !== undefined &&
-			extractionAttachment
-		) {
-			await discardDrafts(existingSourceId, extractionAttachment.id)
+		if (attachmentId !== undefined && existingSourceId !== undefined) {
+			await discardDrafts(existingSourceId, attachmentId)
 		}
 	}
 
@@ -268,12 +265,8 @@ function CreateDiscussionModal({
 
 	// Left for good when the modal unmounts, such as on navigating away
 	const discardOnLeave = useEffectEvent(() => {
-		if (
-			hasExtraction &&
-			existingSourceId !== undefined &&
-			extractionAttachment
-		) {
-			discardDrafts(existingSourceId, extractionAttachment.id)
+		if (hasExtraction && existingSourceId !== undefined) {
+			discardDrafts(existingSourceId, extractionAttachmentId)
 		}
 	})
 	useEffect(() => () => discardOnLeave(), [])
@@ -308,17 +301,26 @@ function CreateDiscussionModal({
 		}
 
 		try {
-			const id =
+			const { id, attachmentId } =
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
-					: (await createSource({ data: { ...values, aiExtraction } })).id
+					: await createNewSource(aiExtraction)
 
-			setHasExtraction(aiExtraction)
+			setExtractionAttachmentId(attachmentId)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
 			console.error("createSource failed:", error)
 		}
+	}
+
+	async function createNewSource(aiExtraction: boolean) {
+		const { id, attachments } = await createSource({
+			data: { ...values, aiExtraction },
+		})
+
+		// The server extracts the first (and only) document of a new discussion
+		return { id, attachmentId: aiExtraction ? attachments[0]?.id : undefined }
 	}
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
@@ -332,10 +334,11 @@ function CreateDiscussionModal({
 					})
 				: source?.attachments[0]
 
-		if (aiExtraction && extractionAttachment) {
-			await extractSource({
-				pathParams: { id, attachmentId: extractionAttachment.id },
-			})
+		const attachmentId =
+			aiExtraction && extractionAttachment ? extractionAttachment.id : undefined
+
+		if (attachmentId !== undefined) {
+			await extractSource({ pathParams: { id, attachmentId } })
 		}
 
 		invalidateQueries([
@@ -343,7 +346,7 @@ function CreateDiscussionModal({
 			getListSourcesQueryKey({ workspaceId }),
 		])
 
-		return id
+		return { id, attachmentId }
 	}
 
 	function resolveCreationType(
@@ -442,11 +445,9 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
-	const extractionAttachment =
-		hasExtraction && source ? findExtractionAttachment(source) : undefined
 	const extractionTarget =
-		existingSourceId !== undefined && extractionAttachment
-			? { sourceId: existingSourceId, attachmentId: extractionAttachment.id }
+		existingSourceId !== undefined && hasExtraction
+			? { sourceId: existingSourceId, attachmentId: extractionAttachmentId }
 			: undefined
 
 	const isTasksStepLoading =

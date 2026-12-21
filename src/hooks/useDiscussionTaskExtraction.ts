@@ -1,4 +1,3 @@
-import { findLast } from "lodash"
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { SourceWithTasksDto } from "src/api/model"
 import { useExtractSource } from "src/api/source/source"
@@ -8,16 +7,6 @@ import { useSourceDrafts } from "./useSourceDrafts"
 const errorToastOptions = {
 	mutation: { meta: { toast: { error: true } } },
 } as const
-
-/** The attachment an extraction ran on: the latest one with an extraction status. */
-export function findExtractionAttachment(
-	source: Pick<SourceWithTasksDto, "attachments">,
-) {
-	return findLast(
-		source.attachments,
-		({ extractionStatus }) => extractionStatus != null,
-	)
-}
 
 /**
  * Extracts tasks from a file into an existing discussion. The server keeps the file as an internal
