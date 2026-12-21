@@ -1,5 +1,5 @@
 import styled from "@emotion/styled"
-import { isEqual } from "lodash"
+import { findLastIndex, isEqual, last, takeWhile } from "lodash"
 import { type ReactElement, useLayoutEffect, useRef, useState } from "react"
 
 interface OverflowRowProps {
@@ -10,8 +10,13 @@ interface OverflowRowProps {
 	) => ReactElement
 	gap?: number
 	preserveOrder?: boolean
-	/** When true, items wrap into multiple rows and overflow is calculated by height */
-	wrap?: boolean
+	/** Lines the items may wrap across before the rest collapse into the overflow indicator */
+	maxLines?: number
+}
+
+interface LinePlacement {
+	line: number
+	lineWidth: number
 }
 
 interface RowLayout {
@@ -28,36 +33,60 @@ function identityLayout(items: ReactElement[]): RowLayout {
 	}
 }
 
+/**
+ * Places an item after the previous one the way `flex-wrap` does: on the same line
+ * if it fits, otherwise at the start of the next line.
+ */
+function placeItem(
+	previous: LinePlacement | undefined,
+	width: number | undefined,
+	containerWidth: number,
+	gap: number,
+): LinePlacement {
+	// An unmeasured item or one wider than a whole line never fits, and neither does anything after it
+	if (width === undefined || width > containerWidth) {
+		return { line: Infinity, lineWidth: 0 }
+	}
+
+	if (!previous) return { line: 0, lineWidth: width }
+
+	const widthOnLine = previous.lineWidth + gap + width
+
+	return widthOnLine <= containerWidth
+		? { line: previous.line, lineWidth: widthOnLine }
+		: { line: previous.line + 1, lineWidth: width }
+}
+
+/**
+ * Places items into lines, keeps the ones within `maxLines`, then drops items from
+ * the end until the overflow indicator fits after the last one on the last line.
+ */
 function packByWidth(
 	order: number[],
 	widths: (number | undefined)[],
 	containerWidth: number,
 	overflowWidth: number,
 	gap: number,
+	maxLines: number,
 ): { order: number[]; visibleCount: number } {
-	// Running total width (incl. gaps) after including each rank, in order
-	const cumulativeWidths = order.reduce<number[]>((totals, itemIndex, rank) => {
-		const width = widths[itemIndex]
-		const previousTotal = totals[rank - 1] ?? 0
-		const gapWidth = rank > 0 ? gap : 0
-
-		totals.push(
-			width === undefined ? Infinity : previousTotal + width + gapWidth,
-		)
-
-		return totals
+	const placements = order.reduce<LinePlacement[]>((placed, itemIndex) => {
+		placed.push(placeItem(last(placed), widths[itemIndex], containerWidth, gap))
+		return placed
 	}, [])
 
-	const overflowIndex = cumulativeWidths.findIndex((total, rank) => {
-		const isLast = rank === cumulativeWidths.length - 1
-		return total + (isLast ? 0 : overflowWidth) > containerWidth
-	})
+	const fitting = takeWhile(placements, ({ line }) => line < maxLines)
 
-	return {
-		order,
-		visibleCount:
-			overflowIndex === -1 ? cumulativeWidths.length : overflowIndex,
+	if (fitting.length === order.length) {
+		return { order, visibleCount: order.length }
 	}
+
+	const lastWithRoomForOverflow = findLastIndex(
+		fitting,
+		({ line, lineWidth }) =>
+			line < maxLines - 1 || lineWidth + overflowWidth <= containerWidth,
+	)
+
+	return { order, visibleCount: lastWithRoomForOverflow + 1 }
 }
 
 export function OverflowRow({
@@ -65,6 +94,7 @@ export function OverflowRow({
 	renderOverflow,
 	gap = 8,
 	preserveOrder = false,
+	maxLines = 1,
 }: OverflowRowProps) {
 	const [measured, setMeasured] = useState<RowLayout | null>(null)
 
@@ -101,7 +131,14 @@ export function OverflowRow({
 
 			const next = {
 				itemCount: items.length,
-				...packByWidth(order, widths, containerWidth, overflowWidth, gap),
+				...packByWidth(
+					order,
+					widths,
+					containerWidth,
+					overflowWidth,
+					gap,
+					maxLines,
+				),
 			}
 
 			// The observer fires once on attach; bail out so that doesn't re-render
@@ -114,7 +151,7 @@ export function OverflowRow({
 		ro.observe(container)
 
 		return () => ro.disconnect()
-	}, [items, gap, preserveOrder])
+	}, [items, gap, preserveOrder, maxLines])
 
 	const remaining = items.length - layout.visibleCount
 	const isFullyVisible = remaining === 0
@@ -124,7 +161,7 @@ export function OverflowRow({
 		.map((itemIndex) => items[itemIndex])
 
 	return (
-		<Row ref={containerRef} $gap={gap} data-overflow-row>
+		<Row ref={containerRef} $gap={gap} $wrap={maxLines > 1} data-overflow-row>
 			{layout.order.map((itemIndex, rank) => {
 				const item = items[itemIndex]
 
@@ -158,10 +195,10 @@ export function OverflowRow({
 	)
 }
 
-const Row = styled.div<{ $gap: number }>`
+const Row = styled.div<{ $gap: number; $wrap: boolean }>`
   position: relative;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: ${({ $wrap }) => ($wrap ? "wrap" : "nowrap")};
   overflow: hidden;
   width: 100%;
   gap: ${({ $gap }) => $gap}px;

@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import type { ReactNode } from "react"
 import { ContentLoader } from "src/components/ui/content-loader"
+import { mergedCellStyles } from "src/functions/cell-text-fill"
 import { TASK_COLUMN_ID } from "../../utils/task-table-utils"
 
 interface DashboardSectionProps {
@@ -78,11 +79,9 @@ const ContentPanel = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
 
-    /* \`clip\` doesn't make the cell a scroll container, so the sticky serial ID follows the scroll */
-    &[rowspan] {
-      vertical-align: top;
-      overflow: clip;
-    }
+  [data-slot="table-cell"][rowspan] {
+    ${mergedCellStyles}
   }
 `

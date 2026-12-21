@@ -19,8 +19,10 @@ export function useOverflow<TElement extends HTMLElement>({
 			? [target, ...target.querySelectorAll<HTMLElement>("*")]
 			: [target]
 
+		// The height check catches multi-line text clamped inside a merged cell
 		setIsOverflowing(
-			elements.some((node) => node.scrollWidth > node.clientWidth),
+			target.scrollHeight > target.clientHeight ||
+				elements.some((node) => node.scrollWidth > node.clientWidth),
 		)
 	}
 

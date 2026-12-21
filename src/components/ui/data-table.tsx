@@ -44,6 +44,8 @@ interface DataTableProps<TData extends RowData> {
   renderRowOverlay?: (row: Row<AppTableFeatures, TData>) => React.ReactNode
   renderRowExpansion?: (row: Row<AppTableFeatures, TData>) => React.ReactNode
   expansionColSpan?: number
+  /** Rows may grow past their fixed height (e.g. wrapped text), so the virtualizer measures them */
+  variableRowHeight?: boolean
   containerClassName?: string
   showHeader?: boolean
   emptyState?: ReactNode
@@ -72,6 +74,7 @@ export function DataTable<TData extends RowData>({
   renderRowOverlay,
   renderRowExpansion,
   expansionColSpan,
+  variableRowHeight = false,
   containerClassName,
   showHeader = true,
   emptyState,
@@ -239,6 +242,7 @@ export function DataTable<TData extends RowData>({
         renderRowOverlay={renderRowOverlay}
         renderRowExpansion={renderRowExpansion}
         expansionColSpan={expansionColSpan}
+        variableRowHeight={variableRowHeight}
         emptyState={emptyState}
         isLoading={isLoading}
       />
@@ -254,8 +258,10 @@ const StyledTable = styled(Table) <{ $minWidth?: number }>`
     background: var(--background);
   }
 
+  /* The row already paints its translucent hover under this cell, so inheriting it would stack a second layer.
+     An opaque base hides the row's layer, leaving a single hover layer on top. */
   tr[data-highlighted] > td[rowspan] {
-    background: inherit;
+    background: var(--table-rows-bg-hover), var(--background);
   }
 `
 

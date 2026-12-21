@@ -7,6 +7,8 @@ import {
 	createTaskColumnDefinitions,
 	EMPTY_LIST,
 	EMPTY_SET,
+	spanRowsByTask,
+	spanTitleRowsByTask,
 	TASK_COLUMN_ID,
 } from "src/utils/task-table-utils"
 import { ActionsCell } from "../components/Tasks/cells/ActionsCell"
@@ -55,8 +57,7 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 			header: TaskColumnHeader,
 			size: 70,
 			enableColumnFilter: false,
-			spanRows: ({ anchorRow, row }) =>
-				anchorRow.original.id === row.original.id,
+			spanRows: spanRowsByTask,
 			cell: SerialIdCell,
 		})
 
@@ -96,6 +97,7 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 				meta: { grow: true },
 				enableSorting: false,
 				enableColumnFilter: false,
+				spanRows: spanTitleRowsByTask,
 				cell: TitleCell,
 			}),
 			definitions.status({
@@ -112,6 +114,7 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 			definitions.deadlineType({
 				header: TaskColumnHeader,
 				size: 150,
+				spanRows: spanRowsByTask,
 				cell: DeadlineCell,
 			}),
 			definitions.source({
@@ -126,6 +129,7 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 				minSize: 100,
 				meta: { grow: true },
 				enableSorting: false,
+				spanRows: spanRowsByTask,
 				cell: LastMessageCell,
 			}),
 			definitions.tags({
@@ -134,6 +138,7 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 				minSize: 70,
 				enableSorting: false,
 				meta: { grow: true, searchable: true },
+				spanRows: spanRowsByTask,
 				cell: TagsCell,
 			}),
 			columnHelper.accessor((row) => row.notes, {
@@ -144,18 +149,21 @@ export function useTaskColumns<TTask extends TaskRowDto>({
 				enableSorting: false,
 				enableColumnFilter: false,
 				meta: { grow: true },
+				spanRows: spanRowsByTask,
 				cell: NotesCell,
 			}),
 			definitions.createdAt({
 				header: TaskColumnHeader,
 				size: 120,
 				enableColumnFilter: false,
+				spanRows: spanRowsByTask,
 				cell: DateCell,
 			}),
 			definitions.updatedAt({
 				header: TaskColumnHeader,
 				size: 100,
 				enableColumnFilter: false,
+				spanRows: spanRowsByTask,
 				cell: DateCell,
 			}),
 		])

@@ -22,6 +22,7 @@ interface TaskTableContextValue {
 	titleExpanded: boolean
 	onToggleTitleExpanded(): void
 	showUnreadDot: boolean
+	alwaysShowOtherAssignees: boolean
 	getHandlers(): TaskTableHandlers
 }
 
@@ -32,6 +33,8 @@ interface TaskTableProviderProps extends PropsWithChildren {
 	titleExpanded?: boolean
 	onToggleTitleExpanded?(): void
 	showUnreadDot?: boolean
+	/** Shows the other assignees' count even on merged rows, where each row's assignees aren't all in the table */
+	alwaysShowOtherAssignees?: boolean
 	handlers?: TaskRowHandlers
 }
 
@@ -44,6 +47,7 @@ export function TaskTableProvider({
 	titleExpanded = false,
 	onToggleTitleExpanded = () => {},
 	showUnreadDot = false,
+	alwaysShowOtherAssignees = false,
 	handlers,
 	children,
 }: TaskTableProviderProps) {
@@ -62,6 +66,7 @@ export function TaskTableProvider({
 			statuses,
 			filterOptionsMap,
 			showUnreadDot,
+			alwaysShowOtherAssignees,
 			titleExpanded,
 			onToggleTitleExpanded,
 			getHandlers: () => handlersRef.current,
@@ -72,6 +77,7 @@ export function TaskTableProvider({
 			filterOptionsMap,
 			titleExpanded,
 			showUnreadDot,
+			alwaysShowOtherAssignees,
 			onToggleTitleExpanded,
 		],
 	)

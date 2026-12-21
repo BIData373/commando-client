@@ -202,6 +202,7 @@ function PersonalTaskTable({
 					extraColumns={tableExtraColumns}
 					onArchive={onArchive}
 					onUnarchive={onUnarchive}
+					alwaysShowOtherAssignees
 				/>
 			</PageRoot>
 			<Outlet />

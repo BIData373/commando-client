@@ -18,6 +18,7 @@ import { toast } from "src/components/Toast/toast-api"
 
 import type { AppTableFeatures } from "src/consts/table-features"
 import { TEST_IDS } from "src/consts/test-ids"
+import { mergedCellStyles } from "src/functions/cell-text-fill"
 import {
 	buildRowMenuActions,
 	type TaskArchiveEntry,
@@ -78,6 +79,8 @@ interface TaskTableProps<TTask extends TaskRowDto> {
 	bare?: boolean
 	/** Replaces the default empty state; `null` renders no empty row at all. */
 	emptyState?: React.ReactNode
+	/** Shows the other assignees' count on every row, even when the task's rows are merged. */
+	alwaysShowOtherAssignees?: boolean
 }
 
 interface ContextMenuState<TTask extends TaskRowDto> {
@@ -114,6 +117,7 @@ function TaskTable<TTask extends TaskRowDto>({
 	allowDelete = true,
 	bare = false,
 	emptyState,
+	alwaysShowOtherAssignees = false,
 }: TaskTableProps<TTask>) {
 	const {
 		searchQuery,
@@ -312,6 +316,7 @@ function TaskTable<TTask extends TaskRowDto>({
 			titleExpanded={titleExpanded}
 			onToggleTitleExpanded={handleToggleTitleExpanded}
 			showUnreadDot
+			alwaysShowOtherAssignees={alwaysShowOtherAssignees}
 			handlers={rowHandlers}
 		>
 			<TableWrapper
@@ -333,6 +338,7 @@ function TaskTable<TTask extends TaskRowDto>({
 					highlightedRowIds={
 						contextMenu ? new Set([contextMenu.task.rowKey]) : undefined
 					}
+					variableRowHeight={titleExpanded}
 					onCellClick={handleCellClick}
 					onRowContextMenu={
 						showActionsColumn ? handleRowContextMenu : undefined
@@ -382,6 +388,18 @@ function TaskTable<TTask extends TaskRowDto>({
 export { TaskTable }
 
 // ─── Table ────────────────────────────────────────────────────────────────────
+
+/** Columns whose cells fill their row's height themselves (see `useTextFillLayout`). */
+const TEXT_FILL_COLUMN_IDS = [
+	TASK_COLUMN_ID.source,
+	TASK_COLUMN_ID.lastMessage,
+	TASK_COLUMN_ID.tags,
+	TASK_COLUMN_ID.notes,
+]
+
+const NOT_TEXT_FILL_COLUMNS = TEXT_FILL_COLUMN_IDS.map(
+	(id) => `:not([data-column-id="${id}"])`,
+).join("")
 
 const TableWrapper = styled.div<{ $bare: boolean }>`
   min-width: 0;
@@ -454,17 +472,8 @@ const TableWrapper = styled.div<{ $bare: boolean }>`
     overflow: hidden;
     border: 0.5px solid var(--Background-color-bg-text-active);
 
-    /* \`clip\` doesn't make the cell a scroll container, so sticky content inside it follows the table's scroll */
     &[rowspan] {
-      vertical-align: top;
-      overflow: clip;
-
-      /* Sticky within rowspan only — overflow:hidden on regular tds blocks sticky positioning */
-      & > * {
-        position: sticky;
-        top: var(--table-header-height, 0px);
-        height: var(--table-row-height, 100%);
-      }
+      ${mergedCellStyles}
     }
 
     &[data-column-id="${TASK_COLUMN_ID.serialId}"],
@@ -497,7 +506,13 @@ const TableWrapper = styled.div<{ $bare: boolean }>`
     max-height: none;
   }
 
-  &[data-title-expanded] tr:has([data-cell-wrapped]) td:not([data-virtual-spacer]) {
+  /* Text cells fill the height the title gave their row from the top, and never stretch it */
+  ${TEXT_FILL_COLUMN_IDS.map((id) => `&[data-title-expanded] td[data-column-id="${id}"]`).join(", ")} {
+    vertical-align: top;
+  }
+
+  /* A merged cell belongs to every row it covers and fills its own space, so a wrapped row doesn't expand it */
+  &[data-title-expanded] tr:has([data-cell-wrapped]) td:not([data-virtual-spacer]):not([rowspan])${NOT_TEXT_FILL_COLUMNS} {
     vertical-align: top;
     padding-block-start: 10px;
 
@@ -506,7 +521,7 @@ const TableWrapper = styled.div<{ $bare: boolean }>`
     }
   }
 
-  &[data-title-expanded] tr:has([data-cell-wrapped]) td:not([data-virtual-spacer]):not([data-column-id="title"]) {
+  &[data-title-expanded] tr:has([data-cell-wrapped]) td:not([data-virtual-spacer]):not([rowspan]):not([data-column-id="title"])${NOT_TEXT_FILL_COLUMNS} {
     max-height: none;
 
     span, div {

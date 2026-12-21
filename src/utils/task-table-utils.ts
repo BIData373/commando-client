@@ -1,15 +1,18 @@
 import {
+	type CellData,
 	type ColumnDef,
 	type ColumnFiltersState,
 	createColumnHelper,
 	type IdentifiedColumnDef,
 	type Row,
+	type RowSpanContext,
 } from "@tanstack/react-table"
 import {
 	concat,
 	groupBy,
 	intersection,
 	isString,
+	last,
 	map,
 	uniq,
 	zipObject,
@@ -208,6 +211,101 @@ export function buildCountingColumns<TTask extends TaskRowDto>(
 		),
 		...extraColumns,
 	])
+}
+
+/** Merges the adjacent per-assignee rows of a task into one cell. */
+export function spanRowsByTask<
+	TTask extends TaskRowDto,
+	TValue extends CellData,
+>({
+	anchorRow,
+	row,
+}: RowSpanContext<AppTableFeatures, TTask, TValue>): boolean {
+	return anchorRow.original.id === row.original.id
+}
+
+const describedTaskIdsCache = new WeakMap<readonly TaskRowDto[], Set<number>>()
+
+// A span predicate only sees two rows at a time, so the task ids with any described row are collected once per data array
+function getDescribedTaskIds(tasks: readonly TaskRowDto[]): Set<number> {
+	const cached = describedTaskIdsCache.get(tasks)
+	if (cached) return cached
+
+	const describedTaskIds = new Set(
+		tasks.filter((task) => task.description).map((task) => task.id),
+	)
+	describedTaskIdsCache.set(tasks, describedTaskIds)
+
+	return describedTaskIds
+}
+
+/** Merges a task's title only when none of its assignee rows has a description. */
+export function spanTitleRowsByTask<
+	TTask extends TaskRowDto,
+	TValue extends CellData,
+>(context: RowSpanContext<AppTableFeatures, TTask, TValue>): boolean {
+	return (
+		spanRowsByTask(context) &&
+		!getDescribedTaskIds(context.table.options.data).has(
+			context.row.original.id,
+		)
+	)
+}
+
+const taskRunLengthsCache = new WeakMap<
+	readonly object[],
+	Map<string, number>
+>()
+
+/** Splits rows into runs of adjacent rows that belong to the same task. */
+function groupAdjacentRowsByTask<TTask extends TaskRowDto>(
+	rows: readonly Row<AppTableFeatures, TTask>[],
+): Row<AppTableFeatures, TTask>[][] {
+	return rows.reduce<Row<AppTableFeatures, TTask>[][]>((runs, row) => {
+		const currentRun = last(runs)
+
+		if (currentRun && last(currentRun)?.original.id === row.original.id) {
+			currentRun.push(row)
+		} else {
+			runs.push([row])
+		}
+
+		return runs
+	}, [])
+}
+
+// Every cell asks about its own row, so the runs of adjacent same-task rows are counted once per row model
+function getTaskRunLengths<TTask extends TaskRowDto>(
+	rows: readonly Row<AppTableFeatures, TTask>[],
+): Map<string, number> {
+	const cached = taskRunLengthsCache.get(rows)
+	if (cached) return cached
+
+	const runLengths = new Map(
+		groupAdjacentRowsByTask(rows).flatMap((run) =>
+			run.map((row) => [row.id, run.length] as const),
+		),
+	)
+	taskRunLengthsCache.set(rows, runLengths)
+
+	return runLengths
+}
+
+/** Whether every assignee row of the row's task sits next to it in the table, so they all show merged. */
+export function isTaskFullyMerged<TTask extends TaskRowDto>(
+	rows: readonly Row<AppTableFeatures, TTask>[],
+	row: Row<AppTableFeatures, TTask>,
+): boolean {
+	const runLength = getTaskRunLengths(rows).get(row.id) ?? 1
+
+	return runLength === row.original.otherAssignees.length + 1
+}
+
+export function hasArchivedAssignee(task: TaskRowDto): boolean {
+	return (
+		!!task.workspaceArchivedAt ||
+		task.otherAssignees.some((other) => other.workspaceArchivedAt)
+	)
 }
 
 /** Keeps the per-assignee rows of a task adjacent so their shared cells can span, preserving first-appearance order. */

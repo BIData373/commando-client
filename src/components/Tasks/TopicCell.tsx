@@ -3,16 +3,21 @@ import HighlightMatch from "../shared/HighlightMatch"
 import { OverflowRow } from "../shared/OverflowRow"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../ui/hover-card"
 
+export const TOPIC_TAG_GAP = 4
+export const TOPIC_TAG_HEIGHT = 22
+
 interface TopicCellProps {
 	tags: string[]
 	searchQuery?: string
+	maxLines?: number
 }
 
-export function TopicCell({ tags, searchQuery }: TopicCellProps) {
+export function TopicCell({ tags, searchQuery, maxLines }: TopicCellProps) {
 	return (
 		<OverflowRow
 			preserveOrder
-			gap={4}
+			gap={TOPIC_TAG_GAP}
+			maxLines={maxLines}
 			items={tags.map((tag) => (
 				<Tag key={tag}>
 					<HighlightMatch text={tag} query={searchQuery ?? ""} variant="mark" />
