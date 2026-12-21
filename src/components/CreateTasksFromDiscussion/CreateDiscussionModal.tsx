@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
 import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
-import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
 import { LEAVE_WITHOUT_SAVING } from "src/functions/discussion-page-utils"
@@ -115,8 +115,6 @@ function CreateDiscussionModal({
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	// Left while the upload or extraction was still in flight: discard what it makes afterwards
-	const isLeftRef = useRef(false)
 	// What the "leave without saving?" popover is asking about; null while it is closed
 	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
 		null,
@@ -236,7 +234,6 @@ function CreateDiscussionModal({
 
 	// Left without saving: the extracted tasks are never kept
 	async function leave() {
-		isLeftRef.current = true
 		await discardExtraction()
 		onClose()
 	}
@@ -307,13 +304,6 @@ function CreateDiscussionModal({
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
 					: (await createSource({ data: { ...values, aiExtraction } })).id
-
-			if (isLeftRef.current) {
-				if (aiExtraction) {
-					await discardDrafts(id)
-				}
-				return
-			}
 
 			setHasExtraction(aiExtraction)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
