@@ -35,8 +35,8 @@ import type {
 	GetSourceParams,
 	GetSourcePathParameters,
 	ListSourcesParams,
-	PublishSourceDto,
-	PublishSourcePathParameters,
+	PublishSourceTasksDto,
+	PublishSourceTasksPathParameters,
 	SourceWithTaskCountsDto,
 	SourceWithTasksDto,
 	UpdateSourceDto,
@@ -345,7 +345,7 @@ export function useGetSource<
 	TError = ErrorType<unknown>,
 >(
 	pathParams: GetSourcePathParameters,
-	params: GetSourceParams | undefined,
+	params: undefined | GetSourceParams,
 	options: {
 		query: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -685,44 +685,45 @@ export const useExtractSource = <
 > => {
 	return useMutation(getExtractSourceMutationOptions(options), queryClient)
 }
-export const publishSource = (
-	{ id }: PublishSourcePathParameters,
-	publishSourceDto: PublishSourceDto,
+export const publishSourceTasks = (
+	{ id }: PublishSourceTasksPathParameters,
+	publishSourceTasksDto: PublishSourceTasksDto,
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
 	return sendRequest<SourceWithTaskCountsDto>(
 		{
-			url: `/source/${id}/publish`,
+			url: `/source/${id}/publish-tasks`,
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			data: publishSourceDto,
+			data: publishSourceTasksDto,
 			signal,
 		},
 		options,
 	)
 }
 
-export const getPublishSourceMutationKey = () => ["publishSource"] as const
+export const getPublishSourceTasksMutationKey = () =>
+	["publishSourceTasks"] as const
 
-export const getPublishSourceMutationOptions = <
+export const getPublishSourceTasksMutationOptions = <
 	TError = ErrorType<unknown>,
 	TContext = unknown,
 >(options?: {
 	mutation?: UseMutationOptions<
-		Awaited<ReturnType<typeof publishSource>>,
+		Awaited<ReturnType<typeof publishSourceTasks>>,
 		TError,
-		PublishSourceMutationVariables,
+		PublishSourceTasksMutationVariables,
 		TContext
 	>
 	request?: SecondParameter<typeof sendRequest>
 }): UseMutationOptions<
-	Awaited<ReturnType<typeof publishSource>>,
+	Awaited<ReturnType<typeof publishSourceTasks>>,
 	TError,
-	PublishSourceMutationVariables,
+	PublishSourceTasksMutationVariables,
 	TContext
 > => {
-	const mutationKey = getPublishSourceMutationKey()
+	const mutationKey = getPublishSourceTasksMutationKey()
 	const { mutation: mutationOptions, request: requestOptions } = options
 		? options.mutation &&
 			"mutationKey" in options.mutation &&
@@ -732,48 +733,48 @@ export const getPublishSourceMutationOptions = <
 		: { mutation: { mutationKey }, request: undefined }
 
 	const mutationFn: MutationFunction<
-		Awaited<ReturnType<typeof publishSource>>,
-		PublishSourceMutationVariables
+		Awaited<ReturnType<typeof publishSourceTasks>>,
+		PublishSourceTasksMutationVariables
 	> = (props) => {
 		const { pathParams, data } = props ?? {}
 
-		return publishSource(pathParams, data, requestOptions)
+		return publishSourceTasks(pathParams, data, requestOptions)
 	}
 
 	return { mutationFn, ...mutationOptions }
 }
 
-export type PublishSourceMutationResult = NonNullable<
-	Awaited<ReturnType<typeof publishSource>>
+export type PublishSourceTasksMutationResult = NonNullable<
+	Awaited<ReturnType<typeof publishSourceTasks>>
 >
-export type PublishSourceMutationBody = PublishSourceDto
-export type PublishSourceMutationError = ErrorType<unknown>
-export type PublishSourceMutationVariables = {
-	pathParams: PublishSourcePathParameters
-	data: PublishSourceDto
+export type PublishSourceTasksMutationBody = PublishSourceTasksDto
+export type PublishSourceTasksMutationError = ErrorType<unknown>
+export type PublishSourceTasksMutationVariables = {
+	pathParams: PublishSourceTasksPathParameters
+	data: PublishSourceTasksDto
 }
 
-export const usePublishSource = <
+export const usePublishSourceTasks = <
 	TError = ErrorType<unknown>,
 	TContext = unknown,
 >(
 	options?: {
 		mutation?: UseMutationOptions<
-			Awaited<ReturnType<typeof publishSource>>,
+			Awaited<ReturnType<typeof publishSourceTasks>>,
 			TError,
-			PublishSourceMutationVariables,
+			PublishSourceTasksMutationVariables,
 			TContext
 		>
 		request?: SecondParameter<typeof sendRequest>
 	},
 	queryClient?: QueryClient,
 ): UseMutationResult<
-	Awaited<ReturnType<typeof publishSource>>,
+	Awaited<ReturnType<typeof publishSourceTasks>>,
 	TError,
-	PublishSourceMutationVariables,
+	PublishSourceTasksMutationVariables,
 	TContext
 > => {
-	return useMutation(getPublishSourceMutationOptions(options), queryClient)
+	return useMutation(getPublishSourceTasksMutationOptions(options), queryClient)
 }
 export const discardSourceDrafts = (
 	{ id }: DiscardSourceDraftsPathParameters,
@@ -781,11 +782,7 @@ export const discardSourceDrafts = (
 	signal?: AbortSignal,
 ) => {
 	return sendRequest<SourceWithTaskCountsDto>(
-		{
-			url: `/source/${id}/drafts`,
-			method: "DELETE",
-			signal,
-		},
+		{ url: `/source/${id}/drafts`, method: "DELETE", signal },
 		options,
 	)
 }
@@ -834,6 +831,7 @@ export const getDiscardSourceDraftsMutationOptions = <
 export type DiscardSourceDraftsMutationResult = NonNullable<
 	Awaited<ReturnType<typeof discardSourceDrafts>>
 >
+
 export type DiscardSourceDraftsMutationError = ErrorType<unknown>
 export type DiscardSourceDraftsMutationVariables = {
 	pathParams: DiscardSourceDraftsPathParameters

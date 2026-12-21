@@ -22,5 +22,6 @@ export interface CreateTaskDto {
 	workspaceId: number
 	/** @nullable */
 	sourceId?: number | null
+	draft?: boolean
 	assignees?: GetTaskAssigneeDto[]
 }

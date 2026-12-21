@@ -7,8 +7,5 @@
  */
 
 export type GetSourceParams = {
-	/**
-	 * Managers only: also return the draft tasks an extraction left in the source
-	 */
 	includeDrafts?: boolean
 }

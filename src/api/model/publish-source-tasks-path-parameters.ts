@@ -6,7 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
-export interface PublishSourceDto {
-	/** @minItems 1 */
-	taskIds: number[]
+export type PublishSourceTasksPathParameters = {
+	id: number
 }

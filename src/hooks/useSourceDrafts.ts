@@ -2,7 +2,7 @@ import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
 	useDiscardSourceDrafts,
-	usePublishSource,
+	usePublishSourceTasks,
 } from "src/api/source/source"
 import { getListTaskRowsQueryKey } from "src/api/task/task"
 import { invalidateQueries } from "src/query-client"
@@ -16,7 +16,8 @@ const errorToastOptions = {
  * the given drafts and deletes the rest; discarding deletes them all.
  */
 export function useSourceDrafts(workspaceId: number) {
-	const { mutateAsync: publishSource } = usePublishSource(errorToastOptions)
+	const { mutateAsync: publishSourceTasks } =
+		usePublishSourceTasks(errorToastOptions)
 	const { mutateAsync: discardSourceDrafts } =
 		useDiscardSourceDrafts(errorToastOptions)
 
@@ -30,7 +31,7 @@ export function useSourceDrafts(workspaceId: number) {
 
 	async function publishDrafts(sourceId: number, taskIds: number[]) {
 		try {
-			await publishSource({
+			await publishSourceTasks({
 				pathParams: { id: sourceId },
 				data: { taskIds },
 			})
