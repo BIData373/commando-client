@@ -116,7 +116,7 @@ function CreateDiscussionModal({
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	const [pendingLeave, setPendingLeave] = useState<LeaveTarget | null>(null)
+	const [pendingLeave, setPendingLeave] = useState<LeaveTarget>()
 	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
 	const [filledCount, setFilledCount] = useState(0)
 
@@ -217,9 +217,10 @@ function CreateDiscussionModal({
 		form.setFieldValue("attachment", file)
 	}
 
-	// Leaving drops the extraction's drafts, and the document too when it was uploaded for it
-	async function leaveTo(target: LeaveTarget) {
-		setPendingLeave(null)
+	// Drops the extraction's drafts, and its document when it was uploaded for it.
+	// Confirming the popover calls it with no target, so it goes where was asked.
+	async function leave(target = pendingLeave) {
+		setPendingLeave(undefined)
 		setExtractionAttachmentId(undefined)
 
 		if (
@@ -230,42 +231,25 @@ function CreateDiscussionModal({
 			await discardDrafts(existingSourceId, extractionAttachmentId, isUploaded)
 		}
 
-		if (target === "close") {
+		if (target === "back") {
+			setFilledCount(0)
+			setStep(Steps.Discussion)
+		} else {
 			onClose()
-			return
 		}
-
-		// The table unmounts on the first step, so its rows and their count go with it
-		setFilledCount(0)
-		setStep(Steps.Discussion)
 	}
 
 	// Nothing to lose with an empty table, so no question is asked
 	function requestLeave(target: LeaveTarget) {
 		if (filledCount === 0) {
-			leaveTo(target)
-			return
+			leave(target)
+		} else {
+			setPendingLeave(target)
 		}
-
-		setPendingLeave(target)
-	}
-
-	function confirmLeave() {
-		if (pendingLeave) {
-			leaveTo(pendingLeave)
-		}
-	}
-
-	function cancelLeave() {
-		setPendingLeave(null)
 	}
 
 	function handleOpenChange(open: boolean) {
 		if (!open) requestLeave("close")
-	}
-
-	function handleBackClick() {
-		requestLeave("back")
 	}
 
 	function handleContinue() {
@@ -445,14 +429,14 @@ function CreateDiscussionModal({
 			trigger={
 				<TasksTableBackButton
 					data-testid={TEST_IDS.discussion.back}
-					onClick={handleBackClick}
+					onClick={() => requestLeave("back")}
 				>
 					חזור
 				</TasksTableBackButton>
 			}
-			open={pendingLeave !== null}
-			onOpenChange={cancelLeave}
-			onConfirm={confirmLeave}
+			open={pendingLeave !== undefined}
+			onOpenChange={() => setPendingLeave(undefined)}
+			onConfirm={leave}
 			openManually
 			title={LEAVE_WITHOUT_SAVING.title}
 			description={LEAVE_WITHOUT_SAVING.text}
