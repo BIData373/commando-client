@@ -105,6 +105,10 @@ export const getCreateTaskResponseMock = (
 	]),
 	flagged: faker.datatype.boolean(),
 	draft: faker.datatype.boolean(),
+	sourceAttachmentId: faker.helpers.arrayElement([
+		faker.number.float({ fractionDigits: 2 }),
+		null,
+	]),
 	deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 	creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 	dueDate: faker.helpers.arrayElement([
@@ -792,6 +796,10 @@ export const getListTasksResponseMock = (): TaskDto[] =>
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -1399,6 +1407,10 @@ export const getListTaskRowsResponseMock = (): TaskRowDto[] =>
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -2127,6 +2139,10 @@ export const getListPersonalTasksResponseMock = (): TaskWithWorkspaceDto[] =>
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -2824,6 +2840,10 @@ export const getListPersonalTaskRowsResponseMock =
 			]),
 			flagged: faker.datatype.boolean(),
 			draft: faker.datatype.boolean(),
+			sourceAttachmentId: faker.helpers.arrayElement([
+				faker.number.float({ fractionDigits: 2 }),
+				null,
+			]),
 			deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 			creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 			dueDate: faker.helpers.arrayElement([
@@ -3645,6 +3665,10 @@ export const getGetTaskResponseMock = (
 	]),
 	flagged: faker.datatype.boolean(),
 	draft: faker.datatype.boolean(),
+	sourceAttachmentId: faker.helpers.arrayElement([
+		faker.number.float({ fractionDigits: 2 }),
+		null,
+	]),
 	deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 	creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 	dueDate: faker.helpers.arrayElement([
@@ -4324,6 +4348,10 @@ export const getUpdateTaskResponseMock = (
 	]),
 	flagged: faker.datatype.boolean(),
 	draft: faker.datatype.boolean(),
+	sourceAttachmentId: faker.helpers.arrayElement([
+		faker.number.float({ fractionDigits: 2 }),
+		null,
+	]),
 	deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 	creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 	dueDate: faker.helpers.arrayElement([
@@ -5003,6 +5031,10 @@ export const getDeleteTaskResponseMock = (
 	]),
 	flagged: faker.datatype.boolean(),
 	draft: faker.datatype.boolean(),
+	sourceAttachmentId: faker.helpers.arrayElement([
+		faker.number.float({ fractionDigits: 2 }),
+		null,
+	]),
 	deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 	creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 	dueDate: faker.helpers.arrayElement([

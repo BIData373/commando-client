@@ -105,8 +105,11 @@ export function CreateDiscussionTasksModal({
 			workspaceId,
 			sourceId,
 			groupKey: row.rowKey,
-			...(extraction.hasExtraction &&
-				row.taskId === undefined && { draft: true }),
+			...(extraction.attachmentId !== undefined &&
+				row.taskId === undefined && {
+					draft: true,
+					sourceAttachmentId: extraction.attachmentId,
+				}),
 			creationType: resolveCreationType(row),
 			assignees: row.assigneeIds.map((assigneeId) => ({
 				id: assigneeId,

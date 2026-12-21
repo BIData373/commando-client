@@ -154,6 +154,10 @@ export const getListAssigneeTaskStatusesResponseMock =
 				]),
 				flagged: faker.datatype.boolean(),
 				draft: faker.datatype.boolean(),
+				sourceAttachmentId: faker.helpers.arrayElement([
+					faker.number.float({ fractionDigits: 2 }),
+					null,
+				]),
 				deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 				creationType: faker.helpers.arrayElement(
 					Object.values(TaskCreationType),
@@ -940,6 +944,10 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -1707,6 +1715,10 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([

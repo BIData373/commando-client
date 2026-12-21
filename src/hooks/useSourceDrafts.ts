@@ -4,6 +4,7 @@ import {
 	useDiscardSourceExtraction,
 	usePublishSourceTasks,
 } from "src/api/source/source"
+import { useDeleteSourceAttachment } from "src/api/source-attachment/source-attachment"
 import { getListTaskRowsQueryKey } from "src/api/task/task"
 import { invalidateQueries } from "src/query-client"
 
@@ -13,13 +14,16 @@ const errorToastOptions = {
 
 /**
  * Publishes or discards the draft tasks an AI extraction left in a discussion. Publishing keeps only
- * the given drafts and deletes the rest; discarding deletes them all.
+ * the given drafts and deletes the rest of their document's; discarding deletes them all, along
+ * with the document itself when it was uploaded for the extraction.
  */
 export function useSourceDrafts(workspaceId: number) {
 	const { mutateAsync: publishSourceTasks } =
 		usePublishSourceTasks(errorToastOptions)
 	const { mutateAsync: discardSourceExtraction } =
 		useDiscardSourceExtraction(errorToastOptions)
+	const { mutateAsync: deleteSourceAttachment } =
+		useDeleteSourceAttachment(errorToastOptions)
 
 	function invalidateSource(sourceId: number) {
 		invalidateQueries([
@@ -44,11 +48,19 @@ export function useSourceDrafts(workspaceId: number) {
 		}
 	}
 
-	async function discardDrafts(sourceId: number, attachmentId: number) {
+	async function discardDrafts(
+		sourceId: number,
+		attachmentId: number,
+		withDocument = false,
+	) {
 		try {
-			await discardSourceExtraction({
-				pathParams: { id: sourceId, attachmentId },
-			})
+			if (withDocument) {
+				await deleteSourceAttachment({ pathParams: { id: attachmentId } })
+			} else {
+				await discardSourceExtraction({
+					pathParams: { id: sourceId, attachmentId },
+				})
+			}
 			return true
 		} catch (error) {
 			console.error("Failed to discard the extracted tasks", error)

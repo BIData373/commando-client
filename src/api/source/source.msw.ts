@@ -703,6 +703,10 @@ export const getGetSourceResponseMock = (
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -1896,6 +1900,10 @@ export const getGetSourceReviewResponseMock = (
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -3285,6 +3293,10 @@ export const getAiExtractionCallbackResponseMock = (
 		]),
 		flagged: faker.datatype.boolean(),
 		draft: faker.datatype.boolean(),
+		sourceAttachmentId: faker.helpers.arrayElement([
+			faker.number.float({ fractionDigits: 2 }),
+			null,
+		]),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([

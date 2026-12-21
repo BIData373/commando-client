@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
 import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
-import { useEffect, useEffectEvent, useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
 import { LEAVE_WITHOUT_SAVING } from "src/functions/discussion-page-utils"
@@ -117,8 +117,12 @@ function CreateDiscussionModal({
 	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
 		null,
 	)
-	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
-	const hasExtraction = extractionAttachmentId !== undefined
+	// isUploaded: the document came with this extraction, so leaving deletes it too
+	const [extraction, setExtraction] = useState<{
+		attachmentId: number
+		isUploaded: boolean
+	}>()
+	const hasExtraction = extraction !== undefined
 	const [tableKey, setTableKey] = useState(0)
 	const [filledCount, setFilledCount] = useState(0)
 
@@ -220,13 +224,17 @@ function CreateDiscussionModal({
 	}
 
 	async function discardExtraction() {
-		const attachmentId = extractionAttachmentId
+		const discarded = extraction
 
-		setExtractionAttachmentId(undefined)
+		setExtraction(undefined)
 		setTableKey((key) => key + 1)
 
-		if (attachmentId !== undefined && existingSourceId !== undefined) {
-			await discardDrafts(existingSourceId, attachmentId)
+		if (discarded && existingSourceId !== undefined) {
+			await discardDrafts(
+				existingSourceId,
+				discarded.attachmentId,
+				discarded.isUploaded,
+			)
 		}
 	}
 
@@ -258,14 +266,6 @@ function CreateDiscussionModal({
 		if (!open) handleLeave()
 	}
 
-	// Left for good when the modal unmounts, such as on navigating away
-	const discardOnLeave = useEffectEvent(() => {
-		if (hasExtraction && existingSourceId !== undefined) {
-			discardDrafts(existingSourceId, extractionAttachmentId)
-		}
-	})
-	useEffect(() => () => discardOnLeave(), [])
-
 	function handleContinue() {
 		form.handleSubmit({ aiExtraction: false })
 	}
@@ -295,12 +295,12 @@ function CreateDiscussionModal({
 		}
 
 		try {
-			const { id, attachmentId } =
+			const { id, started } =
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
 					: await createNewSource(aiExtraction)
 
-			setExtractionAttachmentId(attachmentId)
+			setExtraction(started)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
@@ -314,7 +314,15 @@ function CreateDiscussionModal({
 		})
 
 		// The server extracts the first (and only) document of a new discussion
-		return { id, attachmentId: aiExtraction ? attachments[0]?.id : undefined }
+		const [attachment] = attachments
+
+		return {
+			id,
+			started:
+				aiExtraction && attachment
+					? { attachmentId: attachment.id, isUploaded: true }
+					: undefined,
+		}
 	}
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
@@ -328,11 +336,18 @@ function CreateDiscussionModal({
 					})
 				: source?.attachments[0]
 
-		const attachmentId =
-			aiExtraction && extractionAttachment ? extractionAttachment.id : undefined
+		const started =
+			aiExtraction && extractionAttachment
+				? {
+						attachmentId: extractionAttachment.id,
+						isUploaded: attachment instanceof File,
+					}
+				: undefined
 
-		if (attachmentId !== undefined) {
-			await extractSource({ pathParams: { id, attachmentId } })
+		if (started) {
+			await extractSource({
+				pathParams: { id, attachmentId: started.attachmentId },
+			})
 		}
 
 		invalidateQueries([
@@ -340,7 +355,7 @@ function CreateDiscussionModal({
 			getListSourcesQueryKey({ workspaceId }),
 		])
 
-		return { id, attachmentId }
+		return { id, started }
 	}
 
 	function resolveCreationType(
@@ -401,7 +416,11 @@ function CreateDiscussionModal({
 					workspaceId,
 					sourceId: existingSourceId,
 					groupKey: String(id),
-					...(hasExtraction && taskId === undefined && { draft: true }),
+					...(extraction &&
+						taskId === undefined && {
+							draft: true,
+							sourceAttachmentId: extraction.attachmentId,
+						}),
 					creationType: resolveCreationType(taskId, touched),
 					assignees: assigneeIds.map((assigneeId) => ({
 						id: assigneeId,
@@ -439,8 +458,8 @@ function CreateDiscussionModal({
 	}
 
 	const extractionTarget =
-		existingSourceId !== undefined && hasExtraction
-			? { sourceId: existingSourceId, attachmentId: extractionAttachmentId }
+		existingSourceId !== undefined && extraction
+			? { sourceId: existingSourceId, attachmentId: extraction.attachmentId }
 			: undefined
 
 	const isTasksStepLoading =

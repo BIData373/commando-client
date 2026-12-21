@@ -131,8 +131,11 @@ function ExtractionTasksTable({
 		)
 	}
 
-	// The source also carries its live tasks: only the extraction's drafts belong in the table
-	const drafts = filter(source?.tasks, "draft")
+	// The source also carries its live tasks and other documents' drafts: only this one's belong here
+	const drafts = filter(source?.tasks, {
+		draft: true,
+		sourceAttachmentId: attachmentId,
+	})
 
 	return (
 		<CreateTasksTable

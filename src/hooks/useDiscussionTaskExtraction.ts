@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import type { SourceWithTasksDto } from "src/api/model"
-import { useExtractSource } from "src/api/source/source"
+import { getGetSourceQueryKey, useExtractSource } from "src/api/source/source"
 import { useCreateSourceAttachment } from "src/api/source-attachment/source-attachment"
+import { invalidateQueries } from "src/query-client"
 import { useSourceDrafts } from "./useSourceDrafts"
 
 const errorToastOptions = {
@@ -11,7 +12,7 @@ const errorToastOptions = {
 /**
  * Extracts tasks from a file into an existing discussion. The server keeps the file as an internal
  * document and creates the tasks as drafts; ExtractionTasksTable then follows the extraction.
- * Saving publishes the drafts that are kept, leaving without saving deletes them all.
+ * Saving publishes the drafts that are kept; leaving without saving deletes them and the document.
  */
 export function useDiscussionTaskExtraction(
 	source: Pick<SourceWithTasksDto, "id" | "workspaceId">,
@@ -30,13 +31,9 @@ export function useDiscussionTaskExtraction(
 
 	async function discard() {
 		if (attachmentId !== undefined) {
-			await discardDrafts(sourceId, attachmentId)
+			await discardDrafts(sourceId, attachmentId, true)
 		}
 	}
-
-	// Left by navigating away without saving or discarding
-	const discardOnLeave = useEffectEvent(discard)
-	useEffect(() => () => void discardOnLeave(), [])
 
 	async function start(file: File) {
 		fileRef.current = file
@@ -52,6 +49,7 @@ export function useDiscussionTaskExtraction(
 			})
 
 			setAttachmentId(attachment.id)
+			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 		} catch (error) {
 			console.error("Failed to start the task extraction", error)
 			setHasStartFailed(true)
