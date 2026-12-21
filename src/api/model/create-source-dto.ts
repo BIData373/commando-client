@@ -13,7 +13,6 @@ export interface CreateSourceDto {
 	/** @nullable */
 	date?: Date | null
 	tags?: string[]
-	draft?: boolean
 	tasks?: CreateSourceTaskDto[]
 	/** @nullable */
 	attachment?: Blob | File | null

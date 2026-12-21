@@ -18,10 +18,9 @@ export function DiscussionPageTabs({ sourceId }: DiscussionPageTabsProps) {
 	const {
 		workspace: { urlName },
 	} = useWorkspace()
-	const { data: tasksCount = 0 } = useGetSource(
-		{ id: sourceId },
-		{ query: { select: (source) => sum(values(source.taskCounts)) } },
-	)
+	const { data: tasksCount = 0 } = useGetSource({ id: sourceId }, undefined, {
+		query: { select: (source) => sum(values(source.taskCounts)) },
+	})
 	const { totalCount: documentsCount } = useDiscussionDocuments(sourceId)
 	const params = { urlName, discussionId: String(sourceId) }
 

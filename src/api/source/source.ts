@@ -29,10 +29,14 @@ import type {
 	AiExtractionCallbackPathParameters,
 	CreateSourceDto,
 	DeleteSourcePathParameters,
+	DiscardSourceDraftsPathParameters,
 	ExtractSourcePathParameters,
 	GetAIExtractionCallbackDto,
+	GetSourceParams,
 	GetSourcePathParameters,
 	ListSourcesParams,
+	PublishSourceDto,
+	PublishSourcePathParameters,
 	SourceWithTaskCountsDto,
 	SourceWithTasksDto,
 	UpdateSourceDto,
@@ -282,17 +286,21 @@ export function useListSources<
 
 export const getSource = (
 	{ id }: GetSourcePathParameters,
+	params?: GetSourceParams,
 	options?: SecondParameter<typeof sendRequest>,
 	signal?: AbortSignal,
 ) => {
 	return sendRequest<SourceWithTasksDto>(
-		{ url: `/source/${id}`, method: "GET", signal },
+		{ url: `/source/${id}`, method: "GET", params, signal },
 		options,
 	)
 }
 
-export const getGetSourceQueryKey = ({ id }: GetSourcePathParameters) => {
-	return [`/source/${id}`] as const
+export const getGetSourceQueryKey = (
+	{ id }: GetSourcePathParameters,
+	params?: GetSourceParams,
+) => {
+	return [`/source/${id}`, ...(params ? [params] : [])] as const
 }
 
 export const getGetSourceQueryOptions = <
@@ -300,6 +308,7 @@ export const getGetSourceQueryOptions = <
 	TError = ErrorType<unknown>,
 >(
 	{ id }: GetSourcePathParameters,
+	params?: GetSourceParams,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -309,11 +318,12 @@ export const getGetSourceQueryOptions = <
 ) => {
 	const { query: queryOptions, request: requestOptions } = options ?? {}
 
-	const queryKey = queryOptions?.queryKey ?? getGetSourceQueryKey({ id })
+	const queryKey =
+		queryOptions?.queryKey ?? getGetSourceQueryKey({ id }, params)
 
 	const queryFn: QueryFunction<Awaited<ReturnType<typeof getSource>>> = ({
 		signal,
-	}) => getSource({ id }, requestOptions, signal)
+	}) => getSource({ id }, params, requestOptions, signal)
 
 	return {
 		queryKey,
@@ -335,6 +345,7 @@ export function useGetSource<
 	TError = ErrorType<unknown>,
 >(
 	pathParams: GetSourcePathParameters,
+	params: GetSourceParams | undefined,
 	options: {
 		query: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -358,6 +369,7 @@ export function useGetSource<
 	TError = ErrorType<unknown>,
 >(
 	pathParams: GetSourcePathParameters,
+	params?: GetSourceParams,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -381,6 +393,7 @@ export function useGetSource<
 	TError = ErrorType<unknown>,
 >(
 	pathParams: GetSourcePathParameters,
+	params?: GetSourceParams,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -397,6 +410,7 @@ export function useGetSource<
 	TError = ErrorType<unknown>,
 >(
 	{ id }: GetSourcePathParameters,
+	params?: GetSourceParams,
 	options?: {
 		query?: Partial<
 			UseQueryOptions<Awaited<ReturnType<typeof getSource>>, TError, TData>
@@ -407,7 +421,7 @@ export function useGetSource<
 ): UseQueryResult<TData, TError> & {
 	queryKey: DataTag<QueryKey, TData, TError>
 } {
-	const queryOptions = getGetSourceQueryOptions({ id }, options)
+	const queryOptions = getGetSourceQueryOptions({ id }, params, options)
 
 	const query = useQuery(queryOptions, queryClient) as UseQueryResult<
 		TData,
@@ -670,6 +684,185 @@ export const useExtractSource = <
 	TContext
 > => {
 	return useMutation(getExtractSourceMutationOptions(options), queryClient)
+}
+export const publishSource = (
+	{ id }: PublishSourcePathParameters,
+	publishSourceDto: PublishSourceDto,
+	options?: SecondParameter<typeof sendRequest>,
+	signal?: AbortSignal,
+) => {
+	return sendRequest<SourceWithTaskCountsDto>(
+		{
+			url: `/source/${id}/publish`,
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			data: publishSourceDto,
+			signal,
+		},
+		options,
+	)
+}
+
+export const getPublishSourceMutationKey = () => ["publishSource"] as const
+
+export const getPublishSourceMutationOptions = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(options?: {
+	mutation?: UseMutationOptions<
+		Awaited<ReturnType<typeof publishSource>>,
+		TError,
+		PublishSourceMutationVariables,
+		TContext
+	>
+	request?: SecondParameter<typeof sendRequest>
+}): UseMutationOptions<
+	Awaited<ReturnType<typeof publishSource>>,
+	TError,
+	PublishSourceMutationVariables,
+	TContext
+> => {
+	const mutationKey = getPublishSourceMutationKey()
+	const { mutation: mutationOptions, request: requestOptions } = options
+		? options.mutation &&
+			"mutationKey" in options.mutation &&
+			options.mutation.mutationKey
+			? options
+			: { ...options, mutation: { ...options.mutation, mutationKey } }
+		: { mutation: { mutationKey }, request: undefined }
+
+	const mutationFn: MutationFunction<
+		Awaited<ReturnType<typeof publishSource>>,
+		PublishSourceMutationVariables
+	> = (props) => {
+		const { pathParams, data } = props ?? {}
+
+		return publishSource(pathParams, data, requestOptions)
+	}
+
+	return { mutationFn, ...mutationOptions }
+}
+
+export type PublishSourceMutationResult = NonNullable<
+	Awaited<ReturnType<typeof publishSource>>
+>
+export type PublishSourceMutationBody = PublishSourceDto
+export type PublishSourceMutationError = ErrorType<unknown>
+export type PublishSourceMutationVariables = {
+	pathParams: PublishSourcePathParameters
+	data: PublishSourceDto
+}
+
+export const usePublishSource = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(
+	options?: {
+		mutation?: UseMutationOptions<
+			Awaited<ReturnType<typeof publishSource>>,
+			TError,
+			PublishSourceMutationVariables,
+			TContext
+		>
+		request?: SecondParameter<typeof sendRequest>
+	},
+	queryClient?: QueryClient,
+): UseMutationResult<
+	Awaited<ReturnType<typeof publishSource>>,
+	TError,
+	PublishSourceMutationVariables,
+	TContext
+> => {
+	return useMutation(getPublishSourceMutationOptions(options), queryClient)
+}
+export const discardSourceDrafts = (
+	{ id }: DiscardSourceDraftsPathParameters,
+	options?: SecondParameter<typeof sendRequest>,
+	signal?: AbortSignal,
+) => {
+	return sendRequest<SourceWithTaskCountsDto>(
+		{
+			url: `/source/${id}/drafts`,
+			method: "DELETE",
+			signal,
+		},
+		options,
+	)
+}
+
+export const getDiscardSourceDraftsMutationKey = () =>
+	["discardSourceDrafts"] as const
+
+export const getDiscardSourceDraftsMutationOptions = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(options?: {
+	mutation?: UseMutationOptions<
+		Awaited<ReturnType<typeof discardSourceDrafts>>,
+		TError,
+		DiscardSourceDraftsMutationVariables,
+		TContext
+	>
+	request?: SecondParameter<typeof sendRequest>
+}): UseMutationOptions<
+	Awaited<ReturnType<typeof discardSourceDrafts>>,
+	TError,
+	DiscardSourceDraftsMutationVariables,
+	TContext
+> => {
+	const mutationKey = getDiscardSourceDraftsMutationKey()
+	const { mutation: mutationOptions, request: requestOptions } = options
+		? options.mutation &&
+			"mutationKey" in options.mutation &&
+			options.mutation.mutationKey
+			? options
+			: { ...options, mutation: { ...options.mutation, mutationKey } }
+		: { mutation: { mutationKey }, request: undefined }
+
+	const mutationFn: MutationFunction<
+		Awaited<ReturnType<typeof discardSourceDrafts>>,
+		DiscardSourceDraftsMutationVariables
+	> = (props) => {
+		const { pathParams } = props ?? {}
+
+		return discardSourceDrafts(pathParams, requestOptions)
+	}
+
+	return { mutationFn, ...mutationOptions }
+}
+
+export type DiscardSourceDraftsMutationResult = NonNullable<
+	Awaited<ReturnType<typeof discardSourceDrafts>>
+>
+export type DiscardSourceDraftsMutationError = ErrorType<unknown>
+export type DiscardSourceDraftsMutationVariables = {
+	pathParams: DiscardSourceDraftsPathParameters
+}
+
+export const useDiscardSourceDrafts = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(
+	options?: {
+		mutation?: UseMutationOptions<
+			Awaited<ReturnType<typeof discardSourceDrafts>>,
+			TError,
+			DiscardSourceDraftsMutationVariables,
+			TContext
+		>
+		request?: SecondParameter<typeof sendRequest>
+	},
+	queryClient?: QueryClient,
+): UseMutationResult<
+	Awaited<ReturnType<typeof discardSourceDrafts>>,
+	TError,
+	DiscardSourceDraftsMutationVariables,
+	TContext
+> => {
+	return useMutation(
+		getDiscardSourceDraftsMutationOptions(options),
+		queryClient,
+	)
 }
 export const aiExtractionCallback = (
 	{ id }: AiExtractionCallbackPathParameters,

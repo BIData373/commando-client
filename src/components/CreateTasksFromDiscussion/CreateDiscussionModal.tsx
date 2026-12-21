@@ -1,12 +1,14 @@
 import styled from "@emotion/styled"
+import { useDisclosure } from "@mantine/hooks"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
 import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
+import { LEAVE_WITHOUT_SAVING } from "src/functions/discussion-page-utils"
 import { count, createTaskMessage } from "src/functions/toast-messages"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
 import { AI_ENABLED } from "src/utils/env-utils"
@@ -33,7 +35,9 @@ import {
 import { formatDate } from "../../functions/date-utils"
 import { findExtractionAttachment } from "../../hooks/useDiscussionTaskExtraction"
 import { useSaveTasks } from "../../hooks/useSaveTasks"
+import { getDraftTaskIds, useSourceDrafts } from "../../hooks/useSourceDrafts"
 import { invalidateQueries } from "../../query-client"
+import { ConfirmPopover } from "../shared/ConfirmPopover"
 import { ModalContent } from "../shared/ModalContent"
 import { Dialog } from "../ui/dialog"
 import {
@@ -109,10 +113,24 @@ function CreateDiscussionModal({
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
+	const savedRef = useRef(false)
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(
 		workspaceId,
-		onClose,
+		() => {
+			savedRef.current = true
+		},
 	)
+	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
+
+	// The discussion an AI extraction made drafts in, until they are published or discarded
+	const draftSourceIdRef = useRef<number | undefined>(undefined)
+	// Left while the upload or extraction was still in flight: discard what it makes afterwards
+	const isLeftRef = useRef(false)
+	const leaveIntentRef = useRef<"back" | "close">("close")
+	const [hasExtraction, setHasExtraction] = useState(false)
+	const [tableKey, setTableKey] = useState(0)
+	const [filledCount, setFilledCount] = useState(0)
+	const [isLeaveConfirmOpen, leaveConfirmHandlers] = useDisclosure(false)
 
 	const [step, setStep] = useState<Steps>(
 		sourceId ? Steps.Tasks : Steps.Discussion,
@@ -143,6 +161,7 @@ function CreateDiscussionModal({
 
 	const { data: source } = useGetSource(
 		{ id: existingSourceId ?? -1 },
+		undefined,
 		{ query: { enabled: existingSourceId !== undefined } },
 	)
 
@@ -211,9 +230,61 @@ function CreateDiscussionModal({
 		form.setFieldValue("attachment", file)
 	}
 
-	function handleOpenChange(open: boolean) {
-		if (!open) onClose()
+	async function discardExtraction() {
+		const draftSourceId = draftSourceIdRef.current
+
+		draftSourceIdRef.current = undefined
+		setHasExtraction(false)
+		setTableKey((key) => key + 1)
+
+		if (draftSourceId !== undefined) {
+			await discardDrafts(draftSourceId)
+		}
 	}
+
+	// Left without saving: the extracted tasks are never kept
+	async function leave() {
+		isLeftRef.current = true
+		await discardExtraction()
+		onClose()
+	}
+
+	function confirmLeave() {
+		leaveConfirmHandlers.close()
+
+		if (leaveIntentRef.current === "back") {
+			handleBack()
+		} else {
+			leave()
+		}
+	}
+
+	// Nothing to lose with an empty table, so no question is asked
+	function handleLeave() {
+		leaveIntentRef.current = "close"
+
+		if (filledCount === 0) {
+			leave()
+			return
+		}
+
+		leaveConfirmHandlers.open()
+	}
+
+	function handleOpenChange(open: boolean) {
+		if (!open) handleLeave()
+	}
+
+	// Left for good when the modal unmounts, such as on navigating away
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reads the latest refs on unmount only
+	useEffect(
+		() => () => {
+			if (draftSourceIdRef.current !== undefined) {
+				discardExtraction()
+			}
+		},
+		[],
+	)
 
 	function handleContinue() {
 		form.handleSubmit({ aiExtraction: false })
@@ -223,8 +294,21 @@ function CreateDiscussionModal({
 		form.handleSubmit({ aiExtraction: true })
 	}
 
-	function handleBack() {
+	async function handleBack() {
+		// The extraction belongs to the tasks step: going back drops it
+		await discardExtraction()
 		setStep(Steps.Discussion)
+	}
+
+	function handleBackClick() {
+		leaveIntentRef.current = "back"
+
+		if (filledCount === 0) {
+			handleBack()
+			return
+		}
+
+		leaveConfirmHandlers.open()
 	}
 
 	async function createAndAdvance(aiExtraction: boolean) {
@@ -238,6 +322,17 @@ function CreateDiscussionModal({
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
 					: (await createSource({ data: { ...values, aiExtraction } })).id
+
+			if (aiExtraction) {
+				draftSourceIdRef.current = id
+			}
+
+			if (isLeftRef.current) {
+				await discardExtraction()
+				return
+			}
+
+			setHasExtraction(aiExtraction)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
@@ -257,6 +352,7 @@ function CreateDiscussionModal({
 				: source?.attachments[0]
 
 		if (aiExtraction && extractionAttachment) {
+			draftSourceIdRef.current = id
 			await extractSource({
 				pathParams: { id, attachmentId: extractionAttachment.id },
 			})
@@ -336,14 +432,29 @@ function CreateDiscussionModal({
 				}),
 			)
 
+			savedRef.current = false
 			await saveTasks(inputs)
 
-			await updateSource({
-				pathParams: { id: existingSourceId },
-				data: { draft: false },
-			})
+			if (!savedRef.current) {
+				return
+			}
+
+			// Only the drafts still in the table are published; the rest of them are deleted
+			if (draftSourceIdRef.current !== undefined) {
+				const draftTaskIds = getDraftTaskIds(taskRows)
+
+				if (draftTaskIds.length > 0) {
+					if (!(await publishDrafts(existingSourceId, draftTaskIds))) {
+						return
+					}
+					draftSourceIdRef.current = undefined
+				} else {
+					await discardExtraction()
+				}
+			}
 
 			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])
+			onClose()
 		}
 	}
 
@@ -360,7 +471,8 @@ function CreateDiscussionModal({
 		return !value ? "יש לבחור תאריך" : undefined
 	}
 
-	const extractionAttachment = source && findExtractionAttachment(source)
+	const extractionAttachment =
+		hasExtraction && source ? findExtractionAttachment(source) : undefined
 	const extractionTarget =
 		existingSourceId !== undefined && extractionAttachment
 			? { sourceId: existingSourceId, attachmentId: extractionAttachment.id }
@@ -476,15 +588,33 @@ function CreateDiscussionModal({
 
 					<StepPane $active={isCurrentStepTasks}>
 						<CreateTasksTable
+							// Remounts to drop the rows of a discarded extraction
+							key={tableKey}
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
+							onFilledCountChange={setFilledCount}
 							backButton={
-								<TasksTableBackButton
-									data-testid={TEST_IDS.discussion.back}
-									onClick={handleBack}
-								>
-									חזור
-								</TasksTableBackButton>
+								<ConfirmPopover
+									testId={TEST_IDS.discussionPage.leaveConfirm}
+									trigger={
+										<TasksTableBackButton
+											data-testid={TEST_IDS.discussion.back}
+											onClick={handleBackClick}
+										>
+											חזור
+										</TasksTableBackButton>
+									}
+									open={isLeaveConfirmOpen}
+									onOpenChange={leaveConfirmHandlers.set}
+									onConfirm={confirmLeave}
+									openManually
+									title={LEAVE_WITHOUT_SAVING.title}
+									description={LEAVE_WITHOUT_SAVING.text}
+									confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
+									cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
+									side="top"
+									align="end"
+								/>
 							}
 							isLoading={isTasksStepLoading}
 							extraction={extractionTarget}

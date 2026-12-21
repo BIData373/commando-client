@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { map } from "lodash"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
 	ExtractionStatus,
 	type SourceWithTasksDto,
@@ -56,7 +56,8 @@ function resolveCreationType({ taskId, touched }: NewTaskRow) {
 
 /**
  * Step 2 of "create tasks from a discussion", for a discussion that already exists.
- * Opened for a discussion an earlier extraction left as a draft, it picks that extraction up.
+ * An extraction started here leaves its tasks as drafts: saving publishes the ones kept, leaving
+ * without saving deletes them all.
  */
 export function CreateDiscussionTasksModal({
 	source,
@@ -70,9 +71,13 @@ export function CreateDiscussionTasksModal({
 	const [isLeaveConfirmOpen, leaveConfirmHandlers] = useDisclosure(false)
 	const [isClosing, closingHandlers] = useDisclosure(false)
 
+	const savedRef = useRef(false)
+
 	const { saveTasks, isPending } = useSaveTasks(
 		workspaceId,
-		handleSaved,
+		() => {
+			savedRef.current = true
+		},
 		TASKS_CREATED_MESSAGE,
 	)
 	const { mutate: deleteTask } = useDeleteTask({
@@ -91,16 +96,9 @@ export function CreateDiscussionTasksModal({
 		}
 	}, [extractionFile])
 
-	function handleSaved() {
-		invalidateQueries([
-			getGetSourceQueryKey({ id: sourceId }),
-			getListSourcesQueryKey({ workspaceId }),
-		])
-		onClose()
-	}
-
-	// Saved while the discussion is still a draft, so publishing announces them with their final assignees
+	// Saved while they are still drafts, so publishing announces them with their final assignees
 	async function handleSave(rows: NewTaskRow[]) {
+		savedRef.current = false
 		await saveTasks(
 			rows.map((row) => ({
 				taskId: row.taskId,
@@ -121,7 +119,15 @@ export function CreateDiscussionTasksModal({
 			})),
 		)
 
-		await extraction.publish()
+		if (!savedRef.current || !(await extraction.publish(rows))) {
+			return
+		}
+
+		invalidateQueries([
+			getGetSourceQueryKey({ id: sourceId }),
+			getListSourcesQueryKey({ workspaceId }),
+		])
+		onClose()
 	}
 
 	// Removed rows the AI already created are deleted on the spot

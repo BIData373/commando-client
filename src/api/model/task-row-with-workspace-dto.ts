@@ -31,6 +31,7 @@ export interface TaskRowWithWorkspaceDto {
 	/** @nullable */
 	description: string | null
 	flagged: boolean
+	draft: boolean
 	deadlineType: DeadlineType
 	creationType: TaskCreationType
 	/** @nullable */

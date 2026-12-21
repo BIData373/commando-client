@@ -162,7 +162,6 @@ export const getCreateSourceResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -367,7 +366,6 @@ export const getListSourcesResponseMock = (): SourceWithTaskCountsDto[] =>
 			visibleToAssignees: faker.datatype.boolean(),
 			sourceId: faker.number.float({ fractionDigits: 2 }),
 		})),
-		draft: faker.datatype.boolean(),
 		tags: Array.from(
 			{ length: faker.number.int({ min: 1, max: 10 }) },
 			(_, i) => i + 1,
@@ -563,7 +561,6 @@ export const getGetSourceResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -704,6 +701,7 @@ export const getGetSourceResponseMock = (
 			null,
 		]),
 		flagged: faker.datatype.boolean(),
+		draft: faker.datatype.boolean(),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -874,7 +872,6 @@ export const getGetSourceResponseMock = (
 					visibleToAssignees: faker.datatype.boolean(),
 					sourceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				draft: faker.datatype.boolean(),
 				tags: Array.from(
 					{ length: faker.number.int({ min: 1, max: 10 }) },
 					(_, i) => i + 1,
@@ -1365,7 +1362,6 @@ export const getUpdateSourceResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -1562,7 +1558,6 @@ export const getDeleteSourceResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -1759,7 +1754,6 @@ export const getExtractSourceResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -1956,7 +1950,6 @@ export const getAiExtractionCallbackResponseMock = (
 		visibleToAssignees: faker.datatype.boolean(),
 		sourceId: faker.number.float({ fractionDigits: 2 }),
 	})),
-	draft: faker.datatype.boolean(),
 	tags: Array.from(
 		{ length: faker.number.int({ min: 1, max: 10 }) },
 		(_, i) => i + 1,
@@ -2097,6 +2090,7 @@ export const getAiExtractionCallbackResponseMock = (
 			null,
 		]),
 		flagged: faker.datatype.boolean(),
+		draft: faker.datatype.boolean(),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -2267,7 +2261,6 @@ export const getAiExtractionCallbackResponseMock = (
 					visibleToAssignees: faker.datatype.boolean(),
 					sourceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				draft: faker.datatype.boolean(),
 				tags: Array.from(
 					{ length: faker.number.int({ min: 1, max: 10 }) },
 					(_, i) => i + 1,

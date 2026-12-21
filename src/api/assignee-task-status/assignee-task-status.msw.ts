@@ -153,6 +153,7 @@ export const getListAssigneeTaskStatusesResponseMock =
 					null,
 				]),
 				flagged: faker.datatype.boolean(),
+				draft: faker.datatype.boolean(),
 				deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 				creationType: faker.helpers.arrayElement(
 					Object.values(TaskCreationType),
@@ -329,7 +330,6 @@ export const getListAssigneeTaskStatusesResponseMock =
 							visibleToAssignees: faker.datatype.boolean(),
 							sourceId: faker.number.float({ fractionDigits: 2 }),
 						})),
-						draft: faker.datatype.boolean(),
 						tags: Array.from(
 							{ length: faker.number.int({ min: 1, max: 10 }) },
 							(_, i) => i + 1,
@@ -939,6 +939,7 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 			null,
 		]),
 		flagged: faker.datatype.boolean(),
+		draft: faker.datatype.boolean(),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -1109,7 +1110,6 @@ export const getUpsertAssigneeTaskStatusResponseMock = (
 					visibleToAssignees: faker.datatype.boolean(),
 					sourceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				draft: faker.datatype.boolean(),
 				tags: Array.from(
 					{ length: faker.number.int({ min: 1, max: 10 }) },
 					(_, i) => i + 1,
@@ -1706,6 +1706,7 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 			null,
 		]),
 		flagged: faker.datatype.boolean(),
+		draft: faker.datatype.boolean(),
 		deadlineType: faker.helpers.arrayElement(Object.values(DeadlineType)),
 		creationType: faker.helpers.arrayElement(Object.values(TaskCreationType)),
 		dueDate: faker.helpers.arrayElement([
@@ -1876,7 +1877,6 @@ export const getDeleteAssigneeTaskStatusResponseMock = (
 					visibleToAssignees: faker.datatype.boolean(),
 					sourceId: faker.number.float({ fractionDigits: 2 }),
 				})),
-				draft: faker.datatype.boolean(),
 				tags: Array.from(
 					{ length: faker.number.int({ min: 1, max: 10 }) },
 					(_, i) => i + 1,

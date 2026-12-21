@@ -94,8 +94,10 @@ function CreateTasksTable({
 	const [alertDismissed, setAlertDismissed] = useState(false)
 	const [extractedCount, setExtractedCount] = useState(0)
 
+	// Drafts are only returned on request: the extraction's tasks are drafts until saved
 	const { data: source } = useGetSource(
 		{ id: sourceId ?? -1 },
+		{ includeDrafts: true },
 		{ query: { enabled: sourceId !== undefined } },
 	)
 
@@ -110,7 +112,6 @@ function CreateTasksTable({
 	const isExtracting =
 		sourceId !== undefined &&
 		finalStatus === null &&
-		source?.draft &&
 		extractionStatus !== null &&
 		ACTIVE_EXTRACTION_STATUSES.has(extractionStatus)
 
@@ -159,6 +160,7 @@ function CreateTasksTable({
 			tags: task.tags.map((tag) => tag.name),
 			notes: task.notes ?? "",
 			flagged: task.flagged,
+			isDraft: task.draft,
 		}
 	}, [])
 
