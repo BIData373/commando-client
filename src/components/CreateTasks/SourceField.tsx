@@ -71,6 +71,7 @@ export default function SourceField({
 	const [isDateOpen, dateHandlers] = useDisclosure(false)
 	const dateTriggerRef = useRef<HTMLButtonElement>(null)
 	const sourceInputRef = useRef<HTMLDivElement>(null)
+	const inputRef = useRef<HTMLInputElement>(null)
 	const isSourceLinked = linkedSource !== null
 
 	const { data: sources = [] } = useListSources(
@@ -120,17 +121,22 @@ export default function SourceField({
 	}
 
 	function handleInputBlur() {
-		setTimeout(() => setIsDropdownOpen(false), 200)
+		closeDropdown()
 	}
 
-	function handleOptionMouseDown(e: React.MouseEvent, discussion: SourceDto) {
-		e.preventDefault()
-		handleSelect(discussion)
+	function handleInputBoxMouseDown(e: React.MouseEvent) {
+		if (e.target !== inputRef.current) {
+			e.preventDefault()
+		}
 	}
 
-	function handleCreateNewMouseDown(e: React.MouseEvent) {
+	function handleInputBoxClick() {
+		inputRef.current?.focus()
+		openDropdown()
+	}
+
+	function handleDropdownMouseDown(e: React.MouseEvent) {
 		e.preventDefault()
-		handleCreateNew()
 	}
 
 	function handleDateSelect(value: DatePickerValue | undefined) {
@@ -147,12 +153,14 @@ export default function SourceField({
 						<PopoverAnchor asChild>
 							<SourceInputBox
 								ref={sourceInputRef}
-								onClick={openDropdown}
+								onMouseDown={handleInputBoxMouseDown}
+								onClick={handleInputBoxClick}
 								$error={!!fields?.name?.state.meta.errors.length}
 							>
 								{!hideChevron && <SourceChevron size={16} />}
 								<SourceInputField
 									data-testid={TEST_IDS.sourceField.input}
+									ref={inputRef}
 									value={sourceQuery}
 									onChange={handleInputChange}
 									onFocus={openDropdown}
@@ -171,6 +179,7 @@ export default function SourceField({
 							align="start"
 							onOpenAutoFocus={(e) => e.preventDefault()}
 							onWheel={(e) => e.stopPropagation()}
+							onMouseDown={handleDropdownMouseDown}
 						>
 							{filteredDiscussions.length > 0 && (
 								<>
@@ -180,7 +189,7 @@ export default function SourceField({
 											key={uniqueNames ? d.name : d.id}
 											data-testid={TEST_IDS.sourceField.option}
 											data-entity-id={d.id}
-											onMouseDown={(e) => handleOptionMouseDown(e, d)}
+											onMouseDown={() => handleSelect(d)}
 										>
 											{!uniqueNames && d.date && (
 												<SourceOptionDate>
@@ -203,7 +212,7 @@ export default function SourceField({
 									<DropdownDivider />
 									<CreateNewOption
 										data-testid={TEST_IDS.sourceField.createNew}
-										onMouseDown={handleCreateNewMouseDown}
+										onMouseDown={handleCreateNew}
 									>
 										<CreateNewText>
 											<HighlightedText>{sourceQuery}</HighlightedText>
