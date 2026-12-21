@@ -3177,7 +3177,7 @@ export const getPublishSourceTasksMockHandler = (
 	options?: RequestHandlerOptions,
 ) => {
 	return http.post<{ id: string }, PublishSourceTasksDto>(
-		"*/source/:id/publish-tasks",
+		"*/source/:id/publish",
 		async (
 			info: Parameters<
 				HttpResponseResolver<{ id: string }, PublishSourceTasksDto>

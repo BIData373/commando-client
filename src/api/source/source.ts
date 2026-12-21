@@ -693,7 +693,7 @@ export const publishSourceTasks = (
 ) => {
 	return sendRequest<SourceWithTaskCountsDto>(
 		{
-			url: `/source/${id}/publish-tasks`,
+			url: `/source/${id}/publish`,
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			data: publishSourceTasksDto,
