@@ -99,7 +99,11 @@ export function DiscussionsCalendar({
 	const periodStart = period.start.getTime()
 
 	useEffect(() => {
-		calendarRef.current?.getApi().changeView(range, new Date(periodStart))
+		const calendarApi = calendarRef.current?.getApi()
+		const periodStartDate = new Date(periodStart)
+
+		calendarApi?.changeView(range, periodStartDate)
+		calendarApi?.gotoDate(periodStartDate)
 	}, [range, periodStart])
 
 	function getWeekNumber(date: Date) {
