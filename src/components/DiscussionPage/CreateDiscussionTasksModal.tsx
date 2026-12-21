@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import { useDisclosure } from "@mantine/hooks"
 import { map } from "lodash"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import {
 	ExtractionStatus,
 	type SourceWithTasksDto,
@@ -71,13 +71,9 @@ export function CreateDiscussionTasksModal({
 	const [isLeaveConfirmOpen, leaveConfirmHandlers] = useDisclosure(false)
 	const [isClosing, closingHandlers] = useDisclosure(false)
 
-	const savedRef = useRef(false)
-
 	const { saveTasks, isPending } = useSaveTasks(
 		workspaceId,
-		() => {
-			savedRef.current = true
-		},
+		undefined,
 		TASKS_CREATED_MESSAGE,
 	)
 	const { mutate: deleteTask } = useDeleteTask({
@@ -98,8 +94,7 @@ export function CreateDiscussionTasksModal({
 
 	// Saved while they are still drafts, so publishing announces them with their final assignees
 	async function handleSave(rows: NewTaskRow[]) {
-		savedRef.current = false
-		await saveTasks(
+		const isSaved = await saveTasks(
 			rows.map((row) => ({
 				taskId: row.taskId,
 				title: row.title,
@@ -119,7 +114,7 @@ export function CreateDiscussionTasksModal({
 			})),
 		)
 
-		if (!savedRef.current || !(await extraction.publish(rows))) {
+		if (!isSaved || !(await extraction.publish(rows))) {
 			return
 		}
 
