@@ -117,13 +117,7 @@ function CreateDiscussionModal({
 	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
 		null,
 	)
-	// isUploaded: the document came with this extraction, so leaving deletes it too
-	const [extraction, setExtraction] = useState<{
-		attachmentId: number
-		isUploaded: boolean
-	}>()
-	const hasExtraction = extraction !== undefined
-	const [tableKey, setTableKey] = useState(0)
+	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
 	const [filledCount, setFilledCount] = useState(0)
 
 	const [step, setStep] = useState<Steps>(
@@ -224,17 +218,13 @@ function CreateDiscussionModal({
 	}
 
 	async function discardExtraction() {
-		const discarded = extraction
+		const attachmentId = extractionAttachmentId
+		setExtractionAttachmentId(undefined)
 
-		setExtraction(undefined)
-		setTableKey((key) => key + 1)
-
-		if (discarded && existingSourceId !== undefined) {
-			await discardDrafts(
-				existingSourceId,
-				discarded.attachmentId,
-				discarded.isUploaded,
-			)
+		if (attachmentId !== undefined && existingSourceId !== undefined) {
+			// A document uploaded for this extraction goes with its drafts
+			const isUploaded = values.attachment instanceof File
+			await discardDrafts(existingSourceId, attachmentId, isUploaded)
 		}
 	}
 
@@ -266,6 +256,10 @@ function CreateDiscussionModal({
 		if (!open) handleLeave()
 	}
 
+	function handleLeaveConfirmOpenChange(open: boolean) {
+		if (!open) setPendingLeave(null)
+	}
+
 	function handleContinue() {
 		form.handleSubmit({ aiExtraction: false })
 	}
@@ -274,8 +268,10 @@ function CreateDiscussionModal({
 		form.handleSubmit({ aiExtraction: true })
 	}
 
+	// The table unmounts on the first step, so its rows and their count go with it
 	async function handleBack() {
 		await discardExtraction()
+		setFilledCount(0)
 		setStep(Steps.Discussion)
 	}
 
@@ -295,12 +291,12 @@ function CreateDiscussionModal({
 		}
 
 		try {
-			const { id, started } =
+			const { id, attachmentId } =
 				existingSourceId !== undefined
 					? await updateExistingSource(existingSourceId, aiExtraction)
 					: await createNewSource(aiExtraction)
 
-			setExtraction(started)
+			setExtractionAttachmentId(attachmentId)
 			navigate({ to: ".", search: (prev) => ({ ...prev, sourceId: id }) })
 			setStep(Steps.Tasks)
 		} catch (error) {
@@ -314,15 +310,7 @@ function CreateDiscussionModal({
 		})
 
 		// The server extracts the first (and only) document of a new discussion
-		const [attachment] = attachments
-
-		return {
-			id,
-			started:
-				aiExtraction && attachment
-					? { attachmentId: attachment.id, isUploaded: true }
-					: undefined,
-		}
+		return { id, attachmentId: aiExtraction ? attachments[0]?.id : undefined }
 	}
 
 	async function updateExistingSource(id: number, aiExtraction: boolean) {
@@ -336,18 +324,10 @@ function CreateDiscussionModal({
 					})
 				: source?.attachments[0]
 
-		const started =
-			aiExtraction && extractionAttachment
-				? {
-						attachmentId: extractionAttachment.id,
-						isUploaded: attachment instanceof File,
-					}
-				: undefined
+		const attachmentId = aiExtraction ? extractionAttachment?.id : undefined
 
-		if (started) {
-			await extractSource({
-				pathParams: { id, attachmentId: started.attachmentId },
-			})
+		if (attachmentId !== undefined) {
+			await extractSource({ pathParams: { id, attachmentId } })
 		}
 
 		invalidateQueries([
@@ -355,7 +335,7 @@ function CreateDiscussionModal({
 			getListSourcesQueryKey({ workspaceId }),
 		])
 
-		return { id, started }
+		return { id, attachmentId }
 	}
 
 	function resolveCreationType(
@@ -416,10 +396,10 @@ function CreateDiscussionModal({
 					workspaceId,
 					sourceId: existingSourceId,
 					groupKey: String(id),
-					...(extraction &&
+					...(extractionAttachmentId !== undefined &&
 						taskId === undefined && {
 							draft: true,
-							sourceAttachmentId: extraction.attachmentId,
+							sourceAttachmentId: extractionAttachmentId,
 						}),
 					creationType: resolveCreationType(taskId, touched),
 					assignees: assigneeIds.map((assigneeId) => ({
@@ -430,13 +410,15 @@ function CreateDiscussionModal({
 			)
 
 			const taskIds = await saveTasks(inputs)
-
 			if (!taskIds) {
 				return
 			}
 
-			if (hasExtraction && !(await publishDrafts(existingSourceId, taskIds))) {
-				return
+			if (extractionAttachmentId !== undefined) {
+				const isPublished = await publishDrafts(existingSourceId, taskIds)
+				if (!isPublished) {
+					return
+				}
 			}
 
 			invalidateQueries([getGetSourceQueryKey({ id: existingSourceId })])
@@ -458,12 +440,36 @@ function CreateDiscussionModal({
 	}
 
 	const extractionTarget =
-		existingSourceId !== undefined && extraction
-			? { sourceId: existingSourceId, attachmentId: extraction.attachmentId }
+		existingSourceId !== undefined && extractionAttachmentId !== undefined
+			? { sourceId: existingSourceId, attachmentId: extractionAttachmentId }
 			: undefined
 
 	const isTasksStepLoading =
 		isCreateTasks || isCreateSource || isUpdateSource || isExtractingSource
+
+	const backButton = (
+		<ConfirmPopover
+			testId={TEST_IDS.discussionPage.leaveConfirm}
+			trigger={
+				<TasksTableBackButton
+					data-testid={TEST_IDS.discussion.back}
+					onClick={handleBackClick}
+				>
+					חזור
+				</TasksTableBackButton>
+			}
+			open={pendingLeave !== null}
+			onOpenChange={handleLeaveConfirmOpenChange}
+			onConfirm={confirmLeave}
+			openManually
+			title={LEAVE_WITHOUT_SAVING.title}
+			description={LEAVE_WITHOUT_SAVING.text}
+			confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
+			cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
+			side="top"
+			align="end"
+		/>
+	)
 
 	// ─── Render ───────────────────────────────────────────────────────────────
 
@@ -570,41 +576,17 @@ function CreateDiscussionModal({
 						</ModalFooter>
 					</StepPane>
 
-					<StepPane $active={isCurrentStepTasks}>
+					{isCurrentStepTasks && (
 						<ExtractionTasksTable
-							// Remounts to drop the rows of a discarded extraction
-							key={tableKey}
 							onSave={handleSave}
 							onDeleteRow={handleDeleteRow}
 							onFilledCountChange={setFilledCount}
-							backButton={
-								<ConfirmPopover
-									testId={TEST_IDS.discussionPage.leaveConfirm}
-									trigger={
-										<TasksTableBackButton
-											data-testid={TEST_IDS.discussion.back}
-											onClick={handleBackClick}
-										>
-											חזור
-										</TasksTableBackButton>
-									}
-									open={pendingLeave !== null}
-									onOpenChange={(open) => !open && setPendingLeave(null)}
-									onConfirm={confirmLeave}
-									openManually
-									title={LEAVE_WITHOUT_SAVING.title}
-									description={LEAVE_WITHOUT_SAVING.text}
-									confirmLabel={LEAVE_WITHOUT_SAVING.confirm}
-									cancelLabel={LEAVE_WITHOUT_SAVING.cancel}
-									side="top"
-									align="end"
-								/>
-							}
+							backButton={backButton}
 							isLoading={isTasksStepLoading}
 							extraction={extractionTarget}
 							sourceTags={values.tags ?? []}
 						/>
-					</StepPane>
+					)}
 				</ModalBody>
 			</ModalCard>
 		</Dialog>
