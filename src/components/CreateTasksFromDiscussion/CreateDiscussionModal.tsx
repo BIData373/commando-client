@@ -1,5 +1,4 @@
 import styled from "@emotion/styled"
-import { useDisclosure } from "@mantine/hooks"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
@@ -120,11 +119,13 @@ function CreateDiscussionModal({
 	const draftSourceIdRef = useRef<number | undefined>(undefined)
 	// Left while the upload or extraction was still in flight: discard what it makes afterwards
 	const isLeftRef = useRef(false)
-	const [leaveIntent, setLeaveIntent] = useState<"back" | "close">("close")
+	// What the "leave without saving?" popover is asking about; null while it is closed
+	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
+		null,
+	)
 	const [hasExtraction, setHasExtraction] = useState(false)
 	const [tableKey, setTableKey] = useState(0)
 	const [filledCount, setFilledCount] = useState(0)
-	const [isLeaveConfirmOpen, leaveConfirmHandlers] = useDisclosure(false)
 
 	const [step, setStep] = useState<Steps>(
 		sourceId ? Steps.Tasks : Steps.Discussion,
@@ -244,9 +245,9 @@ function CreateDiscussionModal({
 	}
 
 	function confirmLeave() {
-		leaveConfirmHandlers.close()
+		setPendingLeave(null)
 
-		if (leaveIntent === "back") {
+		if (pendingLeave === "back") {
 			handleBack()
 		} else {
 			leave()
@@ -255,14 +256,12 @@ function CreateDiscussionModal({
 
 	// Nothing to lose with an empty table, so no question is asked
 	function handleLeave() {
-		setLeaveIntent("close")
-
 		if (filledCount === 0) {
 			leave()
 			return
 		}
 
-		leaveConfirmHandlers.open()
+		setPendingLeave("close")
 	}
 
 	function handleOpenChange(open: boolean) {
@@ -295,14 +294,12 @@ function CreateDiscussionModal({
 	}
 
 	function handleBackClick() {
-		setLeaveIntent("back")
-
 		if (filledCount === 0) {
 			handleBack()
 			return
 		}
 
-		leaveConfirmHandlers.open()
+		setPendingLeave("back")
 	}
 
 	async function createAndAdvance(aiExtraction: boolean) {
@@ -595,8 +592,8 @@ function CreateDiscussionModal({
 											חזור
 										</TasksTableBackButton>
 									}
-									open={isLeaveConfirmOpen}
-									onOpenChange={leaveConfirmHandlers.set}
+									open={pendingLeave !== null}
+									onOpenChange={(open) => !open && setPendingLeave(null)}
 									onConfirm={confirmLeave}
 									openManually
 									title={LEAVE_WITHOUT_SAVING.title}
