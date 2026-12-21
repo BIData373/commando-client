@@ -21,6 +21,7 @@ export function useDiscussionTaskExtraction(
 	const [attachmentId, setAttachmentId] = useState<number>()
 	const [hasStartFailed, setHasStartFailed] = useState(false)
 	const fileRef = useRef<File | null>(null)
+	const startRef = useRef<Promise<number | undefined>>(undefined)
 
 	const { mutateAsync: createAttachment, isPending: isUploading } =
 		useCreateSourceAttachment(errorToastOptions)
@@ -29,31 +30,41 @@ export function useDiscussionTaskExtraction(
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 	const hasExtraction = attachmentId !== undefined
 
+	// Waits for a start in flight, so cancelling mid-extraction still deletes its document
 	async function discard() {
-		if (attachmentId !== undefined) {
-			await discardDrafts(sourceId, attachmentId, true)
+		const uploadedId = await startRef.current
+		if (uploadedId !== undefined) {
+			await discardDrafts(sourceId, uploadedId, true)
 		}
 	}
 
-	async function start(file: File) {
-		fileRef.current = file
-		setHasStartFailed(false)
+	async function uploadAndExtract(file: File) {
+		let uploadedId: number | undefined
 
 		try {
 			const attachment = await createAttachment({
 				data: { sourceId, attachment: file, visibleToAssignees: false },
 			})
+			uploadedId = attachment.id
 
 			await extractSource({
-				pathParams: { id: sourceId, attachmentId: attachment.id },
+				pathParams: { id: sourceId, attachmentId: uploadedId },
 			})
 
-			setAttachmentId(attachment.id)
+			setAttachmentId(uploadedId)
 			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 		} catch (error) {
 			console.error("Failed to start the task extraction", error)
 			setHasStartFailed(true)
 		}
+
+		return uploadedId
+	}
+
+	function start(file: File) {
+		fileRef.current = file
+		setHasStartFailed(false)
+		startRef.current = uploadAndExtract(file)
 	}
 
 	function retryStart() {

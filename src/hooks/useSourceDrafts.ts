@@ -1,5 +1,6 @@
 import {
 	getGetSourceQueryKey,
+	getGetSourceReviewQueryKey,
 	getListSourcesQueryKey,
 	useDiscardSourceExtraction,
 	usePublishSourceTasks,
@@ -28,6 +29,7 @@ export function useSourceDrafts(workspaceId: number) {
 	function invalidateSource(sourceId: number) {
 		invalidateQueries([
 			getGetSourceQueryKey({ id: sourceId }),
+			getGetSourceReviewQueryKey({ id: sourceId }),
 			getListSourcesQueryKey({ workspaceId }),
 			getListTaskRowsQueryKey({ workspaceId }),
 		])
