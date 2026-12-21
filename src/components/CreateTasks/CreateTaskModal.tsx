@@ -228,28 +228,15 @@ function CreateTaskModal({
 
 	function handleSourceSelect(name: string, discussion?: SourceDto | null) {
 		if (discussion) {
-			const discussionTagNames = discussion.tags.map((t) => t.name)
-			const mergedTags = [
-				...new Set([...(values.tags ?? []), ...discussionTagNames]),
-			]
 			form.setFieldValue("source", discussion.name)
 			form.setFieldValue("sourceDate", discussion.date)
-			form.setFieldValue("tags", mergedTags)
 			form.setFieldValue("linkedSource", discussion)
 			form.setFieldValue("sourceId", discussion.id)
 			return
 		}
-		const prevLinkedTagNames =
-			values.linkedSource?.tags.map((t) => t.name) ?? []
 
 		form.setFieldValue("source", name)
 		form.setFieldValue("sourceDate", null)
-
-		form.setFieldValue(
-			"tags",
-			(values.tags ?? []).filter((t) => !prevLinkedTagNames.includes(t)),
-		)
-
 		form.setFieldValue("linkedSource", null)
 		form.setFieldValue("sourceId", null)
 	}
