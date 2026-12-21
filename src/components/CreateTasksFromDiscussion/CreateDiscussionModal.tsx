@@ -61,6 +61,8 @@ interface CreateDiscussionModalProps {
 	sourceId?: number
 }
 
+type LeaveTarget = "back" | "close"
+
 interface DiscussionSubmitMeta {
 	aiExtraction: boolean
 }
@@ -114,9 +116,7 @@ function CreateDiscussionModal({
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
-		null,
-	)
+	const [pendingLeave, setPendingLeave] = useState<LeaveTarget | null>(null)
 	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
 	const [filledCount, setFilledCount] = useState(0)
 
@@ -217,47 +217,55 @@ function CreateDiscussionModal({
 		form.setFieldValue("attachment", file)
 	}
 
-	async function discardExtraction() {
-		const attachmentId = extractionAttachmentId
+	// Leaving drops the extraction's drafts, and the document too when it was uploaded for it
+	async function leaveTo(target: LeaveTarget) {
+		setPendingLeave(null)
 		setExtractionAttachmentId(undefined)
 
-		if (attachmentId !== undefined && existingSourceId !== undefined) {
-			// A document uploaded for this extraction goes with its drafts
+		if (
+			extractionAttachmentId !== undefined &&
+			existingSourceId !== undefined
+		) {
 			const isUploaded = values.attachment instanceof File
-			await discardDrafts(existingSourceId, attachmentId, isUploaded)
+			await discardDrafts(existingSourceId, extractionAttachmentId, isUploaded)
 		}
-	}
 
-	async function leave() {
-		await discardExtraction()
-		onClose()
-	}
-
-	function confirmLeave() {
-		setPendingLeave(null)
-
-		if (pendingLeave === "back") {
-			handleBack()
-		} else {
-			leave()
-		}
-	}
-
-	function handleLeave() {
-		if (filledCount === 0) {
-			leave()
+		if (target === "close") {
+			onClose()
 			return
 		}
 
-		setPendingLeave("close")
+		// The table unmounts on the first step, so its rows and their count go with it
+		setFilledCount(0)
+		setStep(Steps.Discussion)
+	}
+
+	// Nothing to lose with an empty table, so no question is asked
+	function requestLeave(target: LeaveTarget) {
+		if (filledCount === 0) {
+			leaveTo(target)
+			return
+		}
+
+		setPendingLeave(target)
+	}
+
+	function confirmLeave() {
+		if (pendingLeave) {
+			leaveTo(pendingLeave)
+		}
+	}
+
+	function cancelLeave() {
+		setPendingLeave(null)
 	}
 
 	function handleOpenChange(open: boolean) {
-		if (!open) handleLeave()
+		if (!open) requestLeave("close")
 	}
 
-	function handleLeaveConfirmOpenChange(open: boolean) {
-		if (!open) setPendingLeave(null)
+	function handleBackClick() {
+		requestLeave("back")
 	}
 
 	function handleContinue() {
@@ -266,22 +274,6 @@ function CreateDiscussionModal({
 
 	function handleAiExtract() {
 		form.handleSubmit({ aiExtraction: true })
-	}
-
-	// The table unmounts on the first step, so its rows and their count go with it
-	async function handleBack() {
-		await discardExtraction()
-		setFilledCount(0)
-		setStep(Steps.Discussion)
-	}
-
-	function handleBackClick() {
-		if (filledCount === 0) {
-			handleBack()
-			return
-		}
-
-		setPendingLeave("back")
 	}
 
 	async function createAndAdvance(aiExtraction: boolean) {
@@ -459,7 +451,7 @@ function CreateDiscussionModal({
 				</TasksTableBackButton>
 			}
 			open={pendingLeave !== null}
-			onOpenChange={handleLeaveConfirmOpenChange}
+			onOpenChange={cancelLeave}
 			onConfirm={confirmLeave}
 			openManually
 			title={LEAVE_WITHOUT_SAVING.title}
