@@ -227,8 +227,12 @@ function CreateDiscussionModal({
 		setHasExtraction(false)
 		setTableKey((key) => key + 1)
 
-		if (wasExtracting && existingSourceId !== undefined) {
-			await discardDrafts(existingSourceId)
+		if (
+			wasExtracting &&
+			existingSourceId !== undefined &&
+			extractionAttachment
+		) {
+			await discardDrafts(existingSourceId, extractionAttachment.id)
 		}
 	}
 
@@ -264,8 +268,12 @@ function CreateDiscussionModal({
 
 	// Left for good when the modal unmounts, such as on navigating away
 	const discardOnLeave = useEffectEvent(() => {
-		if (hasExtraction && existingSourceId !== undefined) {
-			discardDrafts(existingSourceId)
+		if (
+			hasExtraction &&
+			existingSourceId !== undefined &&
+			extractionAttachment
+		) {
+			discardDrafts(existingSourceId, extractionAttachment.id)
 		}
 	})
 	useEffect(() => () => discardOnLeave(), [])

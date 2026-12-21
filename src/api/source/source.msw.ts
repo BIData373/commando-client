@@ -1815,7 +1815,7 @@ export const getExtractSourceResponseMock = (
 	...overrideResponse,
 })
 
-export const getPublishSourceTasksResponseMock = (
+export const getDiscardSourceExtractionResponseMock = (
 	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
 ): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -2011,7 +2011,7 @@ export const getPublishSourceTasksResponseMock = (
 	...overrideResponse,
 })
 
-export const getDiscardSourceDraftsResponseMock = (
+export const getPublishSourceTasksResponseMock = (
 	overrideResponse: Partial<Extract<SourceWithTaskCountsDto, object>> = {},
 ): SourceWithTaskCountsDto => ({
 	createdAt: new Date(faker.date.past().toISOString().slice(0, 19) + "Z"),
@@ -3166,6 +3166,36 @@ export const getExtractSourceMockHandler = (
 	)
 }
 
+export const getDiscardSourceExtractionMockHandler = (
+	overrideResponse?:
+		| SourceWithTaskCountsDto
+		| ((
+				info: Parameters<
+					HttpResponseResolver<{ id: string; attachmentId: string }>
+				>[0],
+		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
+	options?: RequestHandlerOptions,
+) => {
+	return http.delete<{ id: string; attachmentId: string }>(
+		"*/source/:id/extract/:attachmentId",
+		async (
+			info: Parameters<
+				HttpResponseResolver<{ id: string; attachmentId: string }>
+			>[0],
+		) => {
+			return HttpResponse.json(
+				overrideResponse !== undefined
+					? typeof overrideResponse === "function"
+						? await overrideResponse(info)
+						: overrideResponse
+					: getDiscardSourceExtractionResponseMock(),
+				{ status: 200 },
+			)
+		},
+		options,
+	)
+}
+
 export const getPublishSourceTasksMockHandler = (
 	overrideResponse?:
 		| SourceWithTaskCountsDto
@@ -3190,30 +3220,6 @@ export const getPublishSourceTasksMockHandler = (
 						: overrideResponse
 					: getPublishSourceTasksResponseMock(),
 				{ status: 201 },
-			)
-		},
-		options,
-	)
-}
-
-export const getDiscardSourceDraftsMockHandler = (
-	overrideResponse?:
-		| SourceWithTaskCountsDto
-		| ((
-				info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-		  ) => Promise<SourceWithTaskCountsDto> | SourceWithTaskCountsDto),
-	options?: RequestHandlerOptions,
-) => {
-	return http.delete<{ id: string }>(
-		"*/source/:id/drafts",
-		async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-			return HttpResponse.json(
-				overrideResponse !== undefined
-					? typeof overrideResponse === "function"
-						? await overrideResponse(info)
-						: overrideResponse
-					: getDiscardSourceDraftsResponseMock(),
-				{ status: 200 },
 			)
 		},
 		options,
@@ -3256,7 +3262,7 @@ export const getSourceMock = () => [
 	getUpdateSourceMockHandler(),
 	getDeleteSourceMockHandler(),
 	getExtractSourceMockHandler(),
+	getDiscardSourceExtractionMockHandler(),
 	getPublishSourceTasksMockHandler(),
-	getDiscardSourceDraftsMockHandler(),
 	getAiExtractionCallbackMockHandler(),
 ]

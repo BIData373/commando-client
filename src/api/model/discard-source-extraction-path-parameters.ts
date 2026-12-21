@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1.0
  */
 
-export type DiscardSourceDraftsPathParameters = {
+export type DiscardSourceExtractionPathParameters = {
 	id: number
+	attachmentId: number
 }

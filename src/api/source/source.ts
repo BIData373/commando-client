@@ -29,7 +29,7 @@ import type {
 	AiExtractionCallbackPathParameters,
 	CreateSourceDto,
 	DeleteSourcePathParameters,
-	DiscardSourceDraftsPathParameters,
+	DiscardSourceExtractionPathParameters,
 	ExtractSourcePathParameters,
 	GetAIExtractionCallbackDto,
 	GetSourceParams,
@@ -685,6 +685,92 @@ export const useExtractSource = <
 > => {
 	return useMutation(getExtractSourceMutationOptions(options), queryClient)
 }
+export const discardSourceExtraction = (
+	{ id, attachmentId }: DiscardSourceExtractionPathParameters,
+	options?: SecondParameter<typeof sendRequest>,
+	signal?: AbortSignal,
+) => {
+	return sendRequest<SourceWithTaskCountsDto>(
+		{ url: `/source/${id}/extract/${attachmentId}`, method: "DELETE", signal },
+		options,
+	)
+}
+
+export const getDiscardSourceExtractionMutationKey = () =>
+	["discardSourceExtraction"] as const
+
+export const getDiscardSourceExtractionMutationOptions = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(options?: {
+	mutation?: UseMutationOptions<
+		Awaited<ReturnType<typeof discardSourceExtraction>>,
+		TError,
+		DiscardSourceExtractionMutationVariables,
+		TContext
+	>
+	request?: SecondParameter<typeof sendRequest>
+}): UseMutationOptions<
+	Awaited<ReturnType<typeof discardSourceExtraction>>,
+	TError,
+	DiscardSourceExtractionMutationVariables,
+	TContext
+> => {
+	const mutationKey = getDiscardSourceExtractionMutationKey()
+	const { mutation: mutationOptions, request: requestOptions } = options
+		? options.mutation &&
+			"mutationKey" in options.mutation &&
+			options.mutation.mutationKey
+			? options
+			: { ...options, mutation: { ...options.mutation, mutationKey } }
+		: { mutation: { mutationKey }, request: undefined }
+
+	const mutationFn: MutationFunction<
+		Awaited<ReturnType<typeof discardSourceExtraction>>,
+		DiscardSourceExtractionMutationVariables
+	> = (props) => {
+		const { pathParams } = props ?? {}
+
+		return discardSourceExtraction(pathParams, requestOptions)
+	}
+
+	return { mutationFn, ...mutationOptions }
+}
+
+export type DiscardSourceExtractionMutationResult = NonNullable<
+	Awaited<ReturnType<typeof discardSourceExtraction>>
+>
+
+export type DiscardSourceExtractionMutationError = ErrorType<unknown>
+export type DiscardSourceExtractionMutationVariables = {
+	pathParams: DiscardSourceExtractionPathParameters
+}
+
+export const useDiscardSourceExtraction = <
+	TError = ErrorType<unknown>,
+	TContext = unknown,
+>(
+	options?: {
+		mutation?: UseMutationOptions<
+			Awaited<ReturnType<typeof discardSourceExtraction>>,
+			TError,
+			DiscardSourceExtractionMutationVariables,
+			TContext
+		>
+		request?: SecondParameter<typeof sendRequest>
+	},
+	queryClient?: QueryClient,
+): UseMutationResult<
+	Awaited<ReturnType<typeof discardSourceExtraction>>,
+	TError,
+	DiscardSourceExtractionMutationVariables,
+	TContext
+> => {
+	return useMutation(
+		getDiscardSourceExtractionMutationOptions(options),
+		queryClient,
+	)
+}
 export const publishSourceTasks = (
 	{ id }: PublishSourceTasksPathParameters,
 	publishSourceTasksDto: PublishSourceTasksDto,
@@ -775,92 +861,6 @@ export const usePublishSourceTasks = <
 	TContext
 > => {
 	return useMutation(getPublishSourceTasksMutationOptions(options), queryClient)
-}
-export const discardSourceDrafts = (
-	{ id }: DiscardSourceDraftsPathParameters,
-	options?: SecondParameter<typeof sendRequest>,
-	signal?: AbortSignal,
-) => {
-	return sendRequest<SourceWithTaskCountsDto>(
-		{ url: `/source/${id}/drafts`, method: "DELETE", signal },
-		options,
-	)
-}
-
-export const getDiscardSourceDraftsMutationKey = () =>
-	["discardSourceDrafts"] as const
-
-export const getDiscardSourceDraftsMutationOptions = <
-	TError = ErrorType<unknown>,
-	TContext = unknown,
->(options?: {
-	mutation?: UseMutationOptions<
-		Awaited<ReturnType<typeof discardSourceDrafts>>,
-		TError,
-		DiscardSourceDraftsMutationVariables,
-		TContext
-	>
-	request?: SecondParameter<typeof sendRequest>
-}): UseMutationOptions<
-	Awaited<ReturnType<typeof discardSourceDrafts>>,
-	TError,
-	DiscardSourceDraftsMutationVariables,
-	TContext
-> => {
-	const mutationKey = getDiscardSourceDraftsMutationKey()
-	const { mutation: mutationOptions, request: requestOptions } = options
-		? options.mutation &&
-			"mutationKey" in options.mutation &&
-			options.mutation.mutationKey
-			? options
-			: { ...options, mutation: { ...options.mutation, mutationKey } }
-		: { mutation: { mutationKey }, request: undefined }
-
-	const mutationFn: MutationFunction<
-		Awaited<ReturnType<typeof discardSourceDrafts>>,
-		DiscardSourceDraftsMutationVariables
-	> = (props) => {
-		const { pathParams } = props ?? {}
-
-		return discardSourceDrafts(pathParams, requestOptions)
-	}
-
-	return { mutationFn, ...mutationOptions }
-}
-
-export type DiscardSourceDraftsMutationResult = NonNullable<
-	Awaited<ReturnType<typeof discardSourceDrafts>>
->
-
-export type DiscardSourceDraftsMutationError = ErrorType<unknown>
-export type DiscardSourceDraftsMutationVariables = {
-	pathParams: DiscardSourceDraftsPathParameters
-}
-
-export const useDiscardSourceDrafts = <
-	TError = ErrorType<unknown>,
-	TContext = unknown,
->(
-	options?: {
-		mutation?: UseMutationOptions<
-			Awaited<ReturnType<typeof discardSourceDrafts>>,
-			TError,
-			DiscardSourceDraftsMutationVariables,
-			TContext
-		>
-		request?: SecondParameter<typeof sendRequest>
-	},
-	queryClient?: QueryClient,
-): UseMutationResult<
-	Awaited<ReturnType<typeof discardSourceDrafts>>,
-	TError,
-	DiscardSourceDraftsMutationVariables,
-	TContext
-> => {
-	return useMutation(
-		getDiscardSourceDraftsMutationOptions(options),
-		queryClient,
-	)
 }
 export const aiExtractionCallback = (
 	{ id }: AiExtractionCallbackPathParameters,

@@ -42,9 +42,11 @@ export function useDiscussionTaskExtraction(
 	// Rows saved while an extraction runs are drafts too, so one publish promotes the whole table
 	const hasExtraction = attachmentId !== undefined
 
-	// Deleting drafts is safe to repeat and does nothing when there are none
+	// Deleting drafts is safe to repeat, and it frees the document to be extracted again
 	async function discard() {
-		await discardDrafts(sourceId)
+		if (attachmentId !== undefined) {
+			await discardDrafts(sourceId, attachmentId)
+		}
 	}
 
 	// Left by navigating away without saving or discarding

@@ -1,7 +1,7 @@
 import {
 	getGetSourceQueryKey,
 	getListSourcesQueryKey,
-	useDiscardSourceDrafts,
+	useDiscardSourceExtraction,
 	usePublishSourceTasks,
 } from "src/api/source/source"
 import { getListTaskRowsQueryKey } from "src/api/task/task"
@@ -18,8 +18,8 @@ const errorToastOptions = {
 export function useSourceDrafts(workspaceId: number) {
 	const { mutateAsync: publishSourceTasks } =
 		usePublishSourceTasks(errorToastOptions)
-	const { mutateAsync: discardSourceDrafts } =
-		useDiscardSourceDrafts(errorToastOptions)
+	const { mutateAsync: discardSourceExtraction } =
+		useDiscardSourceExtraction(errorToastOptions)
 
 	function invalidateSource(sourceId: number) {
 		invalidateQueries([
@@ -44,9 +44,11 @@ export function useSourceDrafts(workspaceId: number) {
 		}
 	}
 
-	async function discardDrafts(sourceId: number) {
+	async function discardDrafts(sourceId: number, attachmentId: number) {
 		try {
-			await discardSourceDrafts({ pathParams: { id: sourceId } })
+			await discardSourceExtraction({
+				pathParams: { id: sourceId, attachmentId },
+			})
 			return true
 		} catch (error) {
 			console.error("Failed to discard the extracted tasks", error)
