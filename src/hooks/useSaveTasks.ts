@@ -87,6 +87,8 @@ export function useSaveTasks(
 		}
 
 		toast.batch(saved, { message })
+
+		return saved.failed === 0
 	}
 
 	return { saveTasks, isPending: isCreating || isUpdating }

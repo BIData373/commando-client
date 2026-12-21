@@ -113,20 +113,14 @@ function CreateDiscussionModal({
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
-	const savedRef = useRef(false)
-	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(
-		workspaceId,
-		() => {
-			savedRef.current = true
-		},
-	)
+	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
 	// The discussion an AI extraction made drafts in, until they are published or discarded
 	const draftSourceIdRef = useRef<number | undefined>(undefined)
 	// Left while the upload or extraction was still in flight: discard what it makes afterwards
 	const isLeftRef = useRef(false)
-	const leaveIntentRef = useRef<"back" | "close">("close")
+	const [leaveIntent, setLeaveIntent] = useState<"back" | "close">("close")
 	const [hasExtraction, setHasExtraction] = useState(false)
 	const [tableKey, setTableKey] = useState(0)
 	const [filledCount, setFilledCount] = useState(0)
@@ -252,7 +246,7 @@ function CreateDiscussionModal({
 	function confirmLeave() {
 		leaveConfirmHandlers.close()
 
-		if (leaveIntentRef.current === "back") {
+		if (leaveIntent === "back") {
 			handleBack()
 		} else {
 			leave()
@@ -261,7 +255,7 @@ function CreateDiscussionModal({
 
 	// Nothing to lose with an empty table, so no question is asked
 	function handleLeave() {
-		leaveIntentRef.current = "close"
+		setLeaveIntent("close")
 
 		if (filledCount === 0) {
 			leave()
@@ -301,7 +295,7 @@ function CreateDiscussionModal({
 	}
 
 	function handleBackClick() {
-		leaveIntentRef.current = "back"
+		setLeaveIntent("back")
 
 		if (filledCount === 0) {
 			handleBack()
@@ -432,10 +426,7 @@ function CreateDiscussionModal({
 				}),
 			)
 
-			savedRef.current = false
-			await saveTasks(inputs)
-
-			if (!savedRef.current) {
+			if (!(await saveTasks(inputs))) {
 				return
 			}
 
