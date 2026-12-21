@@ -1,6 +1,6 @@
 import styled from "@emotion/styled"
 import type { Row } from "@tanstack/react-table"
-import { map } from "lodash"
+import { filter, map } from "lodash"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import {
 	DeadlineType,
@@ -89,16 +89,23 @@ function CreateTasksTable({
 	} = useWorkspace()
 
 	const nextRowId = useRef(1)
+	// The extracted drafts fill the table once, so refetches never overwrite what the user edited
+	const areDraftsLoadedRef = useRef(false)
 
-	const [finalStatus, setFinalStatus] = useState<ExtractionStatus | null>(null)
 	const [alertDismissed, setAlertDismissed] = useState(false)
-	const [extractedCount, setExtractedCount] = useState(0)
 
 	// Drafts are only returned on request: the extraction's tasks are drafts until saved
-	const { data: source } = useGetSource(
+	// Always fetched fresh on mount: a cached source still holds the status of the previous extraction
+	const { data: source, isFetching } = useGetSource(
 		{ id: sourceId ?? -1 },
 		{ includeDrafts: true },
-		{ query: { enabled: sourceId !== undefined } },
+		{
+			query: {
+				enabled: sourceId !== undefined,
+				staleTime: 0,
+				refetchOnMount: "always",
+			},
+		},
 	)
 
 	const { mutateAsync: extractSource, isPending: isRetrying } =
@@ -108,20 +115,35 @@ function CreateTasksTable({
 		({ id }) => id === extraction?.attachmentId,
 	)
 	const extractionStatus = extractionAttachment?.extractionStatus ?? null
+	// The source also carries its live tasks: only the extraction's drafts belong in the table
+	const extractedDrafts = filter(source?.tasks, "draft")
+	const extractedCount = extractedDrafts.length
 
+	// A finished status only counts once it is fresh from the server, not a cached one
+	const resolvedStatus =
+		!isFetching &&
+		extractionStatus !== null &&
+		TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)
+			? extractionStatus
+			: null
+
+	// Loading until the server says the extraction is over, including while its status is not known yet
 	const isExtracting =
 		sourceId !== undefined &&
-		finalStatus === null &&
-		extractionStatus !== null &&
-		ACTIVE_EXTRACTION_STATUSES.has(extractionStatus)
+		resolvedStatus === null &&
+		(isRetrying ||
+			isFetching ||
+			extractionStatus === null ||
+			ACTIVE_EXTRACTION_STATUSES.has(extractionStatus))
 
 	async function handleRetry() {
 		if (sourceId !== undefined && extractionAttachment) {
-			setFinalStatus(null)
 			setAlertDismissed(false)
+			areDraftsLoadedRef.current = false
 			await extractSource({
 				pathParams: { id: sourceId, attachmentId: extractionAttachment.id },
 			})
+			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 		}
 	}
 
@@ -164,47 +186,37 @@ function CreateTasksTable({
 		}
 	}, [])
 
+	// The event only says the extraction is over: the table reads the result from the refetched source
 	useSocketHandler({
 		[SocketEvent.TASK_EXTRACTION_FINISHED]: (dto: SourceWithTasksDto) => {
-			if (sourceId !== undefined) {
-				if (dto.id !== sourceId) {
-					return
-				}
-
-				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
-
-				const finishedAttachment = dto.attachments.find(
-					({ id }) => id === extraction?.attachmentId,
-				)
-				const finishedStatus = finishedAttachment?.extractionStatus ?? null
-
-				setFinalStatus(finishedStatus)
+			if (sourceId !== undefined && dto.id === sourceId) {
 				setAlertDismissed(false)
-
-				if (finishedStatus === ExtractionStatus.FINISHED_WITH_TASKS) {
-					setExtractedCount(dto.tasks.length)
-					setRows([...map(dto.tasks, mapTaskDtoToRow), createEmptyRow()])
-				}
+				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
 			}
 		},
 	})
 
 	useEffect(() => {
-		if (!source || !extractionStatus) {
+		if (!source || isFetching || !extractionStatus) {
 			return
 		}
 
-		if (source.tasks.length > 0) {
-			const mapped = source.tasks.map(mapTaskDtoToRow)
-
-			setExtractedCount(mapped.length)
-			setRows([...mapped, createEmptyRow()])
+		if (!TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)) {
+			return
 		}
 
-		if (TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)) {
-			setFinalStatus(extractionStatus)
+		if (extractedDrafts.length > 0 && !areDraftsLoadedRef.current) {
+			areDraftsLoadedRef.current = true
+			setRows([...map(extractedDrafts, mapTaskDtoToRow), createEmptyRow()])
 		}
-	}, [source, extractionStatus, createEmptyRow, mapTaskDtoToRow])
+	}, [
+		source,
+		isFetching,
+		extractionStatus,
+		extractedDrafts,
+		createEmptyRow,
+		mapTaskDtoToRow,
+	])
 
 	const [rows, setRows] = useState<NewTaskRow[]>([createEmptyRow()])
 	const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
@@ -325,9 +337,9 @@ function CreateTasksTable({
 	) : (
 		<TableWrapper data-testid={TEST_IDS.discussion.tasksTable}>
 			{topSlot}
-			{finalStatus !== null && !alertDismissed && (
+			{resolvedStatus !== null && !alertDismissed && (
 				<AIExtractionAlert
-					status={finalStatus}
+					status={resolvedStatus}
 					count={extractedCount}
 					onRetry={handleRetry}
 					isRetrying={isRetrying}
