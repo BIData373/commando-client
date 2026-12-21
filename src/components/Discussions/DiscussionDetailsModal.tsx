@@ -17,9 +17,7 @@ export function DiscussionDetailsModal({
 }: DiscussionDetailsModalProps) {
 	const { data: source } = useGetSource(
 		{ id: sourceId ?? -1 },
-		{
-			query: { enabled: sourceId !== undefined },
-		},
+		{ query: { enabled: sourceId !== undefined } },
 	)
 
 	if (sourceId !== undefined && !source) {

@@ -10,10 +10,8 @@ const errorToastOptions = {
 
 /**
  * Extracts tasks from a file into an existing discussion. The server keeps the file as an internal
- * document and creates the tasks as drafts; CreateTasksTable then follows the extraction through
- * the source. Saving publishes the drafts that are kept, leaving without saving deletes them all.
- * Deleting is safe to repeat, and the server also clears a source's old drafts on its next
- * extraction or publish, so drafts that arrive after leaving are never shown.
+ * document and creates the tasks as drafts; ExtractionTasksTable then follows the extraction.
+ * Saving publishes the drafts that are kept, leaving without saving deletes them all.
  */
 export function useDiscussionTaskExtraction(
 	source: Pick<SourceWithTasksDto, "id" | "workspaceId">,
@@ -28,10 +26,8 @@ export function useDiscussionTaskExtraction(
 	const { mutateAsync: extractSource, isPending: isRequesting } =
 		useExtractSource(errorToastOptions)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
-	// Rows saved while an extraction runs are drafts too, so one publish promotes the whole table
 	const hasExtraction = attachmentId !== undefined
 
-	// Deleting drafts is safe to repeat, and it frees the document to be extracted again
 	async function discard() {
 		if (attachmentId !== undefined) {
 			await discardDrafts(sourceId, attachmentId)
@@ -70,7 +66,6 @@ export function useDiscussionTaskExtraction(
 
 	/** Publishes the saved tasks, in the order given; every other draft of the discussion goes. */
 	async function publish(taskIds: number[]) {
-		// Without an extraction nothing was saved as a draft
 		if (!hasExtraction) {
 			return true
 		}

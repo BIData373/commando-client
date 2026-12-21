@@ -114,11 +114,9 @@ function CreateDiscussionModal({
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	// What the "leave without saving?" popover is asking about; null while it is closed
 	const [pendingLeave, setPendingLeave] = useState<"back" | "close" | null>(
 		null,
 	)
-	// The document the AI extraction ran on, known from the moment it is requested
 	const [extractionAttachmentId, setExtractionAttachmentId] = useState<number>()
 	const hasExtraction = extractionAttachmentId !== undefined
 	const [tableKey, setTableKey] = useState(0)
@@ -232,7 +230,6 @@ function CreateDiscussionModal({
 		}
 	}
 
-	// Left without saving: the extracted tasks are never kept
 	async function leave() {
 		await discardExtraction()
 		onClose()
@@ -248,7 +245,6 @@ function CreateDiscussionModal({
 		}
 	}
 
-	// Nothing to lose with an empty table, so no question is asked
 	function handleLeave() {
 		if (filledCount === 0) {
 			leave()
@@ -279,7 +275,6 @@ function CreateDiscussionModal({
 	}
 
 	async function handleBack() {
-		// The extraction belongs to the tasks step: going back drops it
 		await discardExtraction()
 		setStep(Steps.Discussion)
 	}
@@ -421,7 +416,6 @@ function CreateDiscussionModal({
 				return
 			}
 
-			// The rows in the table are published, in its order; the other drafts are deleted
 			if (hasExtraction && !(await publishDrafts(existingSourceId, taskIds))) {
 				return
 			}

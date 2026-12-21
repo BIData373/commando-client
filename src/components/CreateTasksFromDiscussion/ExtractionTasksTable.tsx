@@ -60,15 +60,15 @@ function ExtractionTasksTable({
 	topSlot,
 	...tableProps
 }: ExtractionTasksTableProps) {
-	const sourceId = extraction?.sourceId
+	const reviewId = extraction?.sourceId
 	const [isAlertDismissed, setIsAlertDismissed] = useState(false)
 
 	// Fetched fresh on mount: a cached source still holds the status of the previous extraction
 	const { data: source, isFetching } = useGetSourceReview(
-		{ id: sourceId ?? -1 },
+		{ id: reviewId ?? -1 },
 		{
 			query: {
-				enabled: sourceId !== undefined,
+				enabled: reviewId !== undefined,
 				staleTime: 0,
 				refetchOnMount: "always",
 			},
@@ -81,13 +81,13 @@ function ExtractionTasksTable({
 	// The event only says the extraction is over: the result is read from the refetched source
 	useSocketHandler({
 		[SocketEvent.TASK_EXTRACTION_FINISHED]: ({ id }: { id: number }) => {
-			if (sourceId !== undefined && id === sourceId) {
-				invalidateQueries([getGetSourceReviewQueryKey({ id: sourceId })])
+			if (reviewId !== undefined && id === reviewId) {
+				invalidateQueries([getGetSourceReviewQueryKey({ id: reviewId })])
 			}
 		},
 	})
 
-	if (sourceId === undefined) {
+	if (!extraction) {
 		return (
 			<CreateTasksTable
 				backButton={backButton}
@@ -97,9 +97,8 @@ function ExtractionTasksTable({
 		)
 	}
 
-	const attachment = source?.attachments.find(
-		({ id }) => id === extraction?.attachmentId,
-	)
+	const { sourceId, attachmentId } = extraction
+	const attachment = source?.attachments.find(({ id }) => id === attachmentId)
 	const status = attachment?.extractionStatus
 	// A finished status only counts once it is fresh from the server, not a cached one
 	const isDone =
@@ -109,15 +108,9 @@ function ExtractionTasksTable({
 		TERMINAL_EXTRACTION_STATUSES.has(status)
 
 	async function handleRetry() {
-		if (attachment) {
-			setIsAlertDismissed(false)
-			await extractSource({
-				pathParams: { id: sourceId as number, attachmentId: attachment.id },
-			})
-			invalidateQueries([
-				getGetSourceReviewQueryKey({ id: sourceId as number }),
-			])
-		}
+		setIsAlertDismissed(false)
+		await extractSource({ pathParams: { id: sourceId, attachmentId } })
+		invalidateQueries([getGetSourceReviewQueryKey({ id: sourceId })])
 	}
 
 	if (!isDone || !status) {
