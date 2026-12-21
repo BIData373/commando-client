@@ -3,9 +3,9 @@ import { filter } from "lodash"
 import { type ReactNode, useState } from "react"
 import { ExtractionStatus, SocketEvent } from "src/api/model"
 import {
-	getGetSourceQueryKey,
+	getGetSourceReviewQueryKey,
 	useExtractSource,
-	useGetSource,
+	useGetSourceReview,
 } from "src/api/source/source"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useSocketHandler } from "src/hooks/useSocketHandler"
@@ -64,9 +64,8 @@ function ExtractionTasksTable({
 	const [isAlertDismissed, setIsAlertDismissed] = useState(false)
 
 	// Fetched fresh on mount: a cached source still holds the status of the previous extraction
-	const { data: source, isFetching } = useGetSource(
+	const { data: source, isFetching } = useGetSourceReview(
 		{ id: sourceId ?? -1 },
-		{ includeDrafts: true },
 		{
 			query: {
 				enabled: sourceId !== undefined,
@@ -83,7 +82,7 @@ function ExtractionTasksTable({
 	useSocketHandler({
 		[SocketEvent.TASK_EXTRACTION_FINISHED]: ({ id }: { id: number }) => {
 			if (sourceId !== undefined && id === sourceId) {
-				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
+				invalidateQueries([getGetSourceReviewQueryKey({ id: sourceId })])
 			}
 		},
 	})
@@ -115,7 +114,9 @@ function ExtractionTasksTable({
 			await extractSource({
 				pathParams: { id: sourceId as number, attachmentId: attachment.id },
 			})
-			invalidateQueries([getGetSourceQueryKey({ id: sourceId as number })])
+			invalidateQueries([
+				getGetSourceReviewQueryKey({ id: sourceId as number }),
+			])
 		}
 	}
 

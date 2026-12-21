@@ -153,7 +153,6 @@ function CreateDiscussionModal({
 
 	const { data: source } = useGetSource(
 		{ id: existingSourceId ?? -1 },
-		undefined,
 		{ query: { enabled: existingSourceId !== undefined } },
 	)
 

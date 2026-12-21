@@ -6,6 +6,6 @@
  * OpenAPI spec version: 1.0
  */
 
-export type GetSourceParams = {
-	includeDrafts?: boolean
+export type GetSourceReviewPathParameters = {
+	id: number
 }
