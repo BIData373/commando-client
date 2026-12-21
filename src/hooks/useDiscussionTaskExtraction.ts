@@ -23,7 +23,8 @@ export function findExtractionAttachment(
  * Extracts tasks from a file into an existing discussion. The server keeps the file as an internal
  * document and creates the tasks as drafts; CreateTasksTable then follows the extraction through
  * the source. Saving publishes the drafts that are kept, leaving without saving deletes them all.
- * Drafts are never restored: an extraction that was not saved is gone.
+ * Deleting is safe to repeat, and the server also clears a source's old drafts on its next
+ * extraction or publish, so drafts that arrive after leaving are never shown.
  */
 export function useDiscussionTaskExtraction(
 	source: Pick<SourceWithTasksDto, "id" | "workspaceId">,
@@ -32,10 +33,7 @@ export function useDiscussionTaskExtraction(
 	const [attachmentId, setAttachmentId] = useState<number>()
 	const [hasStartFailed, setHasStartFailed] = useState(false)
 	const fileRef = useRef<File | null>(null)
-	const isDiscardedRef = useRef(false)
-	// The extraction request is in flight, so start() discards what it makes once it is back
-	const isRequestingRef = useRef(false)
-	const mayHaveDraftsRef = useRef(false)
+	const hasStartedRef = useRef(false)
 
 	const { mutateAsync: createAttachment, isPending: isUploading } =
 		useCreateSourceAttachment(errorToastOptions)
@@ -43,26 +41,21 @@ export function useDiscussionTaskExtraction(
 		useExtractSource(errorToastOptions)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	async function discardAll() {
-		mayHaveDraftsRef.current = false
-		return await discardDrafts(sourceId)
+	async function discard() {
+		if (!hasStartedRef.current) {
+			return
+		}
+
+		hasStartedRef.current = false
+		await discardDrafts(sourceId)
 	}
 
 	// Left by navigating away without saving or discarding
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reads the latest refs on unmount only
-	useEffect(
-		() => () => {
-			if (mayHaveDraftsRef.current && !isRequestingRef.current) {
-				isDiscardedRef.current = true
-				discardAll()
-			}
-		},
-		[],
-	)
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reads the latest discard on unmount only
+	useEffect(() => () => void discard(), [])
 
 	async function start(file: File) {
 		fileRef.current = file
-		isRequestingRef.current = true
 		setHasStartFailed(false)
 
 		try {
@@ -70,28 +63,15 @@ export function useDiscussionTaskExtraction(
 				data: { sourceId, attachment: file, visibleToAssignees: false },
 			})
 
-			// Closed while the file was uploading: never start the extraction
-			if (isDiscardedRef.current) {
-				return
-			}
-
-			mayHaveDraftsRef.current = true
+			hasStartedRef.current = true
 			await extractSource({
 				pathParams: { id: sourceId, attachmentId: attachment.id },
 			})
-
-			// Closed while the extraction was being requested: delete the drafts it made
-			if (isDiscardedRef.current) {
-				await discardAll()
-				return
-			}
 
 			setAttachmentId(attachment.id)
 		} catch (error) {
 			console.error("Failed to start the task extraction", error)
 			setHasStartFailed(true)
-		} finally {
-			isRequestingRef.current = false
 		}
 	}
 
@@ -103,30 +83,20 @@ export function useDiscussionTaskExtraction(
 
 	/** Publishes the rows whose tasks are still drafts; every other draft of the discussion goes. */
 	async function publish(rows: { taskId?: number; isDraft?: boolean }[]) {
-		if (!mayHaveDraftsRef.current) {
+		if (!hasStartedRef.current) {
 			return true
 		}
 
 		const draftTaskIds = getDraftTaskIds(rows)
 
 		if (draftTaskIds.length === 0) {
-			return await discardAll()
+			await discard()
+			return true
 		}
 
 		const isPublished = await publishDrafts(sourceId, draftTaskIds)
-		mayHaveDraftsRef.current = !isPublished
+		hasStartedRef.current = !isPublished
 		return isPublished
-	}
-
-	async function discard() {
-		isDiscardedRef.current = true
-
-		// Still being requested: start() deletes the drafts once the request is back
-		if (isRequestingRef.current || !mayHaveDraftsRef.current) {
-			return
-		}
-
-		await discardAll()
 	}
 
 	return {
