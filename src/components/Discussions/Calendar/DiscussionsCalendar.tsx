@@ -103,7 +103,6 @@ export function DiscussionsCalendar({
 		const periodStartDate = new Date(periodStart)
 
 		calendarApi?.changeView(range, periodStartDate)
-		// changeView leaves FullCalendar's current date stale, and a later re-render jumps back to it
 		calendarApi?.gotoDate(periodStartDate)
 	}, [range, periodStart])
 
