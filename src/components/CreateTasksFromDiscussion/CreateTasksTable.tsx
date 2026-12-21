@@ -145,13 +145,7 @@ function CreateTasksTable({
 	}
 
 	function handleSave() {
-		const filled = rows
-			.filter((r) => r.title.trim())
-			.map((r) => ({
-				...r,
-				tags: Array.from(new Set([...sourceTags, ...(r.tags ?? [])])),
-			}))
-		onSave(filled)
+		onSave(rows.filter((r) => r.title.trim()))
 	}
 
 	const filledCount = rows.filter((r) => r.title.trim()).length

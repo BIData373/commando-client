@@ -70,7 +70,7 @@ export default function SourceField({
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 	const [isDateOpen, dateHandlers] = useDisclosure(false)
 	const dateTriggerRef = useRef<HTMLButtonElement>(null)
-	const sourceInputRef = useRef<HTMLDivElement>(null)
+	const sourceInputRef = useRef<HTMLLabelElement>(null)
 	const isSourceLinked = linkedSource !== null
 
 	const { data: sources = [] } = useListSources(
@@ -82,6 +82,7 @@ export default function SourceField({
 		const value = e.target.value
 		setSourceQuery(value)
 		onSourceSelect(value, null)
+		dateHandlers.close()
 		if (!isDropdownOpen) setIsDropdownOpen(true)
 	}
 	function handleSelect(discussion: SourceDto) {
@@ -119,10 +120,6 @@ export default function SourceField({
 		setIsDropdownOpen(true)
 	}
 
-	function handleInputBlur() {
-		setTimeout(() => setIsDropdownOpen(false), 200)
-	}
-
 	function handleOptionMouseDown(e: React.MouseEvent, discussion: SourceDto) {
 		e.preventDefault()
 		handleSelect(discussion)
@@ -156,7 +153,7 @@ export default function SourceField({
 									value={sourceQuery}
 									onChange={handleInputChange}
 									onFocus={openDropdown}
-									onBlur={handleInputBlur}
+									onBlur={closeDropdown}
 									placeholder={placeholder ?? 'לדוגמה: חתמ"צ שבועי'}
 									dir="rtl"
 								/>
@@ -170,6 +167,7 @@ export default function SourceField({
 							sideOffset={4}
 							align="start"
 							onOpenAutoFocus={(e) => e.preventDefault()}
+							onMouseDown={(e) => e.preventDefault()}
 							onWheel={(e) => e.stopPropagation()}
 						>
 							{filteredDiscussions.length > 0 && (
@@ -296,7 +294,7 @@ const DateFormItem = styled.div<{ $alignEnd?: boolean }>`
   flex-shrink: 0;
 `
 
-const SourceInputBox = styled.div<{ $error?: boolean }>`
+const SourceInputBox = styled.label<{ $error?: boolean }>`
   display: flex;
   align-items: center;
   width: 100%;

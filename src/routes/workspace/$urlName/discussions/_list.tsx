@@ -14,6 +14,7 @@ const DiscussionsSearchSchema = z.object({
 export const Route = createFileRoute("/workspace/$urlName/discussions/_list")({
 	component: DiscussionsPage,
 	validateSearch: DiscussionsSearchSchema,
+	staticData: { restoreScrollByUrl: true },
 })
 
 function DiscussionsPage() {

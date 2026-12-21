@@ -7,6 +7,7 @@ import {
 	deleteSourceAttachment,
 	updateSourceAttachment,
 } from "../api/source-attachment/source-attachment"
+import { getGetTaskQueryKey } from "../api/task/task"
 import { toast } from "../components/Toast/toast-api"
 import {
 	DOCUMENT_DELETED_MESSAGE,
@@ -14,7 +15,7 @@ import {
 	getGroupKey,
 } from "../functions/discussion-document-copy"
 import { MOVE_DOCUMENT_FAILED, UNDO_LABEL } from "../functions/toast-messages"
-import { queryClient } from "../query-client"
+import { invalidateQueries, queryClient } from "../query-client"
 import { generateUuid } from "../utils/uuid-utils"
 
 // Module-level on purpose: uploads and pending deletions must outlive the screen,
@@ -89,6 +90,17 @@ function invalidateSourceQueries() {
 		predicate: ({ queryKey: [key] }) =>
 			typeof key === "string" && key.startsWith("/source"),
 	})
+}
+
+/** An open task shows its discussion's published files. */
+function invalidateSourceTasks(sourceId: number) {
+	const source = queryClient.getQueryData<SourceWithTasksDto>(
+		getGetSourceQueryKey({ id: sourceId }),
+	)
+
+	invalidateQueries(
+		(source?.tasks ?? []).map(({ id }) => getGetTaskQueryKey({ id })),
+	)
 }
 
 /** Past 100% the server is still storing the file, so the bar gives way to the spinner. */
@@ -211,6 +223,7 @@ export async function moveDocument({
 		toast.failure(MOVE_DOCUMENT_FAILED)
 	} finally {
 		invalidateSourceQueries()
+		invalidateSourceTasks(sourceId)
 	}
 }
 
