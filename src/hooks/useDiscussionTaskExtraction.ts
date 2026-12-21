@@ -1,5 +1,5 @@
 import { findLast } from "lodash"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { SourceWithTasksDto } from "src/api/model"
 import { useExtractSource } from "src/api/source/source"
 import { useCreateSourceAttachment } from "src/api/source-attachment/source-attachment"
@@ -33,7 +33,6 @@ export function useDiscussionTaskExtraction(
 	const [attachmentId, setAttachmentId] = useState<number>()
 	const [hasStartFailed, setHasStartFailed] = useState(false)
 	const fileRef = useRef<File | null>(null)
-	const hasStartedRef = useRef(false)
 
 	const { mutateAsync: createAttachment, isPending: isUploading } =
 		useCreateSourceAttachment(errorToastOptions)
@@ -41,18 +40,14 @@ export function useDiscussionTaskExtraction(
 		useExtractSource(errorToastOptions)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
+	// Deleting drafts is safe to repeat and does nothing when there are none
 	async function discard() {
-		if (!hasStartedRef.current) {
-			return
-		}
-
-		hasStartedRef.current = false
 		await discardDrafts(sourceId)
 	}
 
 	// Left by navigating away without saving or discarding
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reads the latest discard on unmount only
-	useEffect(() => () => void discard(), [])
+	const discardOnLeave = useEffectEvent(discard)
+	useEffect(() => () => void discardOnLeave(), [])
 
 	async function start(file: File) {
 		fileRef.current = file
@@ -63,7 +58,6 @@ export function useDiscussionTaskExtraction(
 				data: { sourceId, attachment: file, visibleToAssignees: false },
 			})
 
-			hasStartedRef.current = true
 			await extractSource({
 				pathParams: { id: sourceId, attachmentId: attachment.id },
 			})
@@ -83,20 +77,19 @@ export function useDiscussionTaskExtraction(
 
 	/** Publishes the rows whose tasks are still drafts; every other draft of the discussion goes. */
 	async function publish(rows: { taskId?: number; isDraft?: boolean }[]) {
-		if (!hasStartedRef.current) {
+		const draftTaskIds = getDraftTaskIds(rows)
+
+		// Without an extraction there is nothing to publish or to clean up
+		if (attachmentId === undefined) {
 			return true
 		}
-
-		const draftTaskIds = getDraftTaskIds(rows)
 
 		if (draftTaskIds.length === 0) {
 			await discard()
 			return true
 		}
 
-		const isPublished = await publishDrafts(sourceId, draftTaskIds)
-		hasStartedRef.current = !isPublished
-		return isPublished
+		return await publishDrafts(sourceId, draftTaskIds)
 	}
 
 	return {

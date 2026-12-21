@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { useSelector } from "@tanstack/react-store"
 import { pick } from "lodash"
 import { Check, Paperclip, Sparkles } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import { toast } from "src/components/Toast/toast-api"
 import { TEST_IDS } from "src/consts/test-ids"
 import { LEAVE_WITHOUT_SAVING } from "src/functions/discussion-page-utils"
@@ -45,8 +45,8 @@ import {
 	TooltipProvider,
 	TooltipTrigger,
 } from "../ui/tooltip"
-import CreateTasksTable from "./CreateTasksTable"
 import DiscussionForm from "./DiscussionForm"
+import ExtractionTasksTable from "./ExtractionTasksTable"
 import type { NewTaskRow } from "./TasksColumns"
 import { TasksTableBackButton } from "./TasksTableFooter"
 
@@ -115,8 +115,6 @@ function CreateDiscussionModal({
 	const { saveTasks, isPending: isCreateTasks } = useSaveTasks(workspaceId)
 	const { publishDrafts, discardDrafts } = useSourceDrafts(workspaceId)
 
-	// The discussion an AI extraction made drafts in, until they are published or discarded
-	const draftSourceIdRef = useRef<number | undefined>(undefined)
 	// Left while the upload or extraction was still in flight: discard what it makes afterwards
 	const isLeftRef = useRef(false)
 	// What the "leave without saving?" popover is asking about; null while it is closed
@@ -226,14 +224,13 @@ function CreateDiscussionModal({
 	}
 
 	async function discardExtraction() {
-		const draftSourceId = draftSourceIdRef.current
+		const wasExtracting = hasExtraction
 
-		draftSourceIdRef.current = undefined
 		setHasExtraction(false)
 		setTableKey((key) => key + 1)
 
-		if (draftSourceId !== undefined) {
-			await discardDrafts(draftSourceId)
+		if (wasExtracting && existingSourceId !== undefined) {
+			await discardDrafts(existingSourceId)
 		}
 	}
 
@@ -269,15 +266,12 @@ function CreateDiscussionModal({
 	}
 
 	// Left for good when the modal unmounts, such as on navigating away
-	// biome-ignore lint/correctness/useExhaustiveDependencies: reads the latest refs on unmount only
-	useEffect(
-		() => () => {
-			if (draftSourceIdRef.current !== undefined) {
-				discardExtraction()
-			}
-		},
-		[],
-	)
+	const discardOnLeave = useEffectEvent(() => {
+		if (hasExtraction && existingSourceId !== undefined) {
+			discardDrafts(existingSourceId)
+		}
+	})
+	useEffect(() => () => discardOnLeave(), [])
 
 	function handleContinue() {
 		form.handleSubmit({ aiExtraction: false })
@@ -314,12 +308,10 @@ function CreateDiscussionModal({
 					? await updateExistingSource(existingSourceId, aiExtraction)
 					: (await createSource({ data: { ...values, aiExtraction } })).id
 
-			if (aiExtraction) {
-				draftSourceIdRef.current = id
-			}
-
 			if (isLeftRef.current) {
-				await discardExtraction()
+				if (aiExtraction) {
+					await discardDrafts(id)
+				}
 				return
 			}
 
@@ -343,7 +335,6 @@ function CreateDiscussionModal({
 				: source?.attachments[0]
 
 		if (aiExtraction && extractionAttachment) {
-			draftSourceIdRef.current = id
 			await extractSource({
 				pathParams: { id, attachmentId: extractionAttachment.id },
 			})
@@ -428,14 +419,13 @@ function CreateDiscussionModal({
 			}
 
 			// Only the drafts still in the table are published; the rest of them are deleted
-			if (draftSourceIdRef.current !== undefined) {
+			if (hasExtraction) {
 				const draftTaskIds = getDraftTaskIds(taskRows)
 
 				if (draftTaskIds.length > 0) {
 					if (!(await publishDrafts(existingSourceId, draftTaskIds))) {
 						return
 					}
-					draftSourceIdRef.current = undefined
 				} else {
 					await discardExtraction()
 				}
@@ -575,7 +565,7 @@ function CreateDiscussionModal({
 					</StepPane>
 
 					<StepPane $active={isCurrentStepTasks}>
-						<CreateTasksTable
+						<ExtractionTasksTable
 							// Remounts to drop the rows of a discarded extraction
 							key={tableKey}
 							onSave={handleSave}

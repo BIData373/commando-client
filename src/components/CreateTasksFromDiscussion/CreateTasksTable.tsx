@@ -1,67 +1,28 @@
 import styled from "@emotion/styled"
 import type { Row } from "@tanstack/react-table"
-import { filter, map } from "lodash"
+import { map } from "lodash"
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
-import {
-	DeadlineType,
-	ExtractionStatus,
-	SocketEvent,
-	type SourceWithTasksDto,
-	type TaskDto,
-} from "src/api/model"
-import {
-	getGetSourceQueryKey,
-	useExtractSource,
-	useGetSource,
-} from "src/api/source/source"
+import { DeadlineType, type TaskDto } from "src/api/model"
 import type { AppTableFeatures } from "src/consts/table-features"
 import { TEST_IDS } from "src/consts/test-ids"
-import { useSocketHandler } from "src/hooks/useSocketHandler"
 import { useWorkspace } from "src/providers/WorkspaceProvider"
-import { invalidateQueries } from "src/query-client"
 import { PrimaryButton } from "../shared/PrimaryButton"
 import { DataTable } from "../ui/data-table"
-import AIExtractionAlert, {
-	type AIExtractionAlertCopy,
-} from "./AIExtractionAlert"
 import { DATA_CELL_ACTIVE_KEY } from "./DeadlineCell"
-import { ExtractionLoader } from "./ExtractionLoader"
 import TaskAssigneeExpansion from "./TaskAssigneeExpansion"
 import columns, { type NewTaskRow, type TaskTableMeta } from "./TasksColumns"
 import { TasksTableFooter } from "./TasksTableFooter"
 
-// ─── Constants ──────────────────────────────────────────────────────────────
-
-const TERMINAL_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
-	ExtractionStatus.FINISHED_WITH_TASKS,
-	ExtractionStatus.FINISHED_WITHOUT_TASKS,
-	ExtractionStatus.BACKEND_ERROR,
-	ExtractionStatus.AI_SERVICE_ERROR,
-])
-
-const ACTIVE_EXTRACTION_STATUSES = new Set<ExtractionStatus>([
-	ExtractionStatus.PENDING,
-	ExtractionStatus.IN_PROGRESS,
-])
-
 function getRowKey(row: NewTaskRow) {
 	return row.rowKey
-}
-
-interface ExtractionTarget {
-	sourceId: number
-	attachmentId: number
 }
 
 interface CreateTasksTableProps {
 	onSave: (tasks: NewTaskRow[]) => void
 	onDeleteRow?: (row: NewTaskRow) => void
 	isLoading?: boolean
-	/** The extraction whose tasks fill the table, followed until it finishes. */
-	extraction?: ExtractionTarget
-	alertCopy?: AIExtractionAlertCopy
-	/** Shows the back button under the extraction loader too. */
-	canGoBackWhileExtracting?: boolean
+	/** The extracted drafts the table starts with. */
+	initialTasks?: TaskDto[]
 	sourceTags?: string[]
 	backButton: ReactNode
 	/** Rendered above the table, such as an extraction alert. */
@@ -75,77 +36,17 @@ function CreateTasksTable({
 	onSave,
 	onDeleteRow,
 	isLoading,
-	extraction,
-	alertCopy,
-	canGoBackWhileExtracting,
+	initialTasks,
 	sourceTags = [],
 	backButton,
 	topSlot,
 	onFilledCountChange,
 }: CreateTasksTableProps) {
-	const sourceId = extraction?.sourceId
 	const {
 		workspace: { id: workspaceId },
 	} = useWorkspace()
 
 	const nextRowId = useRef(1)
-	// The extracted drafts fill the table once, so refetches never overwrite what the user edited
-	const areDraftsLoadedRef = useRef(false)
-
-	const [alertDismissed, setAlertDismissed] = useState(false)
-
-	// Drafts are only returned on request: the extraction's tasks are drafts until saved
-	// Always fetched fresh on mount: a cached source still holds the status of the previous extraction
-	const { data: source, isFetching } = useGetSource(
-		{ id: sourceId ?? -1 },
-		{ includeDrafts: true },
-		{
-			query: {
-				enabled: sourceId !== undefined,
-				staleTime: 0,
-				refetchOnMount: "always",
-			},
-		},
-	)
-
-	const { mutateAsync: extractSource, isPending: isRetrying } =
-		useExtractSource({ mutation: { meta: { toast: { error: true } } } })
-
-	const extractionAttachment = source?.attachments.find(
-		({ id }) => id === extraction?.attachmentId,
-	)
-	const extractionStatus = extractionAttachment?.extractionStatus ?? null
-	// The source also carries its live tasks: only the extraction's drafts belong in the table
-	const extractedDrafts = filter(source?.tasks, "draft")
-	const extractedCount = extractedDrafts.length
-
-	// A finished status only counts once it is fresh from the server, not a cached one
-	const resolvedStatus =
-		!isFetching &&
-		extractionStatus !== null &&
-		TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)
-			? extractionStatus
-			: null
-
-	// Loading until the server says the extraction is over, including while its status is not known yet
-	const isExtracting =
-		sourceId !== undefined &&
-		resolvedStatus === null &&
-		(isRetrying ||
-			isFetching ||
-			extractionStatus === null ||
-			ACTIVE_EXTRACTION_STATUSES.has(extractionStatus))
-
-	async function handleRetry() {
-		if (sourceId !== undefined && extractionAttachment) {
-			setAlertDismissed(false)
-			areDraftsLoadedRef.current = false
-			await extractSource({
-				pathParams: { id: sourceId, attachmentId: extractionAttachment.id },
-			})
-			invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
-		}
-	}
 
 	const createEmptyRow = useCallback((): NewTaskRow => {
 		const id = nextRowId.current++
@@ -164,7 +65,7 @@ function CreateTasksTable({
 		}
 	}, [workspaceId])
 
-	const mapTaskDtoToRow = useCallback((task: TaskDto): NewTaskRow => {
+	function mapTaskDtoToRow(task: TaskDto): NewTaskRow {
 		const id = nextRowId.current++
 		return {
 			workspaceId: task.workspaceId,
@@ -184,41 +85,13 @@ function CreateTasksTable({
 			flagged: task.flagged,
 			isDraft: task.draft,
 		}
-	}, [])
+	}
 
-	// The event only says the extraction is over: the table reads the result from the refetched source
-	useSocketHandler({
-		[SocketEvent.TASK_EXTRACTION_FINISHED]: (dto: SourceWithTasksDto) => {
-			if (sourceId !== undefined && dto.id === sourceId) {
-				setAlertDismissed(false)
-				invalidateQueries([getGetSourceQueryKey({ id: sourceId })])
-			}
-		},
-	})
-
-	useEffect(() => {
-		if (!source || isFetching || !extractionStatus) {
-			return
-		}
-
-		if (!TERMINAL_EXTRACTION_STATUSES.has(extractionStatus)) {
-			return
-		}
-
-		if (extractedDrafts.length > 0 && !areDraftsLoadedRef.current) {
-			areDraftsLoadedRef.current = true
-			setRows([...map(extractedDrafts, mapTaskDtoToRow), createEmptyRow()])
-		}
-	}, [
-		source,
-		isFetching,
-		extractionStatus,
-		extractedDrafts,
-		createEmptyRow,
-		mapTaskDtoToRow,
+	// Starts from the extracted drafts and is edited from there, so a refetch never overwrites it
+	const [rows, setRows] = useState<NewTaskRow[]>(() => [
+		...map(initialTasks, mapTaskDtoToRow),
+		createEmptyRow(),
 	])
-
-	const [rows, setRows] = useState<NewTaskRow[]>([createEmptyRow()])
 	const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
 
 	function removeExpandedRow(id: number) {
@@ -282,10 +155,6 @@ function CreateTasksTable({
 		onSave(filled)
 	}
 
-	function dismissAlert() {
-		setAlertDismissed(true)
-	}
-
 	const filledCount = rows.filter((r) => r.title.trim()).length
 
 	useEffect(() => {
@@ -319,35 +188,9 @@ function CreateTasksTable({
 		)
 	}
 
-	return isExtracting ? (
-		<ExtractionWrapper data-testid={TEST_IDS.discussion.extracting}>
-			<ExtractionLoader />
-
-			<TasksTableFooter>
-				<PrimaryButton
-					data-testid={TEST_IDS.discussion.save}
-					onClick={handleSave}
-					disabled={!hasAnyTask}
-					title="שמור"
-					width={123}
-				/>
-				{canGoBackWhileExtracting && backButton}
-			</TasksTableFooter>
-		</ExtractionWrapper>
-	) : (
+	return (
 		<TableWrapper data-testid={TEST_IDS.discussion.tasksTable}>
 			{topSlot}
-			{resolvedStatus !== null && !alertDismissed && (
-				<AIExtractionAlert
-					status={resolvedStatus}
-					count={extractedCount}
-					onRetry={handleRetry}
-					isRetrying={isRetrying}
-					onDismiss={dismissAlert}
-					copy={alertCopy}
-				/>
-			)}
-
 			<TableOuterContainer>
 				<DataTable
 					columns={columns}
@@ -376,17 +219,6 @@ function CreateTasksTable({
 }
 
 export default CreateTasksTable
-
-// ─── Extraction Styled Components ────────────────────────────────────────────
-
-const ExtractionWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  justify-content: space-between;
-`
 
 // ─── Table Styled Components ────────────────────────────────────────────────
 

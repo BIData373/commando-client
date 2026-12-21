@@ -25,8 +25,8 @@ import { useDiscussionTaskExtraction } from "src/hooks/useDiscussionTaskExtracti
 import { useSaveTasks } from "src/hooks/useSaveTasks"
 import { invalidateQueries } from "src/query-client"
 import AIExtractionAlert from "../CreateTasksFromDiscussion/AIExtractionAlert"
-import CreateTasksTable from "../CreateTasksFromDiscussion/CreateTasksTable"
 import { ExtractionLoader } from "../CreateTasksFromDiscussion/ExtractionLoader"
+import ExtractionTasksTable from "../CreateTasksFromDiscussion/ExtractionTasksTable"
 import type { NewTaskRow } from "../CreateTasksFromDiscussion/TasksColumns"
 import {
 	TasksTableBackButton,
@@ -224,7 +224,7 @@ export function CreateDiscussionTasksModal({
 							</TasksTableFooter>
 						</ExtractingPane>
 					) : (
-						<CreateTasksTable
+						<ExtractionTasksTable
 							// Remounts to follow the extraction once one has started
 							key={extraction.attachmentId ?? "manual"}
 							extraction={extractionTarget}
