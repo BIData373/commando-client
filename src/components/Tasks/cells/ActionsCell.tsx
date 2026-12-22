@@ -3,6 +3,7 @@ import type { CellContext } from "@tanstack/react-table"
 import { MoreVertical } from "lucide-react"
 import type { TaskRowDto } from "src/api/model"
 import type { AppTableFeatures } from "src/consts/table-features"
+import { TEST_IDS } from "src/consts/test-ids"
 import { buildRowMenuActions } from "src/functions/row-actions"
 import { useTaskTable } from "src/providers/TaskTableProvider"
 import { RowActionsTrigger } from "../RowActionsMenu"
@@ -19,7 +20,10 @@ export function ActionsCell<TTask extends TaskRowDto, TValue>({
 	return (
 		<RowMenu
 			trigger={
-				<RowActionsTrigger>
+				<RowActionsTrigger
+					data-testid={TEST_IDS.rowMenu.trigger}
+					data-entity-id={original.id}
+				>
 					<MoreVertical size={16} />
 				</RowActionsTrigger>
 			}
