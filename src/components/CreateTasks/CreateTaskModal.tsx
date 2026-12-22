@@ -404,7 +404,7 @@ function CreateTaskModal({
 								{(field) => (
 									<ImportantRow>
 										<ImportantFlagTooltip side="left" />
-										<FlagIcon />
+										<FlagIcon data-testid={TEST_IDS.createTask.flagIcon} />
 										<CheckboxRow>
 											<CheckboxLabelText>הגדר כהנחיה במיקוד</CheckboxLabelText>
 											<Checkbox

@@ -1,6 +1,7 @@
 import styled from "@emotion/styled"
 import { HelpCircle } from "lucide-react"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
+import { TEST_IDS } from "../../consts/test-ids"
 import { Tooltip, TooltipProvider, TooltipTrigger } from "../ui/tooltip"
 import FlagIcon from "./FlagIcon"
 
@@ -17,12 +18,16 @@ function ImportantFlagTooltip({ side }: ImportantFlagTooltipProps) {
 		<TooltipProvider>
 			<Tooltip>
 				<TooltipTrigger asChild>
-					<IconButton type="button">
+					<IconButton type="button" data-testid={TEST_IDS.shared.importantHelp}>
 						<HelpCircle size={16} />
 					</IconButton>
 				</TooltipTrigger>
 				<TooltipPrimitive.Portal>
-					<TooltipContent side={side} sideOffset={8}>
+					<TooltipContent
+						side={side}
+						sideOffset={8}
+						data-testid={TEST_IDS.shared.importantHelpContent}
+					>
 						הנחיה במיקוד תופיע עם סימון של דגל
 						<FlagIcon />
 					</TooltipContent>

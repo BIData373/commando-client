@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import type { TaskRowDto } from "src/api/model"
 import type { AppTableFeatures } from "src/consts/table-features"
 import { useTaskTable } from "src/providers/TaskTableProvider"
+import { TEST_IDS } from "../../../consts/test-ids"
 import FlagIcon from "../../shared/FlagIcon"
 import { TitleText } from "./TitleText"
 
@@ -45,7 +46,7 @@ export function TitleCell<TTask extends TaskRowDto, TValue>({
 			data-cell-wrapped={isWrapped ? "" : undefined}
 			data-flagged={String(flagged)}
 		>
-			{flagged && <FlagIcon />}
+			{flagged && <FlagIcon data-testid={TEST_IDS.tasks.titleFlag} />}
 			<TitleText
 				title={title}
 				description={description}

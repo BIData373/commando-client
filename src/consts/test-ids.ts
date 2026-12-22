@@ -89,6 +89,9 @@ export const TEST_IDS = {
 		createTaskDiscussion: "create-task-discussion",
 		commandSelectTrigger: "command-select-trigger",
 		commandSelectOption: "command-select-option",
+		importantHelp: "important-help",
+		importantHelpContent: "important-help-content",
+		helpButton: "help-button",
 	},
 	tasks: {
 		table: "tasks-table",
@@ -116,6 +119,7 @@ export const TEST_IDS = {
 		columnFilterDropdown: "tasks-column-filter-dropdown",
 		columnSortTrigger: "tasks-column-sort-trigger",
 		titleExpandToggle: "tasks-title-expand-toggle",
+		titleFlag: "tasks-title-flag",
 	},
 	form: {
 		fieldError: "form-field-error",
@@ -160,6 +164,7 @@ export const TEST_IDS = {
 		modal: "create-task-modal",
 		title: "create-task-title",
 		flagged: "create-task-flagged",
+		flagIcon: "create-task-flag-icon",
 		notes: "create-task-notes",
 		submit: "create-task-submit",
 		cancel: "create-task-cancel",
@@ -234,6 +239,7 @@ export const TEST_IDS = {
 		back: "discussion-back",
 		rowTitle: "discussion-row-title",
 		rowFlagged: "discussion-row-flagged",
+		headerFlag: "discussion-header-flag",
 		rowDelete: "discussion-row-delete",
 	},
 	taskDetail: {
@@ -392,6 +398,7 @@ export const TEST_IDS = {
 		taskTitle: "mobile-task-title",
 		taskNotes: "mobile-task-notes",
 		taskSource: "mobile-task-source",
+		taskFlag: "mobile-task-flag",
 		commentsAdd: "mobile-comments-add",
 		commentsShowMore: "mobile-comments-show-more",
 		commentsDrawer: "mobile-comments-drawer",

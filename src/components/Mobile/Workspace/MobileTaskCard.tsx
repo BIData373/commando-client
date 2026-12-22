@@ -79,7 +79,9 @@ export default function MobileTaskCard({ type, task }: MobileTaskCardProps) {
 
 			<TextBlock>
 				<TaskText dir="auto">
-					{flagged && <InlineFlag size={16} />}
+					{flagged && (
+						<InlineFlag size={16} data-testid={TEST_IDS.mobile.taskFlag} />
+					)}
 					<TitleSpan>
 						<HighlightMatch text={title} query={searchQuery} variant="mark" />
 					</TitleSpan>

@@ -1,5 +1,6 @@
 import styled from "@emotion/styled"
 import { CircleHelp } from "lucide-react"
+import { TEST_IDS } from "../../consts/test-ids"
 
 interface CircleHelpButtonProps {
 	onClick?(): void
@@ -7,7 +8,10 @@ interface CircleHelpButtonProps {
 
 export function CircleHelpButton({ onClick }: CircleHelpButtonProps) {
 	return (
-		<StyledCircleHelpButton onClick={onClick}>
+		<StyledCircleHelpButton
+			onClick={onClick}
+			data-testid={TEST_IDS.shared.helpButton}
+		>
 			<CircleHelp size={16} />
 		</StyledCircleHelpButton>
 	)

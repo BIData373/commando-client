@@ -194,7 +194,7 @@ const columns = columnHelper.columns([
 		size: 62,
 		header: () => (
 			<HeaderIcons>
-				<FlagIcon />
+				<FlagIcon data-testid={TEST_IDS.discussion.headerFlag} />
 				<ImportantFlagTooltip side="top" />
 			</HeaderIcons>
 		),
