@@ -2,7 +2,7 @@ import styled from '@emotion/styled'
 import type { Row, RowData } from '@tanstack/react-table'
 import { observeElementRect, useVirtualizer, type Virtualizer } from '@tanstack/react-virtual'
 import { isEmpty, mapValues } from 'lodash'
-import { useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useState, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import type { AppTableFeatures } from '../../consts/table-features'
 import { LoadingSpinner } from '../shared/LoadingSpinner'
 import { DataTableRow, EXPANSION_ROW_ATTR, type RowRange } from './data-table-row'
@@ -22,6 +22,7 @@ interface DataTableBodyProps<TData extends RowData> {
   renderRowOverlay?: (row: Row<AppTableFeatures, TData>) => ReactNode
   renderRowExpansion?: (row: Row<AppTableFeatures, TData>) => ReactNode
   expansionColSpan?: number
+  variableRowHeight: boolean
   emptyState?: ReactNode
   isLoading?: boolean
 }
@@ -81,6 +82,7 @@ export function DataTableBody<TData extends RowData>({
   renderRowOverlay,
   renderRowExpansion,
   expansionColSpan,
+  variableRowHeight,
   emptyState,
   isLoading,
 }: DataTableBodyProps<TData>) {
@@ -96,9 +98,15 @@ export function DataTableBody<TData extends RowData>({
     observeElementRect: observeContentSizedRect,
   })
 
-  // Rows are fixed height unless they can expand; measuring them anyway costs a
+  // Rows are fixed height unless they can expand or grow; measuring them anyway costs a
   // layout read per mounted row and shifts the scroll position while scrolling up
-  const measureRow = renderRowExpansion ? rowVirtualizer.measureElement : undefined
+  const shouldMeasureRows = !!renderRowExpansion || variableRowHeight
+  const measureRow = shouldMeasureRows ? rowVirtualizer.measureElement : undefined
+
+  // Sizes measured while rows could grow would otherwise outlive the switch back to fixed rows
+  useEffect(() => {
+    rowVirtualizer.measure()
+  }, [shouldMeasureRows, rowVirtualizer])
 
   const virtualRows = rowVirtualizer.getVirtualItems()
   const firstVirtualRow = virtualRows.at(0)
