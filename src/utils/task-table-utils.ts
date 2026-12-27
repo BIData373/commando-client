@@ -14,13 +14,14 @@ import {
 	uniq,
 	zipObject,
 } from "lodash"
-import type { TaskRowDto, TaskRowWithWorkspaceDto } from "src/api/model"
+import type { TagDto, TaskRowDto, TaskRowWithWorkspaceDto } from "src/api/model"
 import type { AppTableFeatures } from "../consts/table-features"
 import {
 	EMPTY_FILTER_VALUE,
 	getDeadlineFilterValue,
 } from "../functions/empty-filter"
 import { formatSourceLabel } from "../functions/source-utils"
+import { getDeadlineDisplayDate } from "./deadline-utils"
 
 export interface TaskColumnMeta {
 	id: keyof TaskRowWithWorkspaceDto
@@ -103,8 +104,12 @@ export function hasUnviewedMessages(task: TaskRowDto): boolean {
 	return !!task.lastMessage && !task.viewedMessages
 }
 
+export function getTaskTags(task: TaskRowDto): TagDto[] {
+	return concat(task.tags, task.source?.tags ?? [])
+}
+
 export function getTaskTagNames(task: TaskRowDto): string[] {
-	return map(concat(task.tags, task.source?.tags ?? []), "name")
+	return map(getTaskTags(task), "name")
 }
 
 export function getAssigneeFilterValue(task: TaskRowDto): string {
@@ -120,10 +125,19 @@ export function getTagFilterValues(task: TaskRowDto): string[] {
 	return tagNames.length ? tagNames : [EMPTY_FILTER_VALUE]
 }
 
-function compareDueDates(dueDateA: Date | null, dueDateB: Date | null) {
-	const a = dueDateA ? new Date(dueDateA).getTime() : Infinity
-	const b = dueDateB ? new Date(dueDateB).getTime() : Infinity
-	return a > b ? 1 : a < b ? -1 : 0
+function getDeadlineSortTime(task: TaskRowDto) {
+	const date = getDeadlineDisplayDate(
+		task.deadlineType,
+		task.dueDate,
+		task.source,
+		task.createdAt,
+	)
+	return date ? new Date(date).getTime() : Infinity
+}
+
+// Sort by the date the cell displays, so immediate deadlines (source/created date) sort with their shown value
+function compareDeadlines(taskA: TaskRowDto, taskB: TaskRowDto) {
+	return getDeadlineSortTime(taskA) - getDeadlineSortTime(taskB) || 0
 }
 
 /**
@@ -170,8 +184,7 @@ export function createTaskColumnDefinitions<TTask extends TaskRowDto>() {
 			TASK_COLUMN_ID.deadlineType,
 			(row) => row.deadlineType,
 			{
-				sortFn: (rowA, rowB) =>
-					compareDueDates(rowA.original.dueDate, rowB.original.dueDate),
+				sortFn: (rowA, rowB) => compareDeadlines(rowA.original, rowB.original),
 				getUniqueValues: (row) => [getDeadlineFilterValue(row)],
 				filterFn: multiSelectColumnFilter,
 			},

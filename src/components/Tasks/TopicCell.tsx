@@ -1,10 +1,11 @@
 import styled from "@emotion/styled"
+import type { TagDto } from "src/api/model"
 import HighlightMatch from "../shared/HighlightMatch"
 import { OverflowRow } from "../shared/OverflowRow"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../ui/hover-card"
 
 interface TopicCellProps {
-	tags: string[]
+	tags: TagDto[]
 	searchQuery?: string
 }
 
@@ -14,8 +15,12 @@ export function TopicCell({ tags, searchQuery }: TopicCellProps) {
 			preserveOrder
 			gap={4}
 			items={tags.map((tag) => (
-				<Tag key={tag}>
-					<HighlightMatch text={tag} query={searchQuery ?? ""} variant="mark" />
+				<Tag key={tag.name} data-entity-id={tag.id}>
+					<HighlightMatch
+						text={tag.name}
+						query={searchQuery ?? ""}
+						variant="mark"
+					/>
 				</Tag>
 			))}
 			renderOverflow={(remaining, hiddenTags) => (

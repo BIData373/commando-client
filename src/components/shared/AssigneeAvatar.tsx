@@ -27,7 +27,13 @@ export const AssigneeAvatar = ({
 	...props
 }: AssigneeAvatarProps) => {
 	return (
-		<StyledRoot $size={size} $cursor={cursor} ref={ref} {...props}>
+		<StyledRoot
+			$size={size}
+			$cursor={cursor}
+			ref={ref}
+			data-entity-id={assignee.id}
+			{...props}
+		>
 			<MesibaAvatarImage
 				src={formatMesibaIcon(assignee.icon)}
 				alt={assignee.name}
