@@ -48,7 +48,9 @@ function placeItem(
 		return { line: Infinity, lineWidth: 0 }
 	}
 
-	if (!previous) return { line: 0, lineWidth: width }
+	if (!previous) {
+		return { line: 0, lineWidth: width }
+	}
 
 	const widthOnLine = previous.lineWidth + gap + width
 
