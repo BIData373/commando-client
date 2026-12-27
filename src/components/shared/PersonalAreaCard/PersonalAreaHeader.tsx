@@ -1,7 +1,7 @@
 import styled from "@emotion/styled"
 import type { TaskRowWithWorkspaceDto } from "src/api/model"
+import { useGetMe } from "src/api/user/user"
 import { MOBILE_MEDIA_QUERY } from "src/hooks/use-mobile"
-import { useCurrentUser } from "src/hooks/useCurrentUser"
 import { countUnreadTasks } from "src/utils/filter-utils"
 
 interface PersonalAreaHeaderProps {
@@ -11,8 +11,8 @@ interface PersonalAreaHeaderProps {
 export default function PersonalAreaHeader({
 	taskRows,
 }: PersonalAreaHeaderProps) {
-	const user = useCurrentUser()
-	const username = user.info?.name || user.upn
+	const { data: me } = useGetMe()
+	const username = me?.info?.name || me?.upn
 	const unreadTasksCount = countUnreadTasks(taskRows)
 
 	return (
