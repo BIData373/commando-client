@@ -5,9 +5,11 @@ import type { SourceAttachmentDto } from "src/api/model"
 import { TEST_IDS } from "src/consts/test-ids"
 import {
 	EXTRACTION_FILE_ACCEPT,
+	formatFileSize,
 	isExtractionFile,
 } from "src/functions/file-utils"
 import { useAttachmentDownload } from "../../hooks/useAttachmentDownload"
+import { FILE_UPLOAD_LIMIT_MB } from "../../utils/env-utils"
 import { SpinIcon } from "../shared/SpinIcon"
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -20,7 +22,8 @@ interface FileUploadFieldProps {
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
-const MAX_FILE_SIZE = 30 * 1024 * 1024
+const MAX_FILE_SIZE = FILE_UPLOAD_LIMIT_MB * 1024 * 1024
+const MAX_FILE_SIZE_LABEL = formatFileSize(MAX_FILE_SIZE)
 
 // ─── Component ──────────────────────────────────────────────────────────────
 
@@ -45,7 +48,7 @@ function FileUploadField({
 			return "ניתן להעלות קבצי Word או PDF בלבד"
 		}
 		if (f.size > MAX_FILE_SIZE) {
-			return "גודל הקובץ חורג מ-30MB"
+			return `גודל הקובץ חורג מ-${MAX_FILE_SIZE_LABEL}`
 		}
 		return null
 	}
@@ -148,7 +151,8 @@ function FileUploadField({
 							לחץ או גרור את הקובץ לאזור זה כדי להעלות
 						</UploadMainText>
 						<UploadHintText>
-							ניתן להעלות קבצי Word או PDF בלבד, עד גודל מקסימלי של 30MB לקובץ.
+							ניתן להעלות קבצי Word או PDF בלבד, עד גודל מקסימלי של{" "}
+							{MAX_FILE_SIZE_LABEL} לקובץ.
 						</UploadHintText>
 					</UploadTextsWrapper>
 				</UploadDropZone>
