@@ -17,10 +17,12 @@ import {
 	getDeadlineFilterValue,
 	isEmptyValue,
 } from "../functions/empty-filter"
+import { formatSourceLabel } from "../functions/source-utils"
 import {
 	getAssigneeFilterValue,
 	getSourceFilterValue,
 	getTagFilterValues,
+	getTaskTags,
 	hasUnviewedMessages,
 	UNVIEWED_MESSAGES_VALUE,
 } from "./task-table-utils"
@@ -28,6 +30,7 @@ import {
 export interface FilterOption {
 	value: string
 	label: string
+	entityId?: number
 }
 
 export type FilterOptions =
@@ -130,20 +133,33 @@ export function countUnreadTasks(tasks: TaskRowDto[]): number {
 function toFilterOptions(
 	values: string[],
 	labels?: Record<string, string>,
+	entityIds?: Record<string, number>,
 ): FilterOption[] {
 	return sortBy(uniq(values), isEmptyValue).map((value) => ({
 		value,
 		label: isEmptyValue(value)
 			? EMPTY_FILTER_LABEL
 			: (labels?.[value] ?? value),
+		entityId: entityIds?.[value],
 	}))
+}
+
+function mapFilterValuesToIds<T extends { id: number }>(
+	entities: T[],
+	getFilterValue: (entity: T) => string,
+): Record<string, number> {
+	return mapValues(keyBy(entities, getFilterValue), "id")
 }
 
 export function buildFilterOptionsMap(
 	tasks: TaskRowDto[],
 ): Record<FilterOptions, FilterOption[]> {
 	return {
-		assignee: toFilterOptions(tasks.map(getAssigneeFilterValue)),
+		assignee: toFilterOptions(
+			tasks.map(getAssigneeFilterValue),
+			undefined,
+			mapFilterValuesToIds(compact(map(tasks, "assignee")), ({ name }) => name),
+		),
 		status: uniqBy(compact(map(tasks, "status")), "type").map(
 			({ type, name }) => ({ value: type, label: name }),
 		),
@@ -151,8 +167,18 @@ export function buildFilterOptionsMap(
 			tasks.map(getDeadlineFilterValue),
 			DEADLINE_LABELS,
 		),
-		source: toFilterOptions(tasks.map(getSourceFilterValue)),
-		tags: toFilterOptions(tasks.flatMap(getTagFilterValues)),
+		source: toFilterOptions(
+			tasks.map(getSourceFilterValue),
+			undefined,
+			mapFilterValuesToIds(compact(map(tasks, "source")), (source) =>
+				formatSourceLabel(source),
+			),
+		),
+		tags: toFilterOptions(
+			tasks.flatMap(getTagFilterValues),
+			undefined,
+			mapFilterValuesToIds(tasks.flatMap(getTaskTags), ({ name }) => name),
+		),
 		lastMessage: tasks.some(hasUnviewedMessages)
 			? [{ value: UNVIEWED_MESSAGES_VALUE, label: UNVIEWED_MESSAGES_LABEL }]
 			: [],

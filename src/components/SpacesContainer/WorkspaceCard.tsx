@@ -48,7 +48,7 @@ export default function WorkspaceCard({
 	return (
 		<CardRoot
 			data-testid={TEST_IDS.home.workspaceCard}
-			data-entity-id={urlName}
+			data-entity-id={id}
 			onClick={handleWorkspaceClick}
 			className={className}
 		>

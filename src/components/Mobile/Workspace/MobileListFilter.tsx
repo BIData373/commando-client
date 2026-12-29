@@ -64,7 +64,7 @@ export default function MobileListFilter({
 					<ListItem
 						key={option.value}
 						data-testid={TEST_IDS.mobile.filterOption}
-						data-entity-id={option.value}
+						data-entity-id={option.entityId ?? option.value}
 						data-selected={selected.includes(option.value) || undefined}
 						onClick={() => onToggle(option.value)}
 					>

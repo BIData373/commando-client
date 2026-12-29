@@ -1,4 +1,5 @@
 import styled from "@emotion/styled"
+import { keyBy, mapValues } from "lodash"
 import { ChevronDown, Tag, X } from "lucide-react"
 import { useRef, useState } from "react"
 import { useListTags } from "src/api/tag/tag"
@@ -48,6 +49,8 @@ function TagFieldInput({
 	const inputBoxRef = useRef<HTMLDivElement>(null)
 
 	const { data: availableTags = [] } = useListTags({ workspaceId })
+
+	const tagIdsByName = mapValues(keyBy(availableTags, "name"), "id")
 
 	const filteredTags = availableTags.filter(
 		(tag) => tag.name.includes(tagQuery) && !tags.includes(tag.name),
@@ -152,7 +155,7 @@ function TagFieldInput({
 												$large={isLarge}
 												$disabled={disabled}
 												data-testid={TEST_IDS.tagField.chip}
-												data-entity-id={tag}
+												data-entity-id={tagIdsByName[tag]}
 											>
 												<TagText $large={isLarge}>{tag}</TagText>
 												{!disabled && !lockedTags.includes(tag) && (
@@ -209,11 +212,11 @@ function TagFieldInput({
 				{filteredTags.length > 0 && (
 					<SuggestionsHeader>הצעות</SuggestionsHeader>
 				)}
-				{filteredTags.map(({ name }) => (
+				{filteredTags.map(({ id, name }) => (
 					<TagOption
 						key={name}
 						data-testid={TEST_IDS.tagField.option}
-						data-entity-id={name}
+						data-entity-id={id}
 						onMouseDown={() => handleSelect(name)}
 					>
 						<TagOptionText>

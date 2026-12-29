@@ -1,11 +1,12 @@
 import styled from "@emotion/styled"
-import { isEmpty, map } from "lodash"
+import { compact, isEmpty, keyBy, map, mapValues } from "lodash"
 import { useMemo } from "react"
 import { TbHelpCircle, TbUsersGroup } from "react-icons/tb"
 import { DistributionTab, type TaskRowDto } from "src/api/model"
 import { ContentLoader } from "src/components/ui/content-loader"
 import { TEST_IDS } from "src/consts/test-ids"
 import { useUserView } from "src/providers/UserViewProvider"
+import { getTaskTags } from "src/utils/task-table-utils"
 import addAssignee from "../../assets/icons/add-person.svg"
 import subject from "../../assets/icons/subjects.svg"
 import { EmptyCardState } from "../shared/EmptyCardState"
@@ -97,8 +98,21 @@ export default function SystemDistribution({
 		[tasks],
 	)
 
+	const assigneeIdsByName = useMemo(
+		() => mapValues(keyBy(compact(map(tasks, "assignee")), "name"), "id"),
+		[tasks],
+	)
+
+	const tagIdsByName = useMemo(
+		() => mapValues(keyBy(tasks.flatMap(getTaskTags), "name"), "id"),
+		[tasks],
+	)
+
 	const activeData =
 		activeTab === DistributionTab.load ? assigneeDistribution : tagDistribution
+
+	const activeIdsByName =
+		activeTab === DistributionTab.load ? assigneeIdsByName : tagIdsByName
 
 	const tabDescription = TabsDescription[activeTab]
 
@@ -162,7 +176,7 @@ export default function SystemDistribution({
 										<BarRow
 											key={name}
 											data-testid={TEST_IDS.dashboard.distributionRow}
-											data-entity-id={name}
+											data-entity-id={activeIdsByName[name]}
 										>
 											<TooltipProvider>
 												<Tooltip>

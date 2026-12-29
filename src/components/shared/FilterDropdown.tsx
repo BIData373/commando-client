@@ -13,6 +13,7 @@ interface FilterOption<T extends string | number> {
 	value: T
 	label: string
 	icon?: ReactNode
+	entityId?: number
 }
 
 interface FilterDropdownProps<T extends string | number> {
@@ -136,7 +137,7 @@ function FilterDropdown<T extends string | number>({
 								<OptionItem
 									key={option.value}
 									data-testid={TEST_IDS.shared.filterDropdownOption}
-									data-entity-id={option.value}
+									data-entity-id={option.entityId ?? option.value}
 									onClick={() => handleToggle(option.value)}
 								>
 									<OptionRow>
