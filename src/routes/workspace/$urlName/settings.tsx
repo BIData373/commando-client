@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router"
 import { PermissionType } from "src/api/model"
 import { WorkspaceTabs } from "src/components/WorkspaceTabs"
+import { TEST_IDS } from "src/consts/test-ids"
 import { SETTINGS_TABS, SettingTabPath } from "src/utils/settings-utils"
 import { Tabs, TabsList, TabsTrigger } from "../../../components/ui/tabs"
 
@@ -42,7 +43,13 @@ function SettingsLayout() {
 				<Tabs value={activeTab} onValueChange={handleTabChange}>
 					<FullWidthTabsList variant="line">
 						{Object.values(SettingTabPath).map((value) => (
-							<StyledTabsTrigger key={value} value={value}>
+							<StyledTabsTrigger
+								key={value}
+								value={value}
+								data-testid={TEST_IDS.settings.tab}
+								data-entity-id={value}
+								data-active={value === activeTab || undefined}
+							>
 								{SETTINGS_TABS[value]}
 							</StyledTabsTrigger>
 						))}

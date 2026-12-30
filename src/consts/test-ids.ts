@@ -276,6 +276,7 @@ export const TEST_IDS = {
 		add: "search-dropdown-add",
 	},
 	settings: {
+		tab: "settings-tab",
 		generalForm: "settings-general-form",
 		generalName: "settings-general-name",
 		iconPicker: "settings-icon-picker",
