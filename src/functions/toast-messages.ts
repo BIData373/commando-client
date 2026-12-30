@@ -1,5 +1,6 @@
-import { ErrorCode } from "src/utils/error-utils"
-
+import { HttpStatusCode } from "axios"
+import { FILE_UPLOAD_LIMIT_MB } from "src/utils/env-utils"
+import { formatFileSize } from "./file-utils"
 /** A bare string when the copy never varies, or singular plus a plural form. */
 export type ToastCopy =
 	| string
@@ -96,6 +97,7 @@ const NO_PERMISSION = "אין לך הרשאה לבצע פעולה זו"
 export const DUPLICATE_ENVIRONMENT_NAME =
 	"קיימת כבר סביבה בשם זה, נא לבחור שם אחר"
 const MISSING_REQUIRED_FIELD = "לא ניתן לשמור, אנא מלא את כל השדות הנדרשים"
+const FILE_TOO_LARGE = `גודל הקובץ חורג מ-${formatFileSize(FILE_UPLOAD_LIMIT_MB * 1024 * 1024)}`
 export const REQUIRED_ENVIRONMENT_NAME = "שם סביבה הוא שדה חובה"
 export const ARCHIVE_FAILED = "ההעברה לארכיון נכשלה"
 export const UNDO_ARCHIVE_FAILED = "ביטול ההעברה לארכיון נכשל"
@@ -106,7 +108,8 @@ export const TECHNICAL_FAILURE_SUBTITLE =
 
 export const UNDO_LABEL = "ביטול"
 
-export const FAILURE_BY_STATUS: Partial<Record<ErrorCode, string>> = {
-	[ErrorCode.UNAUTHORIZED]: NO_PERMISSION,
-	[ErrorCode.BAD_REQUEST]: MISSING_REQUIRED_FIELD,
+export const FAILURE_BY_STATUS: Partial<Record<number, string>> = {
+	[HttpStatusCode.BadRequest]: MISSING_REQUIRED_FIELD,
+	[HttpStatusCode.Unauthorized]: NO_PERMISSION,
+	[HttpStatusCode.ContentTooLarge]: FILE_TOO_LARGE,
 }

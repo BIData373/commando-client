@@ -3,7 +3,6 @@ import { MutationCache } from "@tanstack/react-query"
 import type { ErrorDto } from "src/api/model"
 import type { ErrorType } from "src/axios"
 import { toast } from "src/components/Toast/toast-api"
-import type { ErrorCode } from "src/utils/error-utils"
 import {
 	count,
 	FAILURE_BY_STATUS,
@@ -84,7 +83,7 @@ function resolveFailureMessage(mutation: AnyMutation, error: unknown) {
 		}
 	}
 
-	return FAILURE_BY_STATUS[response.status as ErrorCode] ?? TECHNICAL_FAILURE
+	return FAILURE_BY_STATUS[response.status] ?? TECHNICAL_FAILURE
 }
 
 /**
